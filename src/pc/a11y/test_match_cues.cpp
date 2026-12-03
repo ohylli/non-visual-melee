@@ -230,9 +230,18 @@ void the_gap_warning_registers_after_the_position_cues() {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"gap_warning.on", "gap_warning.volume",
-                        "gap_warning.boost", "gap_warning.hold"}));
+                        "gap_warning.boost", "gap_warning.hold", "gap_warning.rises",
+                        "gap_warning.rise_distance", "gap_warning.pitch_range"}));
     const a11y::NamedValue* hold = f.model.find("gap_warning.hold");
     assert(hold->default_value == 10.0f && hold->unit == "ticks");
+    /* The rise is off by default: the hum keeps one pitch. */
+    const a11y::NamedValue* rises = f.model.find("gap_warning.rises");
+    assert(rises->kind == a11y::ValueKind::toggle && rises->default_value == 0.0f && rises->shown);
+    const a11y::NamedValue* rise_distance = f.model.find("gap_warning.rise_distance");
+    assert(rise_distance->unit == "units" && rise_distance->default_value == 200.0f);
+    assert(rise_distance->shown);
+    assert(f.model.find("gap_warning.pitch_range")->default_value == 2.0f);
+    assert(!f.model.find("gap_warning.pitch_range")->shown);
     assert(f.model.find("gap_warning.boost")->default_value == 1.0f);
     assert(f.model.find("gap_warning.on")->description.starts_with("A low, steady hum"));
 }
@@ -289,6 +298,8 @@ void the_menus_rows_are_the_specs_rows() {
                         "gap_warning.on Gap warning",
                         "gap_warning.volume Gap warning volume",
                         "preview gap_warning Preview gap warning",
+                        "gap_warning.rises Gap warning rises near the bottom",
+                        "gap_warning.rise_distance Gap warning rise height",
                         "ledge_warning.on Ledge warning",
                         "ledge_warning.volume Ledge warning volume",
                         "preview ledge_warning Preview ledge warning",

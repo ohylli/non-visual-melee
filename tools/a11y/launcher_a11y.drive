@@ -88,6 +88,10 @@ wait '"Gap warning volume, slider, 100%\. Left and right to adjust\. The loudnes
 key Down
 wait '"Preview gap warning: Play, button\. Plays a short sample of the gap warning, as it sounds in a match\."$'
 key Down
+wait "\"Gap warning rises near the bottom, Off, Left and right to change\. On, the gap warning's hum rises in pitch as you fall toward the bottom blast zone, so you hear how near you are to being knocked out; off, it keeps one pitch\.\"$"
+key Down
+wait "\"Gap warning rise height, slider, 200 units\. Left and right to adjust\. With the rise on: how high above the bottom blast zone the hum starts to rise, in stage units\. Final Destination's floor is 140 above its bottom blast zone, Battlefield's about 109\.\"$"
+key Down
 wait '"Ledge warning, On, Left and right to change\. A pulsing chord on the left or right as you near an edge with nothing below it, louder and closer to the centre the nearer you get\."$'
 key Down
 wait '"Ledge warning volume, slider, 100%\. Left and right to adjust\. The loudness of the ledge warning, under the cue volume\."$'

@@ -261,7 +261,8 @@ ItemPositionMapping MatchCues::ItemPositionValues::mapping(ItemMapping frame) co
 }
 
 GapMapping MatchCues::GapValues::mapping() const {
-    return GapMapping{static_cast<int>(std::lround(hold.value()))};
+    return GapMapping{static_cast<int>(std::lround(hold.value())), rises.on(),
+        rise_distance.value(), pitch_range.value()};
 }
 
 LedgeMapping MatchCues::LedgeValues::mapping() const {
@@ -392,6 +393,19 @@ MatchCues::GapValues MatchCues::add_gap_values(ValueGroup group) {
             "How long the warning sounds on after you leave a gap, so it does not flicker at a "
             "floor's edge. A tick is a sixtieth of a second.",
             "ticks", static_cast<float>(defaults.hold_ticks), 0.0f, 60.0f, 1.0f}),
+        group.add_switch(SwitchSpec{"rises", "Gap warning rises near the bottom",
+            "On, the gap warning's hum rises in pitch as you fall toward the bottom blast zone, "
+            "so you hear how near you are to being knocked out; off, it keeps one pitch.",
+            defaults.rises, true}),
+        group.add_number(NumberSpec{"rise_distance", "Gap warning rise height",
+            "With the rise on: how high above the bottom blast zone the hum starts to rise, in "
+            "stage units. Final Destination's floor is 140 above its bottom blast zone, "
+            "Battlefield's about 109.",
+            "units", defaults.rise_distance, 20.0f, 400.0f, 10.0f, true}),
+        group.add_number(NumberSpec{"pitch_range", "Pitch range",
+            "With the rise on: how many octaves the pitch rises from the rise distance to the "
+            "bottom blast zone.",
+            "", defaults.pitch_range, 0.0f, 2.0f, 0.1f}),
     };
 }
 
@@ -628,7 +642,7 @@ void MatchCues::preview_frame(Clock::time_point now) {
         }
         break;
     case Preview::gap:
-        targets = gap_warning_preview(seconds);
+        targets = gap_warning_preview(seconds, m_gap.mapping());
         if (targets.has_value()) {
             play(v.gap, targets);
             return;

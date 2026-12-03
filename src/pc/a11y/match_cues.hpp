@@ -155,6 +155,9 @@ private:
     };
     struct GapValues {
         Number hold;
+        Switch rises;
+        Number rise_distance;
+        Number pitch_range;
 
         GapMapping mapping() const;
     };

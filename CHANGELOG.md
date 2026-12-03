@@ -12,6 +12,11 @@ What changed in each release of Non-Visual Melee, newest first.
   announcements through eSpeak NG voices.
   [Non-Visual Melee on Linux](https://github.com/ohylli/non-visual-melee/blob/master/docs/building-linux.md)
   explains the build.
+- **Gap warning rises near the bottom.** A new switch in Cue and sound
+  settings makes the gap warning's hum rise in pitch as you fall toward the
+  bottom, where you would be knocked out, so you hear how far you have left
+  to recover. Off by default. Gap warning rise height sets how high above
+  the bottom the rise starts.
 
 ## 0.2.0 (2026-12-01)
 

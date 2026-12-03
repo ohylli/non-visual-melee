@@ -3,11 +3,30 @@
 #include "cue_preview.hpp"
 #include "match_state.hpp"
 #include <algorithm>
+#include <cmath>
 
 namespace a11y {
 
 bool over_gap(const A11yMatchState& match) {
     return match.you.airborne && !match.below.found;
+}
+
+namespace {
+
+/* Linear in octaves: each unit fallen raises the pitch by the same ratio.
+ * share is 0 at the start of the climb and 1 at its end. */
+float climbed(double share, const GapMapping& mapping) {
+    return static_cast<float>(std::exp2(std::clamp(share, 0.0, 1.0) * mapping.pitch_range));
+}
+
+}  // namespace
+
+float gap_pitch(const A11yMatchState& match, const GapMapping& mapping) {
+    if (!mapping.rises || !(mapping.rise_distance > 0.0f)) {
+        return 1.0f;
+    }
+    const double above = static_cast<double>(match.you.y) - match.stage.blast_bottom;
+    return climbed(1.0 - above / mapping.rise_distance, mapping);
 }
 
 std::optional<VoiceTargets> GapWarning::tick(
@@ -23,12 +42,14 @@ std::optional<VoiceTargets> GapWarning::tick(
     } else {
         return std::nullopt;
     }
-    /* Centred, at its own pitch and full gain: the tone says only that
-     * there is a gap. */
-    return VoiceTargets{};
+    /* Centred and at full gain: the tone says that there is a gap, and
+     * with rising on its pitch how near the bottom blast zone you are. */
+    VoiceTargets targets;
+    targets.pitch = gap_pitch(match, mapping);
+    return targets;
 }
 
-std::optional<VoiceTargets> gap_warning_preview(double seconds) {
+std::optional<VoiceTargets> gap_warning_preview(double seconds, const GapMapping& mapping) {
     if (seconds >= kPreviewSeconds) {
         return std::nullopt;
     }
@@ -36,6 +57,9 @@ std::optional<VoiceTargets> gap_warning_preview(double seconds) {
     const double rise = seconds / kGapPreviewRamp;
     const double fall = (kPreviewSeconds - seconds) / kGapPreviewRamp;
     targets.gain = static_cast<float>(std::min({1.0, rise, fall}));
+    if (mapping.rises) {
+        targets.pitch = climbed(seconds / kPreviewSeconds, mapping);
+    }
     return targets;
 }
 

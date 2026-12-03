@@ -3,10 +3,13 @@
  * Destination's frame as measured (docs/a11y/gameplay-state.md, "Sizes
  * measured"): on the ground, in the air with the main floor or a platform
  * below, over a gap, the hold on leaving a gap, and silent while knocked
- * out, paused, before GO and outside a match. */
+ * out, paused, before GO and outside a match; and with rising on, the
+ * pitch climbing as you fall toward the bottom blast zone. */
 #include "gap_warning.hpp"
+#include "cue_preview.hpp"
 #include "test_match_snapshot.hpp"
 #include <cassert>
+#include <cmath>
 #include <iostream>
 
 namespace {
@@ -89,6 +92,81 @@ void a_gap_sounds_centred_and_level() {
     assert(deep->pan == 0.0f && deep->pitch == 1.0f && deep->gain == 1.0f);
 }
 
+/* Rising, on Final Destination: the bottom blast zone at y = -140. */
+GapMapping rising(float distance, float range) {
+    GapMapping mapping;
+    mapping.rises = true;
+    mapping.rise_distance = distance;
+    mapping.pitch_range = range;
+    return mapping;
+}
+
+bool near(float a, float b) {
+    return std::fabs(a - b) < 1e-4f;
+}
+
+void rising_pitch_follows_the_height_above_the_bottom_blast_zone() {
+    const GapMapping mapping = rising(100.0f, 1.0f);
+    GapWarning gap;
+    /* Higher than the rise distance above the blast zone: the hum's own
+     * pitch, centred and level. */
+    auto high = gap.tick(match_at(-100.0f, -20.0f, true), mapping);
+    assert(high.has_value());
+    assert(high->pan == 0.0f && high->pitch == 1.0f && high->gain == 1.0f);
+    /* At the rise distance exactly: still its own pitch. */
+    assert(near(gap.tick(match_at(-100.0f, -40.0f, true), mapping)->pitch, 1.0f));
+    /* Halfway down: half the range, in octaves. */
+    assert(near(gap.tick(match_at(-100.0f, -90.0f, true), mapping)->pitch, std::sqrt(2.0f)));
+    /* A quarter of the way from the blast zone: three quarters of it. */
+    auto low = gap.tick(match_at(-100.0f, -115.0f, true), mapping);
+    assert(near(low->pitch, std::exp2(0.75f)));
+    assert(low->pan == 0.0f && low->gain == 1.0f);
+    /* At the blast zone and past it: the top of the range. */
+    assert(near(gap.tick(match_at(-100.0f, -140.0f, true), mapping)->pitch, 2.0f));
+    assert(near(gap.tick(match_at(-100.0f, -150.0f, true), mapping)->pitch, 2.0f));
+    /* A wider range reaches further. */
+    GapWarning wide;
+    assert(near(wide.tick(match_at(-100.0f, -140.0f, true), rising(100.0f, 2.0f))->pitch, 4.0f));
+    /* No range: one pitch however low. */
+    GapWarning flat;
+    assert(flat.tick(match_at(-100.0f, -130.0f, true), rising(100.0f, 0.0f))->pitch == 1.0f);
+}
+
+void rising_off_keeps_one_pitch() {
+    GapMapping mapping = rising(100.0f, 1.0f);
+    mapping.rises = false;
+    GapWarning gap;
+    assert(gap.tick(match_at(-100.0f, -130.0f, true), mapping)->pitch == 1.0f);
+    /* Off is the default. */
+    assert(!GapMapping{}.rises);
+}
+
+void the_hold_follows_the_height_too() {
+    /* Leaving a gap low down, the hold sounds on at the height you are,
+     * here over a floor far below the stage. */
+    GapMapping mapping = rising(100.0f, 1.0f);
+    mapping.hold_ticks = 2;
+    GapWarning gap;
+    assert(gap.tick(match_at(-100.0f, -90.0f, true), mapping).has_value());
+    A11yMatchState floor = with_floor(match_at(-100.0f, -115.0f, true), kMainFloor, -130.0f);
+    auto held = gap.tick(floor, mapping);
+    assert(held.has_value() && near(held->pitch, std::exp2(0.75f)));
+}
+
+void the_preview_climbs_when_rising() {
+    /* Off: its own pitch throughout. */
+    assert(a11y::gap_warning_preview(0.1, GapMapping{})->pitch == 1.0f);
+    assert(a11y::gap_warning_preview(1.9, GapMapping{})->pitch == 1.0f);
+    /* On: from its own pitch at the start to the top of the range by the
+     * end, rising all the way. */
+    const GapMapping mapping = rising(100.0f, 1.0f);
+    assert(near(a11y::gap_warning_preview(0.0, mapping)->pitch, 1.0f));
+    const float middle = a11y::gap_warning_preview(1.0, mapping)->pitch;
+    assert(middle > 1.0f && middle < 2.0f);
+    assert(a11y::gap_warning_preview(1.9, mapping)->pitch > middle);
+    assert(!a11y::gap_warning_preview(a11y::kPreviewSeconds, mapping).has_value());
+}
+
 void the_hold_on_leaving_a_gap() {
     GapWarning gap;
     const GapMapping mapping{3};
@@ -157,6 +235,10 @@ int main() {
     air_with_floor_below_is_no_gap();
     air_with_a_platform_below_is_no_gap();
     a_gap_sounds_centred_and_level();
+    rising_pitch_follows_the_height_above_the_bottom_blast_zone();
+    rising_off_keeps_one_pitch();
+    the_hold_follows_the_height_too();
+    the_preview_climbs_when_rising();
     the_hold_on_leaving_a_gap();
     knocked_out_is_silent_at_once();
     silent_while_paused_before_go_and_outside_a_match();
