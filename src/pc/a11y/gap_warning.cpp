@@ -15,7 +15,7 @@ namespace {
 
 /* Linear in octaves: each unit fallen raises the pitch by the same ratio.
  * share is 0 at the start of the climb and 1 at its end. */
-float climbed(double share, const GapMapping& mapping) {
+float rise_pitch(double share, const GapMapping& mapping) {
     return static_cast<float>(std::exp2(std::clamp(share, 0.0, 1.0) * mapping.pitch_range));
 }
 
@@ -26,7 +26,7 @@ float gap_pitch(const A11yMatchState& match, const GapMapping& mapping) {
         return 1.0f;
     }
     const double above = static_cast<double>(match.you.y) - match.stage.blast_bottom;
-    return climbed(1.0 - above / mapping.rise_distance, mapping);
+    return rise_pitch(1.0 - above / mapping.rise_distance, mapping);
 }
 
 std::optional<VoiceTargets> GapWarning::tick(
@@ -58,7 +58,7 @@ std::optional<VoiceTargets> gap_warning_preview(double seconds, const GapMapping
     const double fall = (kPreviewSeconds - seconds) / kGapPreviewRamp;
     targets.gain = static_cast<float>(std::min({1.0, rise, fall}));
     if (mapping.rises) {
-        targets.pitch = climbed(seconds / kPreviewSeconds, mapping);
+        targets.pitch = rise_pitch(seconds / kPreviewSeconds, mapping);
     }
     return targets;
 }

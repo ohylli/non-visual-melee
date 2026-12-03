@@ -99,9 +99,11 @@ Sound pulse_sound(float pitch) {
 
 /* The gap warning's tone, held and below both position cues: 120 Hz with
  * its third and fifth harmonics at a third and a fifth of its level, the
- * start of a square wave, a hollow hum that is no pulse and no sine. Its
- * fundamental sits under the opponent's lowest note, 200 Hz at the bottom
- * blast zone, and the harmonics give small speakers something to play.
+ * start of a square wave, a hollow hum that is no pulse and no sine. At its
+ * own pitch its fundamental sits under the opponent's lowest note, 200 Hz at
+ * the bottom blast zone; with the rise on it climbs into both position cues'
+ * ranges near the bottom. The harmonics give small speakers something to
+ * play.
  * 120 Hz is 400 samples a period, so a buffer of whole periods loops
  * without a seam. Scaled by the amplitudes' sum, it peaks at 0.6 of full
  * scale, 0.5 as RMS, which in the mix sits a little under the opponent's
@@ -403,9 +405,9 @@ MatchCues::GapValues MatchCues::add_gap_values(ValueGroup group) {
             "Battlefield's about 109.",
             "units", defaults.rise_distance, 20.0f, 400.0f, 10.0f, true}),
         group.add_number(NumberSpec{"pitch_range", "Pitch range",
-            "With the rise on: how many octaves the pitch rises from the rise distance to the "
+            "With the rise on: how many octaves the pitch rises from the rise height to the "
             "bottom blast zone.",
-            "", defaults.pitch_range, 0.0f, 2.0f, 0.1f}),
+            "", defaults.pitch_range, 0.0f, kWidestGapRise, 0.1f}),
     };
 }
 

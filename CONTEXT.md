@@ -67,7 +67,7 @@ A cue played once as an item appears, placed where it appears, in the air if tha
 _Avoid_: Appearance cue, spawn cue, sparkle, item alert
 
 **Gap warning**:
-A held, low cue that sounds while you are in the air with no floor anywhere below you, platforms included, so that falling straight down would take you past the bottom blast zone. It says nothing of whether you can still get back; the game's own sound near the bottom blast zone is a separate warning.
+A held, low cue that sounds while you are in the air with no floor anywhere below you, platforms included, so that falling straight down would take you past the bottom blast zone. It says nothing of whether you can still get back, though with its rise on its pitch says how near the bottom blast zone you are; the game's own sound near the bottom blast zone is a separate warning.
 _Avoid_: Fall cue, death warning, void cue, offstage cue
 
 **Ledge warning**:

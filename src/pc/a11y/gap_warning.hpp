@@ -28,6 +28,11 @@ struct GapMapping {
     float pitch_range = 2.0f;
 };
 
+/* The widest rise: two octaves take the hum to 4 times its own pitch, the
+ * cue engine's highest (kHighestPitch in cue_engine.cpp), which would cut a
+ * wider rise short near the blast zone. */
+constexpr float kWidestGapRise = 2.0f;
+
 /* How long the gap warning's preview takes to rise to full and to fall
  * away again. */
 constexpr double kGapPreviewRamp = 0.3;

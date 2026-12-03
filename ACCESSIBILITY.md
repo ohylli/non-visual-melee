@@ -117,11 +117,11 @@ settings.
 - **Gap warning.** A low hum while there is no floor below you, such as
   when you are off the stage: fall from there and you are knocked out
   unless you recover. With Gap warning rises near the bottom on, the hum
-  rises in pitch as you fall toward the bottom of the screen where you
-  would be knocked out, so you hear how far you have left to recover. It
+  rises in pitch as you fall toward the line below the stage past which
+  you are knocked out, so you hear how far you have left to recover. It
   is off by default. Gap warning rise height, the row after it, sets how
-  high above that bottom the hum starts to rise; the higher it is, the
-  sooner the rise starts, even while you are above the stage.
+  high above that line the hum starts to rise: the higher it is, the
+  sooner the rise starts.
 - **Ledge warning.** A pulsing chord on the side of a nearby edge of the
   floor below you that has a lethal gap past it, louder and nearer the middle
   as you get closer to it. An edge with more floor below it, such as a
