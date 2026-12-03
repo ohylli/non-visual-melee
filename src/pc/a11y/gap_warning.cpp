@@ -22,11 +22,11 @@ float rise_pitch(double share, const GapMapping& mapping) {
 }  // namespace
 
 float gap_pitch(const A11yMatchState& match, const GapMapping& mapping) {
-    if (!mapping.rises || !(mapping.rise_distance > 0.0f)) {
+    if (!mapping.rises || !(mapping.rise_height > 0.0f)) {
         return 1.0f;
     }
     const double above = static_cast<double>(match.you.y) - match.stage.blast_bottom;
-    return rise_pitch(1.0 - above / mapping.rise_distance, mapping);
+    return rise_pitch(1.0 - above / mapping.rise_height, mapping);
 }
 
 std::optional<VoiceTargets> GapWarning::tick(

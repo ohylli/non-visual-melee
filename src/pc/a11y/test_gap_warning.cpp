@@ -96,7 +96,7 @@ void a_gap_sounds_centred_and_level() {
 GapMapping rising(float distance, float range) {
     GapMapping mapping;
     mapping.rises = true;
-    mapping.rise_distance = distance;
+    mapping.rise_height = distance;
     mapping.pitch_range = range;
     return mapping;
 }
@@ -108,12 +108,12 @@ bool near(float a, float b) {
 void rising_pitch_follows_the_height_above_the_bottom_blast_zone() {
     const GapMapping mapping = rising(100.0f, 1.0f);
     GapWarning gap;
-    /* Higher than the rise distance above the blast zone: the hum's own
+    /* Higher than the rise height above the blast zone: the hum's own
      * pitch, centred and level. */
     auto high = gap.tick(match_at(-100.0f, -20.0f, true), mapping);
     assert(high.has_value());
     assert(high->pan == 0.0f && high->pitch == 1.0f && high->gain == 1.0f);
-    /* At the rise distance exactly: still its own pitch. */
+    /* At the rise height exactly: still its own pitch. */
     assert(near(gap.tick(match_at(-100.0f, -40.0f, true), mapping)->pitch, 1.0f));
     /* Halfway down: half the range, in octaves. */
     assert(near(gap.tick(match_at(-100.0f, -90.0f, true), mapping)->pitch, std::sqrt(2.0f)));

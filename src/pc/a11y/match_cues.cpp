@@ -263,8 +263,8 @@ ItemPositionMapping MatchCues::ItemPositionValues::mapping(ItemMapping frame) co
 }
 
 GapMapping MatchCues::GapValues::mapping() const {
-    return GapMapping{static_cast<int>(std::lround(hold.value())), rises.on(),
-        rise_distance.value(), pitch_range.value()};
+    return GapMapping{static_cast<int>(std::lround(hold.value())), rises.on(), rise_height.value(),
+        pitch_range.value()};
 }
 
 LedgeMapping MatchCues::LedgeValues::mapping() const {
@@ -399,11 +399,11 @@ MatchCues::GapValues MatchCues::add_gap_values(ValueGroup group) {
             "On, the gap warning's hum rises in pitch as you fall toward the bottom blast zone, "
             "so you hear how near you are to being knocked out; off, it keeps one pitch.",
             defaults.rises, true}),
-        group.add_number(NumberSpec{"rise_distance", "Gap warning rise height",
+        group.add_number(NumberSpec{"rise_height", "Gap warning rise height",
             "With the rise on: how high above the bottom blast zone the hum starts to rise, in "
             "stage units. Final Destination's floor is 140 above its bottom blast zone, "
             "Battlefield's about 109.",
-            "units", defaults.rise_distance, 20.0f, 400.0f, 10.0f, true}),
+            "units", defaults.rise_height, 20.0f, 400.0f, 10.0f, true}),
         group.add_number(NumberSpec{"pitch_range", "Pitch range",
             "With the rise on: how many octaves the pitch rises from the rise height to the "
             "bottom blast zone.",

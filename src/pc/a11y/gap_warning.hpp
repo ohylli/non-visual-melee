@@ -23,8 +23,8 @@ struct GapMapping {
      * Destination's blast zone is 140 units below its floor, Battlefield's
      * about 109, so the climb starts above the floor on every tournament
      * stage: the hum, heard as you leave the stage, is already raised. */
-    float rise_distance = 200.0f;
-    /* Octaves the pitch climbs from the rise distance to the blast zone. */
+    float rise_height = 200.0f;
+    /* Octaves the pitch climbs from the rise height to the blast zone. */
     float pitch_range = 2.0f;
 };
 
@@ -41,7 +41,7 @@ constexpr double kGapPreviewRamp = 0.3;
  * Whether you are in play is the driver's (you_in_play). */
 bool over_gap(const A11yMatchState& match);
 
-/* The hum's pitch for your height: its own above the rise distance over
+/* The hum's pitch for your height: its own above the rise height over
  * the bottom blast zone, climbing linearly in octaves to the top of the
  * pitch range at the blast zone, held beyond; its own whenever rising is
  * off. */
@@ -65,7 +65,7 @@ private:
  * preview began, none once it has ended: the hum, centred, rising to full
  * over kGapPreviewRamp, held, and falling away again by kPreviewSeconds; at
  * its own pitch, or with rising on climbing through the pitch range as a
- * fall from the rise distance to the blast zone would. */
+ * fall from the rise height to the blast zone would. */
 std::optional<VoiceTargets> gap_warning_preview(double seconds, const GapMapping& mapping);
 
 }  // namespace a11y
