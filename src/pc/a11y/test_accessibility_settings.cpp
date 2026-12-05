@@ -340,9 +340,8 @@ void a_newly_registered_value_takes_its_default_and_joins_the_file() {
     assert(text.find("0 to 30 ticks, default 4 ticks.\ngap.hold = 4\n") != std::string::npos);
     assert(text.find("cues.volume = 100") == std::string::npos);
     assert(
-        count_logged(
-            "[a11y] accessibility settings: added what the file lacked, at the defaults: gap.on, "
-            "gap.volume, gap.boost, gap.hold") == 1);
+        count_logged("[a11y] accessibility settings: added what the file lacked, at the defaults: "
+                     "cues.ear_delay, gap.on, gap.volume, gap.boost, gap.hold") == 1);
     /* The appended file is what was read: no reload follows. */
     assert(f.poll_later().empty());
 }
@@ -353,7 +352,7 @@ void the_model_describes_each_value_for_a_menu() {
     a11y::CueGroup gap =
         cues.add_cue("gap", "Gap warning", "Turns the gap warning on or off.", 1.0f);
     assert(model.groups().size() == 2);
-    assert(model.groups()[0].title == "All cues" && model.groups()[0].values.size() == 2);
+    assert(model.groups()[0].title == "All cues" && model.groups()[0].values.size() == 3);
     assert(model.groups()[1].title == "Gap warning");
     const a11y::NamedValue& volume = gap.values.volume.named();
     assert(volume.kind == a11y::ValueKind::number && volume.label == "Gap warning volume");
@@ -479,6 +478,7 @@ void a_menu_change_edits_only_its_own_line() {
                                "  gap.volume=40   # quieter, by ear\n"
                                "old.thing = 3 s\n"
                                "cues.volume = 70\n"
+                               "cues.ear_delay = 100\n"
                                "gap.on = off\n"
                                "gap.boost = 1\n";
     write_file(f.path, before);

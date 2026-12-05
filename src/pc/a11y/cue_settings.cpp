@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "cue_settings.hpp"
+#include "ear_delay.hpp"
 #include <algorithm>
 #include <cctype>
 
@@ -46,7 +47,13 @@ CueSettings::CueSettings(ValueModel& model)
               .add_number(NumberSpec{"volume", "Cue volume",
                   "The loudness of all cues together, under the master volume; the game's "
                   "sound effect and music volumes leave cues alone.",
-                  "%", 100.0f, 0.0f, 100.0f, 5.0f, true})) {}
+                  "%", 100.0f, 0.0f, 100.0f, 5.0f, true})),
+      m_ear_delay(model.group(kGroup, "All cues")
+              .add_number(NumberSpec{"ear_delay", "Ear delay",
+                  "How much later the ear further from a sound to one side hears it, for the "
+                  "cues and the game's own sounds alike: 100 is the game's own delay, about a "
+                  "millisecond fully to one side, and 0 none. Heard best on headphones.",
+                  "%", 100.0f, 0.0f, kMostEarDelayScale * 100.0f, 10.0f})) {}
 
 ValueGroup CueSettings::add_shared(const std::string& id, const std::string& title) {
     return m_model.group(id, title).in(&m_menu);
@@ -78,6 +85,7 @@ CueLevel CueSettings::mix_level() const {
 }
 
 void CueSettings::apply(CueEngine& engine) const {
+    set_ear_delay_scale(m_ear_delay.value() / 100.0f);
     engine.set_mix_level(mix_level());
     for (const CueValues& cue : m_cues) {
         engine.set_cue_level(cue.cue, cue.level());
@@ -85,6 +93,9 @@ void CueSettings::apply(CueEngine& engine) const {
 }
 
 void CueSettings::apply(CueEngine& engine, const std::vector<const NamedValue*>& changed) const {
+    if (touches(changed, m_ear_delay.named())) {
+        set_ear_delay_scale(m_ear_delay.value() / 100.0f);
+    }
     if (touches(changed, m_on.named()) || touches(changed, m_volume.named())) {
         engine.set_mix_level(mix_level());
     }

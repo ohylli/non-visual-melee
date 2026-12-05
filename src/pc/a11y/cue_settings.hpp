@@ -70,6 +70,9 @@ private:
     Switch m_on;
     const NamedMenu& m_menu;
     Number m_volume;
+    /* The Ear delay, a tuning value: a share of the game's own delay, which
+     * the game's sounds and the cues both take (ear_delay.hpp). */
+    Number m_ear_delay;
     bool m_allowed = true;
     std::vector<CueValues> m_cues;
 };

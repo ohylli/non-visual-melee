@@ -25,6 +25,12 @@ void pc_a11y_shutdown(void);
  * engine opens. */
 void pc_a11y_master_volume(float volume);
 
+/* The mixer is about to delay a sound's far ear by the shift the game set
+ * (mix_voice in src/pc/audio.c), on the audio thread. Returns the share of
+ * that shift to use, the Ear delay tuning value: 1 for the game's own, 0 for
+ * none (src/pc/a11y/ear_delay.hpp). Reads one value, any thread. */
+float pc_a11y_ear_delay_scale(void);
+
 /* Once per turn of the launcher's loop (src/pc/launcher.cpp), after the page
  * has been drawn. Launcher speech compares the page with the last turn here. */
 void pc_a11y_launcher_frame(void);

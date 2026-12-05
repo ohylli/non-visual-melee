@@ -584,7 +584,7 @@ static void mix_voice_dry(Voice* v, float* out) {
 
 /* An ear's delay in samples, held to what the history can serve. */
 static float itd_delay(u16 shift) {
-    float d = (float)shift;
+    float d = (float)shift * pc_a11y_ear_delay_scale(); /* a11y: the Ear delay tuning value */
     return d < (float)(ITD_HISTORY - 2) ? d : (float)(ITD_HISTORY - 2);
 }
 

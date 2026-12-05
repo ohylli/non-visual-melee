@@ -5,6 +5,7 @@
 #include "cue_system.hpp"
 #include "sfx_script_pan.hpp"
 #include "direct_speech.hpp"
+#include "ear_delay.hpp"
 #include "event_pipe.hpp"
 #include "fork_version.hpp"
 #include "game_access.h"
@@ -553,6 +554,10 @@ extern "C" void pc_a11y_master_volume(float volume) {
     if (s_cue_system != nullptr) {
         s_cue_system->set_master_volume(volume);
     }
+}
+
+extern "C" float pc_a11y_ear_delay_scale(void) {
+    return a11y::ear_delay_scale();
 }
 
 extern "C" void pc_a11y_menu_frame(void) {
