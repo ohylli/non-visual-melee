@@ -6,6 +6,10 @@ no Linux download of Non-Visual Melee yet: on Linux (x86-64) it is built from
 source. It has been built and played on NixOS with Orca; other distributions
 have not been tried yet.
 
+Each push to `dev` and each pull request also builds the game on Ubuntu 24.04
+in CI (`.github/workflows/linux-a11y.yml`), with Prism built from source as
+below, and runs its tests. That build is a check, not a download.
+
 ## Building
 
 Non-Visual Melee is built with the base port's instructions in

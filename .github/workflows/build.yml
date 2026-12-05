@@ -58,7 +58,7 @@ jobs:
             libwayland-dev wayland-protocols libdecor-0-dev \
             libasound2-dev libpulse-dev libdbus-1-dev libudev-dev \
             libgl1-mesa-dev libegl1-mesa-dev libgbm-dev \
-            libusb-1.0-0-dev
+            libusb-1.0-0-dev libespeak-ng-dev
 
       - name: Configure
         # Same dependency providers as tools/package_linux.sh: prebuilt Dawn
@@ -109,7 +109,7 @@ jobs:
             libwayland-dev wayland-protocols libdecor-0-dev \
             libasound2-dev libpulse-dev libdbus-1-dev libudev-dev \
             libgl1-mesa-dev libegl1-mesa-dev libgbm-dev \
-            libusb-1.0-0-dev
+            libusb-1.0-0-dev libespeak-ng-dev
 
       - name: Build and package
         run: tools/package_linux.sh

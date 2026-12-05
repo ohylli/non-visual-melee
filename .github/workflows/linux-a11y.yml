@@ -1,0 +1,160 @@
+# Linux accessibility build, the fork's half of Linux support.
+#
+# docs/building-linux.md says the release Prism zip cannot be the default on
+# Linux: its libprism.so needs libspiel-1.0.so.1, which Ubuntu and Fedora do
+# not ship, so melee dies at startup. The documented way round it is a Prism
+# built from source without Spiel, passed as -DA11Y_PRISM_DIR. This job does
+# exactly that, so the documented recipe is proven on every change instead of
+# being advice nobody runs.
+#
+# Prism is plain CMake: with libspeechd-dev installed it builds the Speech
+# Dispatcher backend, without spiel-1.0 it skips Spiel, and its installed
+# layout (include/ and lib/libprism.so) is what a11y.cmake's Linux branch
+# expects. The build takes seconds, so it is done in the job rather than
+# cached.
+#
+# Not a package job: there is no Linux download, and publish in a11y.yml
+# never waits for this workflow. It builds the game with a local Prism,
+# checks the two things the docs warn about, that Prism is found at run time
+# and that nothing needs Spiel, and then runs the base port's disc-free smoke
+# tests and the unit tests, the fork's suites among them, so a change to the
+# speech bridge, the voices or a11y.cmake that breaks Linux shows up here.
+name: Linux a11y
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux-a11y:
+    name: Linux a11y (x86_64)
+    runs-on: ubuntu-24.04
+    env:
+      # Where the source build of Prism is installed and where a11y.cmake
+      # looks for include/ and lib/libprism.so.
+      A11Y_PRISM_DIR: ${{ github.workspace }}/prism-install
+      PRISM_VERSION: v0.18.2
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        # The base port's Linux list (build.yml), plus eSpeak NG's development
+        # files, which a11y.cmake requires through pkg-config, and Speech
+        # Dispatcher's, which give the source-built Prism its backend.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential ninja-build cmake pkg-config git \
+            libssl-dev libcurl4-openssl-dev \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev \
+            libxfixes-dev libxss-dev libxkbcommon-dev libxtst-dev \
+            libwayland-dev wayland-protocols libdecor-0-dev \
+            libasound2-dev libpulse-dev libdbus-1-dev libudev-dev \
+            libgl1-mesa-dev libegl1-mesa-dev libgbm-dev \
+            libusb-1.0-0-dev \
+            libespeak-ng-dev libspeechd-dev
+
+      - name: Build Prism without Spiel
+        # --recursive for Prism's vendored dependencies; the tag is the one
+        # a11y.cmake pins (A11Y_PRISM_VERSION), so a mismatch would show here.
+        run: |
+          git clone --depth 1 --branch "${PRISM_VERSION}" \
+            --recurse-submodules --shallow-submodules \
+            https://github.com/ethindp/prism prism-src
+          cmake -S prism-src -B prism-build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DPRISM_ENABLE_TESTS=OFF \
+            -DPRISM_ENABLE_DEMOS=OFF \
+            -DPRISM_ENABLE_LINTING=OFF \
+            -DCMAKE_INSTALL_PREFIX="${A11Y_PRISM_DIR}"
+          cmake --build prism-build --parallel "$(nproc)"
+          cmake --install prism-build
+          # The layout a11y.cmake's Linux branch links against.
+          test -f "${A11Y_PRISM_DIR}/lib/libprism.so"
+          test -f "${A11Y_PRISM_DIR}/include/prism.h"
+          # The point of building it here: no Spiel, and a backend that
+          # exists on a headless runner.
+          if readelf -d "${A11Y_PRISM_DIR}/lib/libprism.so" | grep -q libspiel; then
+            echo "error: the built libprism.so still needs libspiel" >&2
+            exit 1
+          fi
+          if ! readelf -d "${A11Y_PRISM_DIR}/lib/libprism.so" | grep -q libspeechd; then
+            echo "error: no Speech Dispatcher backend in the built libprism.so" >&2
+            exit 1
+          fi
+
+      - name: Set the version and the build label
+        run: |
+          echo "MELEE_VERSION=$(head -n 1 VERSION)" >> "$GITHUB_ENV"
+          echo "MELEE_A11Y_BUILD_LABEL=ci build" >> "$GITHUB_ENV"
+
+      - name: Configure
+        # Same dependency providers as build.yml's linux and tests jobs.
+        run: |
+          cmake -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+            -DAURORA_SDL3_PROVIDER=vendor \
+            -DAURORA_DAWN_PROVIDER=package \
+            -DAURORA_NOD_PROVIDER=package \
+            -DA11Y_PRISM_DIR="${A11Y_PRISM_DIR}"
+          # The configure must have taken the local Prism, not the release
+          # zip (which is what A11Y_PRISM_DIR empty would select).
+          grep -E '^A11Y_PRISM_DIR:' build/CMakeCache.txt
+          grep -qx "A11Y_PRISM_DIR:PATH=${A11Y_PRISM_DIR}" build/CMakeCache.txt
+
+      - name: Build melee
+        run: ninja -C build melee
+
+      - name: Check Prism at run time
+        # The failure the doc warns about is the loader's, at startup: check
+        # the rpath and the linkage before running anything. Prism beside
+        # melee is the layout a player's build has (BUILD_RPATH is $ORIGIN).
+        run: |
+          cp "${A11Y_PRISM_DIR}/lib/libprism.so" build/
+          ls -l build/libprism.so
+          readelf -d build/melee | grep -E 'NEEDED|RUNPATH|RPATH'
+          if ! readelf -d build/melee | grep -q 'libprism.so'; then
+            echo "error: melee does not link Prism" >&2
+            exit 1
+          fi
+          if ldd build/melee | grep -q 'not found'; then
+            echo "error: a library is missing at run time" >&2
+            ldd build/melee | grep 'not found'
+            exit 1
+          fi
+          ldd build/melee | grep prism
+
+      - name: Start melee headless
+        # --version prints and quits, which is enough for the dynamic loader
+        # to resolve Prism and for the a11y startup path to run once.
+        env:
+          SDL_VIDEODRIVER: dummy
+          SDL_AUDIODRIVER: dummy
+        run: |
+          timeout 120 ./build/melee --version
+
+      # The base port's smoke cases that need no disc and no GPU, on the real
+      # binary with the fork's code in it (build/melee, the script's default).
+      - name: Smoke test (disc-free subset)
+        timeout-minutes: 10
+        env:
+          SDL_AUDIODRIVER: dummy
+        run: python3 tools/smoke_test.py --no-disc
+
+      # The unit tests, the fork's suites (speech, voices, voice settings and
+      # the rest) and the base port's, in the same build directory.
+      - name: Unit tests
+        env:
+          MELEE_TEST_BUILD: ${{ github.workspace }}/build
+        run: |
+          ninja -C build unit_tests
+          ctest --test-dir build -L melee --output-on-failure
