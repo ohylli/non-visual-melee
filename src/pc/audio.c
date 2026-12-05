@@ -15,7 +15,7 @@
  * setter takes host-native values. The mirror `AXVPB.pb` the engine reads
  * back (state, currentAddress) is kept host-native.
  *
- * ponytail: no ITD and no surround; stereo dry mix plus the two aux busses.
+ * ponytail: no surround; stereo dry mix with ITD, plus the two aux busses.
  */
 #include <dolphin/ai.h>
 #include "pc/pc.h"
@@ -76,6 +76,14 @@ static int pc_dbg_audio_stats(void) {
 #define AX_RATE 32000
 #define AX_FRAME 160 /* 5ms */
 
+/* ITD (interaural time difference): in stereo the game delays a panned
+ * sound's far ear by up to 31 samples, about 1 ms (synth.c's
+ * HSD_SynthSFXUpdateMix, through AXSetVoiceItdOn and AXSetVoiceItdTarget).
+ * The history holds a voice's last dry samples per ear for that delay, with
+ * room to spare. */
+#define ITD_HISTORY 64
+_Static_assert(ITD_HISTORY <= 160, "a frame refills the ITD history");
+
 #define AX_FORMAT_ADPCM 0
 #define AX_FORMAT_PCM16 10
 #define AX_FORMAT_PCM8 25
@@ -90,6 +98,8 @@ typedef struct Voice {
     s32 yn1, yn2;   /* ADPCM history */
     u32 loop_addr, end_addr, cur_addr;
     u32 age; /* AX frames this voice has been running; MELEE_AUDIO_STATS */
+    float itd_history[2][ITD_HISTORY]; /* the last dry samples per ear, oldest first */
+    bool itd_live;                     /* itd_history holds this voice's latest frame */
 } Voice;
 
 static Voice s_voices[AX_VOICES];
@@ -302,7 +312,7 @@ static bool is_music_stream(Voice* v) {
     return false;
 }
 
-static void mix_voice(Voice* v, float* out) {
+static void mix_voice_dry(Voice* v, float* out) {
     AXPB* pb = &v->vpb.pb;
     if (!pb->state) {
         return;
@@ -570,6 +580,68 @@ static void mix_voice(Voice* v, float* out) {
     }
     pb->ve.currentVolume = (u16)vol;
     set_addr(&pb->addr.currentAddressHi, &pb->addr.currentAddressLo, v->cur_addr);
+}
+
+/* An ear's delay in samples, held to what the history can serve. */
+static float itd_delay(u16 shift) {
+    float d = (float)shift;
+    return d < (float)(ITD_HISTORY - 2) ? d : (float)(ITD_HISTORY - 2);
+}
+
+/* Mixes a voice, delaying each ear by its ITD shift. The delay glides from
+ * the shift to the target across the frame, so a moving pan neither clicks
+ * nor jumps; the sends to the aux busses stay undelayed. A voice that ends
+ * mid-frame loses its far ear's last delayed samples, under a millisecond. */
+static void mix_voice(Voice* v, float* out) {
+    AXPBITD* itd = &v->vpb.pb.itd;
+    if (itd->flag == 0 || (itd->shiftL | itd->shiftR | itd->targetShiftL | itd->targetShiftR) == 0)
+    {
+        v->itd_live = false;
+        mix_voice_dry(v, out);
+        return;
+    }
+
+    float dry[AX_FRAME * 2];
+    memset(dry, 0, sizeof(dry));
+    mix_voice_dry(v, dry);
+    if (!v->itd_live) {
+        memset(v->itd_history, 0, sizeof(v->itd_history));
+        v->itd_live = true;
+    }
+
+    /* The game sets shiftL for a sound on the left (synth.c reads it from
+     * the pan, as it makes the left ear louder): the right ear, further
+     * from the sound, hears it that much later. And the other way round. */
+    const u16 from[2] = {itd->shiftR, itd->shiftL};
+    const u16 to[2] = {itd->targetShiftR, itd->targetShiftL};
+    for (int ch = 0; ch < 2; ch++) {
+        const float* history = v->itd_history[ch];
+        const float d0 = itd_delay(from[ch]);
+        const float step = (itd_delay(to[ch]) - d0) / (float)AX_FRAME;
+        if (d0 == 0.0f && step == 0.0f) {
+            for (int i = 0; i < AX_FRAME; i++) {
+                out[i * 2 + ch] += dry[i * 2 + ch];
+            }
+        } else {
+            for (int i = 0; i < AX_FRAME; i++) {
+                /* The dry ear `d` samples back, between two samples; b is
+                 * never past sample i, as t is 0 wherever pos is i. */
+                const float pos = (float)i - fmaxf(0.0f, d0 + step * (float)(i + 1));
+                const int k = (int)floorf(pos);
+                const float t = pos - (float)k;
+                const float a = k >= 0 ? dry[k * 2 + ch] : history[ITD_HISTORY + k];
+                const float b = t == 0.0f  ? a :
+                                k + 1 >= 0 ? dry[(k + 1) * 2 + ch] :
+                                             history[ITD_HISTORY + k + 1];
+                out[i * 2 + ch] += a + t * (b - a);
+            }
+        }
+        for (int j = 0; j < ITD_HISTORY; j++) {
+            v->itd_history[ch][j] = dry[(AX_FRAME - ITD_HISTORY + j) * 2 + ch];
+        }
+    }
+    itd->shiftL = itd->targetShiftL;
+    itd->shiftR = itd->targetShiftR;
 }
 
 /* -80 dBFS RMS over both channels of a frame, as a sum of squares of
