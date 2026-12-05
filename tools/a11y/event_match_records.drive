@@ -1,0 +1,46 @@
+# Event Match on a save with every event but Lv. 2 cleared, each with a
+# record that shows its level (make_save.py events: a time event's record is
+# 01:NN 45 for Lv. NN, a KO event's NN*100+NN), and Adventure cleared, so the
+# list holds all 51: the opening on Lv. 1, cleared, with its time; Lv. 2,
+# not cleared, with none; X to Lv. 11, which counts KOs; X on to the last
+# rows the list scrolls to and Down to Lv. 51, where Down once more says
+# nothing. The save is made first:
+#   python tools/a11y/make_save.py events
+#   python tools/a11y/drive.py tools/a11y/event_match_records.drive --card=build/drive/events.gci
+# The list of ten a save without cleared events shows is event_match.drive's.
+
+wait '"Opening movie\. Press Start to skip\."' 60
+press Start until '"Title screen\. Press Start\."' 20 1
+sleep 1
+press Start until '"Main Menu\. ' 20 1
+# The menu ignores input for its first 20 frames.
+sleep 1
+
+# 1P Mode, then Event Match below Regular Match.
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. Special Smash situation matches\."'
+press A
+wait '"Event Match\. 51 events\. Lv\. 1, Trouble King, cleared\. Mario\. High score, time: 01:01 45\. Up and down to move, X and Y to skip nine, A to start\. Fight Bowser in a classic Mushroom Kingdom clash!"'
+sleep 1
+press Down
+wait '"Lv\. 2, Lord of the Jungle\. DK\. High score, time: none\. '
+# X: the rows shown from Lv. 10, the cursor on their second, Lv. 11.
+press X
+wait '"Lv\. 11, King of the Mountain, cleared\. Select character\. High score, KOs: 1111\. '
+press X
+wait '"Lv\. 20, '
+press X
+wait '"Lv\. 29, '
+press X
+wait '"Lv\. 38, '
+# The last rows the list scrolls to start at Lv. 43.
+press X
+wait '"Lv\. 44, [^"]*, cleared\. [^"]*High score, time: 01:44 45\. '
+search '"Lv\. 51, [^"]*, cleared\. ' Down Down Down Down Down Down Down
+sleep 0.5
+press Down
+sleep 0.5
+absent '"Lv\. '

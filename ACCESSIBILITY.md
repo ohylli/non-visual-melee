@@ -35,7 +35,8 @@ for how to get started.
 
 With the features below, these modes are accessible:
 
-- **1P Mode:** Training Mode, Multi-Man Melee and the Home-Run Contest.
+- **1P Mode:** Training Mode, Multi-Man Melee, the Home-Run Contest and Event
+  Match.
 - **VS. Mode on one computer:** Melee and Special Melee.
 - **VS. Mode online:** Direct Connect with a friend's connect code, and LAN
   play with players on the same network.
@@ -57,6 +58,11 @@ With the features below, these modes are accessible:
 - **The game's menus.** The main menu and the menus under it, such as 1P Mode
   and VS. Mode, say each screen's name, the option you are on and the game's
   description of it.
+- **Event Match.** The list of events says how many events it holds, then
+  each event you move to: its level and name, whether you have cleared it,
+  the fighter the event gives you or "Select character" where you choose,
+  your high score and the game's description of the event. Up and Down move
+  one event, X and Y skip nine events down or up, and A starts the event.
 - **Character select and stage select.** On these screens the game has you move
   a free cursor around the screen rather than step through a list. Here the
   D-pad steps the cursor from one thing on the screen to the next, saying where
@@ -183,7 +189,6 @@ These parts of the game are not accessible yet:
     between them, such as the match intros, the results and the continue
     screen, are not read.
   - **Adventure.**
-  - **Event Match.** Its menu of events is not read.
   - **Stadium:** Target Test. Multi-Man Melee and the Home-Run Contest are
     accessible though multi-man results are not yet read.
 - **VS. Mode:** Tournament.

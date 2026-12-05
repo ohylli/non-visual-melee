@@ -130,6 +130,34 @@ typedef struct A11yRumble {
     const uint8_t* bottom_line;
 } A11yRumble;
 
+/* Event Match (mnevent.c), read only while it is the screen; all zero
+ * elsewhere. The game keys an event's save data and its entry in the event
+ * table by its place in the list, and its name and description by another
+ * number (gm_803DF918, gmevent.c); these are the hovered event's, looked up
+ * as the screen looks them up. */
+typedef struct A11yEventMatch {
+    /* The events the list reaches, Lv. 1 to this: nine past the first row the
+     * list scrolls to (mnEvent_8024CE74), which grows with the events
+     * cleared. */
+    int events;
+    /* The hovered event's place in the list, 0 for Lv. 1. */
+    int position;
+    /* Its name and description as game text, or NULL. */
+    const uint8_t* name;
+    const uint8_t* description;
+    /* Cleared, as the mark on its row shows. */
+    bool cleared;
+    /* The fighter the event gives you, drawn in the panel beside the
+     * description; A11Y_NO_CHARACTER where you choose (the panel's "SELECT
+     * CHARACTER") or for a kind beyond the playable ones. */
+    A11yCharacter fighter;
+    /* The record under HIGH SCORE: a time in frames for a timed event (the
+     * label's TIME), else a count of KOs (KOs); 0 and meaningless until
+     * cleared, which the screen draws as dashes. */
+    bool timed;
+    uint32_t record;
+} A11yEventMatch;
+
 /* What the main menu tree shows, read once a frame by the menu reader. */
 typedef struct A11yMenuState {
     /* The menu screen (MenuKind) and its hovered entry, from mn_804A04F0. On
@@ -184,6 +212,8 @@ typedef struct A11yMenuState {
     A11yEraseData erase;
     /* Rumble's state; all zero on other screens. */
     A11yRumble rumble;
+    /* Event Match's state; all zero on other screens. */
+    A11yEventMatch event;
 } A11yMenuState;
 
 /* Fills the snapshot from game memory, refused left false; center_text is

@@ -9,6 +9,8 @@ drive.py --card loads, or starts the maintainer's own game on it.
   python tools/a11y/make_save.py challenger NAME --play [--dry-run]
   python tools/a11y/make_save.py names [--out GCI]
   python tools/a11y/make_save.py names --play [--dry-run]
+  python tools/a11y/make_save.py events [--uncleared LV[,LV...]] [--out GCI]
+  python tools/a11y/make_save.py events --play [--dry-run]
   python tools/a11y/make_save.py show GCI
 
 Edits:
@@ -28,6 +30,15 @@ Edits:
                     BEN, CARL, DORA, ED, FAY, GUS, HAL, IVY and JO, in the
                     first name tag slots, their rumble on and off by turns
                     from ANNA's on. Any names the save held are replaced.
+  events            The Event Match list with records: every event cleared
+                    but Lv. 2, so a cleared row and an uncleared one sit side
+                    by side, and Adventure cleared with Captain Falcon, which
+                    with 50 events cleared lists all 51. Each record names its
+                    event: a time 01:NN 45 for Lv. NN (Lv. 1 01:01 45), and
+                    for the five KO count events, Lv. 11, 13, 19, 31 and 32,
+                    NNNN (Lv. 11 1111). --uncleared names the events to leave
+                    uncleared instead, by Lv. number, comma-separated; with
+                    two or more the list is shorter (show says how far).
 
 show prints what the edits touch in a save, each copy of it.
 
@@ -37,8 +48,8 @@ time it is needed, a drive.py --card run of memcard_create.drive makes it,
 silent and in the background, in the shader cache slot --cache-slot names.
 Delete it to have it made again, after a base merge that changes the save.
 
---out names the edited save (default build/drive/<edit>.gci, challenger.gci
-or names.gci, overwritten each time). For a drive run:
+--out names the edited save (default build/drive/<edit>.gci, challenger.gci,
+names.gci or events.gci, overwritten each time). For a drive run:
 
   python tools/a11y/make_save.py challenger jigglypuff
   python tools/a11y/drive.py tools/a11y/challenger.drive --card=build/drive/challenger.gci
@@ -367,6 +378,106 @@ def describe_names(data):
         f"{unicodedata.normalize('NFKC', n)} ({'on' if r else 'off'})" for _, n, r in names)
 
 
+# GmSaveData's fields the events edit touches (src/melee/gm/types.h), each
+# keyed by the event's place in the Event Match list, Lv. 1 at 0.
+EVENTS_CLEARED = 0x200  # u64, bit n set once Lv. n+1 is cleared (x1A68)
+EVENT_RECORDS = 0x208  # u32 per event, its record, 0 for none (x1A70)
+EVENT_COUNT = 51
+# The events whose record is a score, a KO count drawn [KOs] (the disc's
+# event table, gm_801BEB8C), as screenshots of the list show them: Lv. 11,
+# 13, 19, 31 and 32. The rest record a time in frames, drawn [TIME].
+SCORE_EVENTS = frozenset((10, 12, 18, 30, 31))
+# FighterData per SelectableCharacterKind (x1F2C): a flag word at 0x7C whose
+# bit 5, Adventure cleared with that character (gmMainLib_8015D25C), is what
+# lists Lv. 51 once 50 events are cleared (mnEvent_8024CE74). Bit order as
+# GCC lays out a bitfield on PC, from the lowest bit.
+FIGHTERS = 0x6C4
+FIGHTER_SIZE = 0xAC
+FIGHTER_FLAGS = 0x7C  # u16
+ADVENTURE_CLEARED = 1 << 5
+ADVENTURE_FIGHTER = 0  # Captain Falcon, the first SelectableCharacterKind
+FIGHTER_COUNT = 25
+# Unlock bits (CHALLENGERS) of the characters the list's length checks
+# between 27 and 49 events cleared: Falco, Luigi, Jigglypuff and Young Link
+# list it to Lv. 39, all 11 to Lv. 50.
+FIRST_FOUR = (1 << 5) | (1 << 1) | (1 << 4) | (1 << 6)
+
+
+def event_record(event):
+    """The events edit's record for the event at list place event, one that
+    says its Lv. N: a score NNNN (Lv. 11 1111, Lv. 31 3131), a time 01:NN 45
+    as the list draws it (minutes, seconds, hundredths, from frames at 60 a
+    second)."""
+    lv = event + 1
+    if event in SCORE_EVENTS:
+        return lv * 100 + lv
+    return (60 + lv) * 60 + 27  # 27 frames, 45 hundredths as the list rounds
+
+
+def record_text(event, record):
+    """A record as the Event Match list draws it (mnEvent_8024D5B0)."""
+    if event in SCORE_EVENTS:
+        return f"{record} [KOs]"
+    return f"{record // 3600 % 60:02}:{record // 60 % 60:02} {99 * (record % 60) // 59:02} [TIME]"
+
+
+def events_edit(uncleared):
+    """The edit that clears every event but those at the list places in
+    uncleared, each with event_record's record, the others with none, and
+    sets Adventure cleared with ADVENTURE_FIGHTER, so that with one left
+    uncleared the list runs to Lv. 51."""
+    def edit(save):
+        cleared = 0
+        for event in range(EVENT_COUNT):
+            done = event not in uncleared
+            cleared |= done << event
+            struct.pack_into("<I", save, EVENT_RECORDS + 4 * event, event_record(event) if done else 0)
+        struct.pack_into("<Q", save, EVENTS_CLEARED, cleared)
+        flags = FIGHTERS + ADVENTURE_FIGHTER * FIGHTER_SIZE + FIGHTER_FLAGS
+        struct.pack_into("<H", save, flags, struct.unpack_from("<H", save, flags)[0] | ADVENTURE_CLEARED)
+
+    return edit
+
+
+def event_levels(text):
+    """The list places of a comma-separated list of Lv. numbers; ValueError
+    for any outside 1 to 51."""
+    try:
+        levels = {int(lv) for lv in text.split(",") if lv.strip()}
+    except ValueError:
+        levels = {0}
+    if not all(1 <= lv <= EVENT_COUNT for lv in levels):
+        raise ValueError(f"{text!r}: Lv. numbers 1 to {EVENT_COUNT}, comma-separated")
+    return frozenset(lv - 1 for lv in levels)
+
+
+def describe_events(save):
+    cleared, = struct.unpack_from("<Q", save, EVENTS_CLEARED)
+    records = struct.unpack_from(f"<{EVENT_COUNT}I", save, EVENT_RECORDS)
+    characters, = struct.unpack_from("<H", save, CHARACTERS)
+    n = sum(1 for e in range(EVENT_COUNT) if cleared & (1 << e))
+    adventure = sum(1 for f in range(FIGHTER_COUNT) if struct.unpack_from(
+        "<H", save, FIGHTERS + f * FIGHTER_SIZE + FIGHTER_FLAGS)[0] & ADVENTURE_CLEARED)
+    # The list's last first row (mnEvent_8024CE74), nine rows shown; the
+    # port's unlock-all setting counts every character unlocked.
+    if n >= 50:
+        last = 42 if adventure else 41
+    elif n >= 27:
+        last = (41 if characters & ALL_CHARACTERS == ALL_CHARACTERS
+                else 30 if characters & FIRST_FOUR == FIRST_FOUR else 21)
+    else:
+        last = 1 if n <= 5 else 6 if n <= 9 else 11 if n <= 15 else 16 if n <= 21 else 20
+    uncleared = [f"Lv. {e + 1}" for e in range(EVENT_COUNT) if not cleared & (1 << e)]
+    text = (f"events cleared: {n} of {EVENT_COUNT}, the list to Lv. {last + 9}; "
+            f"Adventure cleared with {adventure} character(s)")
+    if 0 < len(uncleared) <= 5:
+        text += f"; uncleared: {', '.join(uncleared)}"
+    shown = [f"Lv. {e + 1} {record_text(e, r)}" for e, r in enumerate(records) if cleared & (1 << e)]
+    if shown:
+        text += "\nevent records: " + ", ".join(shown)
+    return text
+
+
 def make_fresh_save(cache_slot):
     """FRESH_SAVE, made by the game the first time: memcard_create.drive on
     the run's own empty card answers Yes to "Create Game Data?". Its
@@ -407,7 +518,9 @@ def show(path):
     if not copies:
         sys.exit(f"{path}: no block of the game's save data")
     for sector, plain in copies:
-        print(f"sector {sector}: {describe(plain[PAYLOAD:PAYLOAD + SAVE_SIZE])}")
+        save = plain[PAYLOAD:PAYLOAD + SAVE_SIZE]
+        print(f"sector {sector}: {describe(save)}")
+        print("  " + describe_events(save).replace("\n", "\n  "))
     print(describe_names(data))
 
 
@@ -478,8 +591,11 @@ def main():
     chal = sub.add_parser("challenger", help="NAME comes after the next VS match")
     chal.add_argument("name", help="the challenger, one of the 11 (jigglypuff, mewtwo, ...)")
     names = sub.add_parser("names", help="ten names, so that Rumble's names list scrolls")
+    events = sub.add_parser("events", help="every event but Lv. 2 cleared, each with a record")
+    events.add_argument("--uncleared", default="2", metavar="LV[,LV...]",
+                        help="the events left uncleared, by Lv. number (default 2)")
     # The options every edit takes.
-    for p in (chal, names):
+    for p in (chal, names, events):
         p.add_argument("--out", help="the edited save (default build/drive/<edit>.gci)")
         p.add_argument("--fresh", help="the save to edit (default the fresh save, made if missing)")
         p.add_argument("--cache-slot", default="1",
@@ -498,15 +614,19 @@ def main():
         ap.error("--dry-run is --play's")
     if args.play and args.out:
         ap.error("--play writes the save into build/play; --out is for a drive run's save")
-    if args.what == "challenger":
-        try:
+    try:
+        if args.what == "challenger":
             name = challenger_name(args.name)
-        except ValueError as e:
-            ap.error(str(e))
+        elif args.what == "events":
+            uncleared = event_levels(args.uncleared)
+    except ValueError as e:
+        ap.error(str(e))
     fresh = args.fresh or make_fresh_save(args.cache_slot)
     try:
         if args.what == "challenger":
             data, copies = edit_save(read(fresh), challenger_edit(name))
+        elif args.what == "events":
+            data, copies = edit_save(read(fresh), events_edit(uncleared))
         else:
             data, copies = edit_names(read(fresh))
     except (OSError, ValueError) as e:
@@ -515,6 +635,9 @@ def main():
         copy = next(save_copies(data))[1]
         print(f"{name} comes after the next VS match ({describe(copy[PAYLOAD:PAYLOAD + SAVE_SIZE])}; "
               f"{copies} copies edited)")
+    elif args.what == "events":
+        copy = next(save_copies(data))[1]
+        print(f"{describe_events(copy[PAYLOAD:PAYLOAD + SAVE_SIZE])}\n({copies} copies edited)")
     else:
         print(f"{describe_names(data)} ({copies} blocks edited)")
     if args.play:

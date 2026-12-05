@@ -55,6 +55,7 @@ constexpr int kRules = 13;
 constexpr int kAdditionalRules = 15;
 constexpr int kItemSwitch = 16;
 constexpr int kRandomStage = 17;
+constexpr int kEvent = 7;
 constexpr int kRumble = 19;
 constexpr int kSound = 20;
 constexpr int kDisplay = 21;
@@ -161,6 +162,24 @@ constexpr int kPartyBall = 30;
 constexpr int kStripLeft = 31;
 constexpr int kStripRight = 32;
 constexpr int kMedium = 3;
+
+/* An event on Event Match as the screen shows it. */
+struct EventRow {
+    int position = 0;
+    const char* name = nullptr;
+    const char* description = nullptr;
+    bool cleared = false;
+    A11yCharacter fighter = A11Y_NO_CHARACTER;
+    bool timed = true;
+    std::uint32_t record = 0;
+};
+constexpr const char* kEventMatchEntryText = "Special Smash situation matches.";
+const EventRow kTroubleKing{0, "Trouble King", "Fight Bowser in a classic\nMushroom Kingdom clash!",
+    false, A11Y_CKind_Mario};
+const EventRow kLordOfTheJungle{1, "Lord of the Jungle",
+    "Defeat Giant Donkey Kong before\nthe time runs out!", false, A11Y_CKind_Mario};
+const EventRow kDinoWrangling{
+    3, "Dino-wrangling", "A giant Yoshi is on the loose!\nSomebody stop it!"};
 
 /* The rules as a new save has them: a 2-minute time match. */
 A11yRules default_rules() {
@@ -330,6 +349,25 @@ struct Fixture {
             state.rumble.name_rumble = name.rumble;
         }
         state.rumble.bottom_line = bottom.empty() ? nullptr : bottom.data();
+        this->menu.frame(state);
+    }
+
+    /* One frame on Event Match: the hovered event's place in the list, the
+     * list's length, and the event as the screen shows it; its name and
+     * description come from the game unless they are null. */
+    void event_frame(const EventRow& event, int events = 10) {
+        Bytes name = event.name != nullptr ? game_text(event.name) : Bytes{};
+        Bytes description = event.description != nullptr ? game_text(event.description) : Bytes{};
+        A11yMenuState state{};
+        state.menu = kEvent;
+        state.event.events = events;
+        state.event.position = event.position;
+        state.event.name = name.empty() ? nullptr : name.data();
+        state.event.description = description.empty() ? nullptr : description.data();
+        state.event.cleared = event.cleared;
+        state.event.fighter = event.fighter;
+        state.event.timed = event.timed;
+        state.event.record = event.record;
         this->menu.frame(state);
     }
 
@@ -1608,6 +1646,89 @@ extern "C" void pc_log_line(const char* fmt, ...) {
     s_lines.emplace_back(line);
 }
 
+constexpr const char* kEventKeys = "Up and down to move, X and Y to skip nine, A to start.";
+
+void event_match_opens_on_the_first_event_with_the_keys() {
+    Fixture f;
+    f.frame(k1P, 1, kEventMatchEntryText);
+    f.spoken();
+    f.event_frame(kTroubleKing);
+    assert((f.spoken() ==
+            Texts{"Event Match. 10 events. Lv. 1, Trouble King. Mario. High score, time: none. " +
+                  std::string(kEventKeys) + " Fight Bowser in a classic Mushroom Kingdom clash!"}));
+}
+
+void event_match_moves_say_the_event_reached() {
+    Fixture f;
+    f.event_frame(kTroubleKing);
+    f.spoken();
+    f.event_frame(kTroubleKing);
+    f.event_frame(kLordOfTheJungle);
+    f.event_frame(kLordOfTheJungle);
+    f.event_frame(kDinoWrangling);
+    assert((f.spoken() == Texts{"Lv. 2, Lord of the Jungle. Mario. High score, time: none. "
+                                "Defeat Giant Donkey Kong before the time runs out!",
+                              "Lv. 4, Dino-wrangling. Select character. High score, time: none. "
+                              "A giant Yoshi is on the loose! Somebody stop it!"}));
+}
+
+void event_match_says_the_keys_on_the_first_opening_alone() {
+    Fixture f;
+    f.event_frame(kTroubleKing);
+    f.spoken();
+    f.frame(k1P, 1, kEventMatchEntryText);
+    f.spoken();
+    f.event_frame(kDinoWrangling, 19);
+    assert((f.spoken() ==
+            Texts{"Event Match. 19 events. Lv. 4, Dino-wrangling. Select character. High score, "
+                  "time: none. A giant Yoshi is on the loose! Somebody stop it!"}));
+}
+
+void event_match_cleared_event_says_its_mark_and_record() {
+    Fixture f;
+    EventRow timed = kTroubleKing;
+    timed.cleared = true;
+    /* 1 minute, 23 seconds and 30 frames: 99 * 30 / 59 is 50 hundredths. */
+    timed.record = (60 + 23) * 60 + 30;
+    f.event_frame(timed);
+    f.spoken();
+    EventRow scored = kDinoWrangling;
+    scored.cleared = true;
+    scored.timed = false;
+    scored.record = 1234;
+    f.event_frame(scored);
+    f.event_frame(timed);
+    assert((
+        f.spoken() ==
+        Texts{"Lv. 4, Dino-wrangling, cleared. Select character. High score, KOs: 1234. A giant "
+              "Yoshi is on the loose! Somebody stop it!",
+            "Lv. 1, Trouble King, cleared. Mario. High score, time: 01:23 50. Fight "
+            "Bowser in a classic Mushroom Kingdom clash!"}));
+}
+
+void event_record_words_follow_the_screen() {
+    using a11y::event_record_words;
+    assert(event_record_words(true, 0) == "00:00 00");
+    assert(event_record_words(true, 59) == "00:00 99");
+    assert(event_record_words(true, 60) == "00:01 00");
+    assert(event_record_words(true, 60 * 60 + 60 + 1) == "01:01 01");
+    /* The minutes keep their last two digits. */
+    assert(event_record_words(true, 61 * 60 * 60) == "01:00 00");
+    assert(event_record_words(false, 0) == "0");
+    assert(event_record_words(false, 98765) == "98765");
+}
+
+void event_match_missing_texts_are_logged() {
+    Fixture f;
+    EventRow bare{5};
+    f.event_frame(bare);
+    assert((f.spoken() == Texts{"Event Match. 10 events. Lv. 6. Select character. High score, "
+                                "time: none. " +
+                                std::string(kEventKeys)}));
+    assert(count_logged("[a11y] menu 7 event 5: no name") == 1);
+    assert(count_logged("[a11y] menu 7 event 5: no description") == 1);
+}
+
 int main() {
     arrival_on_the_main_menu();
     arrival_on_a_landing_below_the_main_menu();
@@ -1696,6 +1817,12 @@ int main() {
     rumble_second_controller_in_the_names_list();
     rumble_reopening_in_the_names_list_says_the_name();
     plain_capitals_keeps_abbreviations();
+    event_match_opens_on_the_first_event_with_the_keys();
+    event_match_moves_say_the_event_reached();
+    event_match_says_the_keys_on_the_first_opening_alone();
+    event_match_cleared_event_says_its_mark_and_record();
+    event_record_words_follow_the_screen();
+    event_match_missing_texts_are_logged();
     std::cout << "menu_speech: all tests passed\n";
     return 0;
 }

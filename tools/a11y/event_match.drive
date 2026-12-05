@@ -1,0 +1,74 @@
+# Opens Event Match from 1P Mode: the count of events, the first event and
+# the keys; walks down and up the list, past the ninth row so it scrolls;
+# skips nine with X and back with Y; Up at the top says nothing; goes back to
+# 1P Mode with B and opens the list again, now without the keys. With no
+# card, the default, no event is cleared and the list holds ten:
+#   python tools/a11y/drive.py --muted tools/a11y/event_match.drive
+# With the events save, the cleared marks and records are said; the list is
+# longer and the waits below still match:
+#   python tools/a11y/make_save.py events
+#   python tools/a11y/drive.py --muted --card=build/drive/events.gci tools/a11y/event_match.drive
+
+# Title screen to the main menu (tools/a11y/main_menu.drive), and a card
+# run's memory card scene before it.
+wait "state 0 scene 0$"
+press Start until "boot scene: game mode"
+press A until "boot scene: state 0 scene 1$" 20 0.3
+wait '"Main Menu\. 1-P Mode\. '
+# The menu ignores input for its first 20 frames.
+sleep 1
+
+# 1P Mode, then Event Match below Regular Match.
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. Special Smash situation matches\."'
+
+# The opening is said whole on the first frame, though the list itself waits
+# 20 frames to appear.
+press A
+wait '"Event Match\. (?P<events>\d+) events\. Lv\. 1, Trouble King[^.]*\. Mario\. High score, time: [^.]+\. Up and down to move, X and Y to skip nine, A to start\. Fight Bowser in a classic Mushroom Kingdom clash!"'
+sleep 1
+# Up at the top of the list does nothing.
+press Up
+sleep 0.5
+absent '"Lv\. '
+press Down
+wait '"Lv\. 2, Lord of the Jungle'
+press Down
+wait '"Lv\. 3, Bomb-fest'
+press Down
+wait '"Lv\. 4, Dino-wrangling[^"]*\. Select character\. High score, time: [^"]+A giant Yoshi is on the loose! Somebody stop it!"'
+press Up
+wait '"Lv\. 3, '
+# Down to the ninth row, then once more: the list scrolls to Lv. 10.
+press Down
+wait '"Lv\. 4, '
+press Down
+wait '"Lv\. 5, '
+press Down
+wait '"Lv\. 6, '
+press Down
+wait '"Lv\. 7, '
+press Down
+wait '"Lv\. 8, '
+press Down
+wait '"Lv\. 9, '
+press Down
+wait '"Lv\. 10, All-Star Match 1'
+# Y moves the rows shown back to the top, the cursor keeping its row; X nine
+# further, as far as the list goes: to Lv. 10 in a list of ten, Lv. 18 in a
+# longer one.
+press Y
+wait '"Lv\. 9, '
+press X
+wait '"Lv\. 1[08], '
+
+# Back to 1P Mode and in again: the opening without the keys.
+press B
+wait '"1-P Mode\. Event Match\. '
+sleep 0.5
+press A
+wait '"Event Match\. %events% events\. Lv\. 1, Trouble King'
+absent 'X and Y to skip nine'

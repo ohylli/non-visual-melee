@@ -70,6 +70,8 @@ LeafReader* MenuSpeech::leaf_reader(int menu) {
         return &m_erase_data;
     case MenuKind::MENU_KIND_SETTINGS_RUMBLE:
         return &m_rumble;
+    case MenuKind::MENU_KIND_EVENT:
+        return &m_event_match;
     default:
         return nullptr;
     }

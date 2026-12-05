@@ -22,6 +22,7 @@
 #include <melee/gm/gm_17BA.h>
 #include <melee/gm/gm_1884.h>
 #include <melee/gm/gm_1A3F.h>
+#include <melee/gm/gmevent.h>
 #include <melee/gm/gmmain_lib.h>
 #include <melee/gm/gmonlinemode.h>
 #include <melee/gm/gmregclear.h>
@@ -45,6 +46,7 @@
 #include <melee/lb/lblanguage.h>
 #include <melee/lb/lbspdisplay.h>
 #include <melee/mn/forward.h>
+#include <melee/mn/mnevent.h>
 #include <melee/mn/mnmain.h>
 #include <melee/mn/mnname.h>
 #include <melee/mn/mnonline.h>
@@ -162,6 +164,18 @@ struct a11y_rumble_head {
 
 /* The line at Rumble's foot (mnVibration_CreateScreen). */
 enum { A11Y_RUMBLE_BOTTOM_TEXT = 0xA7 };
+
+/* Event Match's hovered event (mnevent.c), the list's first row shown plus the
+ * cursor's row in it; while the list waits to appear on the screen's first
+ * opening, the place it will open on. */
+int mnEvent_a11y_Hovered(void);
+
+/* The events in Event Match's table (gm_803DF918, gmevent.c). */
+enum { A11Y_EVENTS = 0x33 };
+
+/* Event Match's strings: each event's name, then its description, by the
+ * event's number (mnEvent_8024D15C, mnEvent_8024D7E0). */
+enum { A11Y_EVENT_FIRST_NAME = 0x154, A11Y_EVENT_FIRST_DESCRIPTION = 0x155 };
 
 static void copy_name_tag(int tag, char* out);
 
@@ -342,6 +356,31 @@ static void rumble_state(A11yRumble* out) {
     out->bottom_line = menu_string(A11Y_RUMBLE_BOTTOM_TEXT);
 }
 
+/* Looked up as mnEvent_ShowSelected and the rows do it: the save and the
+ * event table by the event's place in the list, the strings by the number
+ * gm_801BEBA8 gives that place (gm_801BEBC0 and gm_801BEBF8 turn it back into
+ * the place). */
+static void event_match_state(A11yEventMatch* out) {
+    memset(out, 0, sizeof(*out));
+    out->fighter = A11Y_NO_CHARACTER;
+    out->events = mnEvent_8024CE74() + 9;
+    int position = mnEvent_a11y_Hovered();
+    out->position = position;
+    if (position < 0 || position >= A11Y_EVENTS) {
+        return;
+    }
+    int number = gm_801BEBA8((u8)position);
+    out->name = menu_string(((number * 2) & 0x1FE) + A11Y_EVENT_FIRST_NAME);
+    out->description = menu_string(number * 2 + A11Y_EVENT_FIRST_DESCRIPTION);
+    out->cleared = gmMainLib_8015CEFC(position) != 0;
+    int fighter = (s8)gm_801BEBF8((u8)number);
+    if (fighter >= 0 && fighter < CKind_Playable_Count) {
+        out->fighter = (A11yCharacter)fighter;
+    }
+    out->timed = gm_801BEB8C((u8)position);
+    out->record = (uint32_t)gmMainLib_8015CF5C(position);
+}
+
 void a11y_game_menu_state(int center_text, int language_cursor, A11yMenuState* out) {
     MenuKind menu = (MenuKind)mn_804A04F0.cur_menu;
     int hovered = mn_804A04F0.hovered_selection;
@@ -376,6 +415,11 @@ void a11y_game_menu_state(int center_text, int language_cursor, A11yMenuState* o
         rumble_state(&out->rumble);
     } else {
         memset(&out->rumble, 0, sizeof(out->rumble));
+    }
+    if (menu == MENU_KIND_EVENT) {
+        event_match_state(&out->event);
+    } else {
+        memset(&out->event, 0, sizeof(out->event));
     }
     /* The same precedence as mn_80229A7C, which draws the description line:
      * the base port's text first, then SdMenu's by the table's number. */

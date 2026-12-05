@@ -211,9 +211,38 @@ def test_names_refusals():
         pass
 
 
+def test_events_edit():
+    save = bytearray(save_payload(0x7FF, 0, 0))
+    flags = make_save.FIGHTERS + make_save.FIGHTER_FLAGS
+    struct.pack_into("<H", save, flags, 0x8001)
+    save[make_save.EVENT_RECORDS + 4 * 51] = 0x5A
+    make_save.events_edit(make_save.event_levels("2"))(save)
+    cleared, = struct.unpack_from("<Q", save, make_save.EVENTS_CLEARED)
+    check(cleared == ((1 << 51) - 1) & ~(1 << 1), f"cleared events {cleared:#x}, not all but Lv. 2")
+    records = struct.unpack_from("<51I", save, make_save.EVENT_RECORDS)
+    check(records[1] == 0, f"Lv. 2, uncleared, has record {records[1]}")
+    check(make_save.record_text(0, records[0]) == "01:01 45 [TIME]",
+          f"Lv. 1's record draws as {make_save.record_text(0, records[0])}")
+    check(make_save.record_text(10, records[10]) == "1111 [KOs]",
+          f"Lv. 11's record draws as {make_save.record_text(10, records[10])}")
+    adventure, = struct.unpack_from("<H", save, flags)
+    check(adventure == 0x8001 | make_save.ADVENTURE_CLEARED, f"Captain Falcon's flags {adventure:#x}")
+    check(save[make_save.EVENT_RECORDS + 4 * 51] == 0x5A and save[0x100] == 0x5A,
+          "the save around the events changed")
+    text = make_save.describe_events(save)
+    check("events cleared: 50 of 51, the list to Lv. 51" in text, f"described as {text!r}")
+    check(make_save.event_levels("2, 13") == frozenset((1, 12)), "Lv. 2 and 13 not places 1 and 12")
+    for bad in ("0", "52", "two"):
+        try:
+            make_save.event_levels(bad)
+            check(False, f"{bad!r} taken as Lv. numbers")
+        except ValueError:
+            pass
+
+
 def main():
     for test in (test_cipher, test_checksum_neighbours, test_challenger_edit, test_mewtwo_and_names,
-                 test_refusals, test_name_tag_bytes, test_names_edit, test_names_refusals):
+                 test_refusals, test_name_tag_bytes, test_names_edit, test_names_refusals, test_events_edit):
         test()
     for failure in failures:
         print(f"test_make_save: {failure}")

@@ -21,6 +21,7 @@
 #pragma once
 #include "game_access.h"
 #include "erase_data_reader.hpp"
+#include "event_match_reader.hpp"
 #include "game_text.hpp"
 #include "language_reader.hpp"
 #include "leaf_reader.hpp"
@@ -83,6 +84,7 @@ private:
     LanguageReader m_language{m_text};
     EraseDataReader m_erase_data{m_text};
     RumbleReader m_rumble{m_text};
+    EventMatchReader m_event_match{m_text};
     bool m_seen = false;
     int m_menu = 0;
     int m_hovered = 0;

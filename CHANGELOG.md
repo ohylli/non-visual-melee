@@ -6,6 +6,9 @@ What changed in each release of Non-Visual Melee, newest first.
 
 ### New
 
+- **Event Match.** The list of events is read: each event's level and name,
+  whether you have cleared it, the fighter it gives you, your high score and
+  its description. Up and Down move, X and Y skip nine events, A starts.
 - **Linux.** (contributed by devinprater) Non-Visual Melee can be built and
   played on Linux (x86-64), community-maintained.
   The menus speak through Orca or Speech Dispatcher, and the match

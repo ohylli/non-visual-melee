@@ -738,3 +738,4 @@ void mnEvent_8024E838(int event_idx, bool first_time)
     proc = HSD_GObj_SetupProc(GObj_Create(0, 1, 0x80), mnEvent_8024D864, 0);
     proc->flags_3 = HSD_GObj_804D783C;
 }
+int mnEvent_a11y_Hovered(void) { return mnEvent_804D6C60 != NULL ? ((MnEventData*) mnEvent_804D6C60->user_data)->first_event + ((MnEventData*) mnEvent_804D6C60->user_data)->page : mnEvent_804D6C65; } /* a11y: the hovered event's list position, for the fork's reader (game_access.c) */
