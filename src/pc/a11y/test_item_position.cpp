@@ -83,7 +83,7 @@ void the_nearest_loose_item_is_tracked() {
     assert(it.serial == 6 && !it.within_reach);
     /* Relative to you, 40 units to your left: the floor plus two fifths of
      * the way to full at the side distance of 100. */
-    assert(near(it.targets.pan, -0.52f) && near(it.targets.pitch, 1.0f));
+    assert(near(it.targets.pan, -0.46f) && near(it.targets.pitch, 1.0f));
     assert(near(it.targets.gain, 1.0f));
     assert(near(it.targets.interval, mapping.steady_interval));
 }
@@ -95,11 +95,11 @@ void a_new_nearest_item_takes_the_voice() {
     /* Another comes nearer on the other side: the same voice follows it. */
     const a11y::TrackedItem& it =
         first(cue.tick(match_with({item(3, 20.0f), item(1, -40.0f), item(2, 70.0f)}), mapping));
-    assert(it.serial == 3 && near(it.targets.pan, 0.36f));
+    assert(it.serial == 3 && near(it.targets.pan, 0.28f));
     /* The nearest picked up (held now, listed nearest still): the next. */
     const a11y::TrackedItem& next =
         first(cue.tick(match_with({held(3, 0.0f, 0), item(1, -40.0f), item(2, 70.0f)}), mapping));
-    assert(next.serial == 1 && near(next.targets.pan, -0.52f));
+    assert(next.serial == 1 && near(next.targets.pan, -0.46f));
 }
 
 void within_reach_quickens_the_pace() {
@@ -128,7 +128,7 @@ void the_item_within_reach_is_followed_first() {
     ahead.within_reach = true;
     const a11y::TrackedItem& it = first(cue.tick(match_with({item(2, -10.0f), ahead}), mapping));
     assert(it.serial == 1 && it.within_reach);
-    assert(near(it.targets.interval, 0.1f) && near(it.targets.pan, 0.44f));
+    assert(near(it.targets.interval, 0.1f) && near(it.targets.pan, 0.37f));
     /* Turned away from it: back to the nearest, steady, its side afresh. */
     const a11y::TrackedItem& back =
         first(cue.tick(match_with({item(2, -10.0f), item(1, 30.0f)}), mapping));
@@ -153,7 +153,7 @@ void the_side_is_kept_until_past_the_crossing_margin() {
     assert(first(cue.tick(match_with({item(0, 10.0f)}), mapping)).targets.pan > 0.0f);
     assert(first(cue.tick(match_with({item(0, 10.0f)}, 12.0f), mapping)).targets.pan > 0.0f);
     const float held = first(cue.tick(match_with({item(0, 10.0f)}, 13.9f), mapping)).targets.pan;
-    assert(near(held, 0.2f + 0.8f * 3.9f / 100.0f));
+    assert(near(held, 0.1f + 0.9f * 3.9f / 100.0f));
     const float flipped = first(cue.tick(match_with({item(0, 10.0f)}, 14.5f), mapping)).targets.pan;
     assert(flipped < 0.0f);
     /* And back over it: held on the left until 4 units past. */
@@ -291,7 +291,7 @@ void the_preview_pulses_steady_then_fast() {
         /* A little to your right. */
         assert(at_start->pan > 0.05f && at_start->pan < 0.5f);
         if (relative) {
-            assert(near(at_start->pan, 0.36f) && near(at_start->pitch, 1.0f));
+            assert(near(at_start->pan, 0.28f) && near(at_start->pitch, 1.0f));
         }
         std::optional<VoiceTargets> late = a11y::item_position_preview(change - 0.01, mapping);
         assert(late.has_value() && near(late->interval, mapping.steady_interval));

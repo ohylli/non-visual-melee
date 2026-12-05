@@ -45,7 +45,7 @@ struct YourMapping {
  * reaches the pitch range's ends. */
 struct RelativeMapping {
     float side_distance = 100.0f;
-    float pan_floor = 0.2f;
+    float pan_floor = 0.1f;
     float crossing_margin = 4.0f;
     float height_distance = 60.0f;
 };

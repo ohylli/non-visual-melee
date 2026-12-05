@@ -38,6 +38,18 @@ What changed in each release of Non-Visual Melee, newest first.
   before, so they move more gradually toward the side. A settings file from
   an earlier version keeps its old value, 80: set Opponent's position cue
   side distance and Items side distance to 100 to match.
+- **Cues nearer the middle up close.** With the ear delay making a side
+  easier to hear, the opponent's position cue, the item cues and the ledge
+  warning now sound nearer the middle when the opponent or item is right
+  beside you or you stand at the edge, so the move to the side as it gets
+  further is easier to hear. A settings file from an earlier version keeps
+  its old values. To change them, open `a11y.ini` in Notepad: type
+  `%APPDATA%\melee-pc` in the Run dialog (Windows+R) or File Explorer's
+  address bar and press Enter, and the file is in that folder. Change these
+  three lines, then save; the game picks the change up even while it runs:
+  - `opponent_position.pan_floor = 0.2` to `opponent_position.pan_floor = 0.1`
+  - `ledge_warning.pan_floor = 0.15` to `ledge_warning.pan_floor = 0.1`
+  - `item_cues.pan_floor = 0.2` to `item_cues.pan_floor = 0.1`
 
 ## 0.2.0 (2026-12-01)
 

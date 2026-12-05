@@ -34,7 +34,7 @@ struct LedgeMapping {
     /* World units from a deadly end at which its voice starts. */
     float distance = 40.0f;
     /* Pan at the edge itself, short of the centre. */
-    float pan_floor = 0.15f;
+    float pan_floor = 0.1f;
     /* Gain at the warning distance, so the start is heard rather than a
      * fade from silence: 0 to 1. */
     float level_floor = 0.5f;
