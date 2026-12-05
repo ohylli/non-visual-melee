@@ -224,10 +224,15 @@ COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge"
          "launcher_update": [(re.compile(r'\[a11y\] speak \w+ \(muted\): "Update available: 99\.0\.0"$'), 1)],
          # Five prompt openings; A on the erased row opens none.
          "erase_data": [(re.compile(r'\[a11y\] speak \w+( \(off\))?: "Erase\? No'), 5)],
+         # The opening's keys on the first opening alone. Thirteen moves; Up
+         # at the top of the list says nothing.
+         "event_match": [(re.compile(r'\[a11y\] speak \w+( \(\w+\))?: ".*X to skip nine down'), 1),
+                         (re.compile(r'\[a11y\] speak \w+( \(\w+\))?: "Lv\. '), 13)],
+         # Thirteen moves, the last to Lv. 51; Down at the end of the list
+         # says nothing.
+         "event_match_records": [(re.compile(r'\[a11y\] speak \w+( \(\w+\))?: "Lv\. '), 13)],
          # P1 switched four times; Right with no names leaves P1 on its panel
          # and says nothing.
-         # The opening's keys on the first opening alone.
-         "event_match": [(re.compile(r'\[a11y\] speak \w+( \(\w+\))?: ".*X and Y to skip nine'), 1)],
          "rumble": [(re.compile(r'\[a11y\] speak \w+( \(off\))?: "P1: O(n|ff)"$'), 4)],
          # Nine moves down and nine up; one at either end says nothing. Two
          # switches of a name.

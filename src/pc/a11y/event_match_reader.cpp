@@ -8,7 +8,8 @@
 namespace a11y {
 namespace {
 
-constexpr std::string_view kKeys = "Up and down to move, X and Y to skip nine, A to start.";
+constexpr std::string_view kKeys =
+    "Up and down to move, X to skip nine down, Y nine up, A to start.";
 /* The panel's words where the event lets you choose. */
 constexpr std::string_view kChoose = "Select character";
 /* HIGH SCORE and the label beside the record: TIME for a timed event, KOs
@@ -42,7 +43,9 @@ std::string event_record_words(bool timed, std::uint32_t record) {
      * the second, as mnEvent_8024D5B0 computes them. */
     std::uint32_t hundredths =
         static_cast<std::uint32_t>(99.0f * static_cast<float>(record % 60) / 59.0f);
-    return two_digits(record / 60 / 60 % 60) + ":" + two_digits(record / 60 % 60) + " " +
+    /* The screen sets the hundredths apart with a space, which by ear sounds
+     * like a number of its own: a decimal point says they are the seconds'. */
+    return two_digits(record / 60 / 60 % 60) + ":" + two_digits(record / 60 % 60) + "." +
            two_digits(hundredths);
 }
 

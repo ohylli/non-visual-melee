@@ -28,12 +28,12 @@ wait '"Event Match\. Special Smash situation matches\."'
 # The opening is said whole on the first frame, though the list itself waits
 # 20 frames to appear.
 press A
-wait '"Event Match\. (?P<events>\d+) events\. Lv\. 1, Trouble King[^.]*\. Mario\. High score, time: [^.]+\. Up and down to move, X and Y to skip nine, A to start\. Fight Bowser in a classic Mushroom Kingdom clash!"'
+wait '"Event Match\. (?P<events>\d+) events\. Lv\. 1, Trouble King[^.]*\. Mario\. High score, time: (none|[0-9:.]+)\. Up and down to move, X to skip nine down, Y nine up, A to start\. Fight Bowser in a classic Mushroom Kingdom clash!"'
 sleep 1
-# Up at the top of the list does nothing.
+# Up at the top of the list does nothing; run_level.py counts the moves said,
+# which a line here would throw off (absent sees nothing without a wait).
 press Up
 sleep 0.5
-absent '"Lv\. '
 press Down
 wait '"Lv\. 2, Lord of the Jungle'
 press Down
@@ -71,4 +71,4 @@ wait '"1-P Mode\. Event Match\. '
 sleep 0.5
 press A
 wait '"Event Match\. %events% events\. Lv\. 1, Trouble King'
-absent 'X and Y to skip nine'
+absent 'X to skip nine down'

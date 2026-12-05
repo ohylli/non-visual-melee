@@ -177,7 +177,7 @@ constexpr const char* kEventMatchEntryText = "Special Smash situation matches.";
 const EventRow kTroubleKing{0, "Trouble King", "Fight Bowser in a classic\nMushroom Kingdom clash!",
     false, A11Y_CKind_Mario};
 const EventRow kLordOfTheJungle{1, "Lord of the Jungle",
-    "Defeat Giant Donkey Kong before\nthe time runs out!", false, A11Y_CKind_Mario};
+    "Defeat Giant Donkey Kong before\nthe time runs out!", false, A11Y_CKind_Donkey};
 const EventRow kDinoWrangling{
     3, "Dino-wrangling", "A giant Yoshi is on the loose!\nSomebody stop it!"};
 
@@ -1646,7 +1646,8 @@ extern "C" void pc_log_line(const char* fmt, ...) {
     s_lines.emplace_back(line);
 }
 
-constexpr const char* kEventKeys = "Up and down to move, X and Y to skip nine, A to start.";
+constexpr const char* kEventKeys =
+    "Up and down to move, X to skip nine down, Y nine up, A to start.";
 
 void event_match_opens_on_the_first_event_with_the_keys() {
     Fixture f;
@@ -1666,7 +1667,7 @@ void event_match_moves_say_the_event_reached() {
     f.event_frame(kLordOfTheJungle);
     f.event_frame(kLordOfTheJungle);
     f.event_frame(kDinoWrangling);
-    assert((f.spoken() == Texts{"Lv. 2, Lord of the Jungle. Mario. High score, time: none. "
+    assert((f.spoken() == Texts{"Lv. 2, Lord of the Jungle. DK. High score, time: none. "
                                 "Defeat Giant Donkey Kong before the time runs out!",
                               "Lv. 4, Dino-wrangling. Select character. High score, time: none. "
                               "A giant Yoshi is on the loose! Somebody stop it!"}));
@@ -1702,18 +1703,18 @@ void event_match_cleared_event_says_its_mark_and_record() {
         f.spoken() ==
         Texts{"Lv. 4, Dino-wrangling, cleared. Select character. High score, KOs: 1234. A giant "
               "Yoshi is on the loose! Somebody stop it!",
-            "Lv. 1, Trouble King, cleared. Mario. High score, time: 01:23 50. Fight "
+            "Lv. 1, Trouble King, cleared. Mario. High score, time: 01:23.50. Fight "
             "Bowser in a classic Mushroom Kingdom clash!"}));
 }
 
 void event_record_words_follow_the_screen() {
     using a11y::event_record_words;
-    assert(event_record_words(true, 0) == "00:00 00");
-    assert(event_record_words(true, 59) == "00:00 99");
-    assert(event_record_words(true, 60) == "00:01 00");
-    assert(event_record_words(true, 60 * 60 + 60 + 1) == "01:01 01");
-    /* The minutes keep their last two digits. */
-    assert(event_record_words(true, 61 * 60 * 60) == "01:00 00");
+    assert(event_record_words(true, 0) == "00:00.00");
+    assert(event_record_words(true, 59) == "00:00.99");
+    assert(event_record_words(true, 60) == "00:01.00");
+    assert(event_record_words(true, 60 * 60 + 60 + 1) == "01:01.01");
+    /* The minutes wrap at 60, as the screen draws them. */
+    assert(event_record_words(true, 61 * 60 * 60) == "01:00.00");
     assert(event_record_words(false, 0) == "0");
     assert(event_record_words(false, 98765) == "98765");
 }

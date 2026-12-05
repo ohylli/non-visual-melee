@@ -61,8 +61,7 @@ With the features below, these modes are accessible:
 - **Event Match.** The list of events says how many events it holds, then
   each event you move to: its level and name, whether you have cleared it,
   the fighter the event gives you or "Select character" where you choose,
-  your high score and the game's description of the event. Up and Down move
-  one event, X and Y skip nine events down or up, and A starts the event.
+  your high score and the game's description of the event.
 - **Character select and stage select.** On these screens the game has you move
   a free cursor around the screen rather than step through a list. Here the
   D-pad steps the cursor from one thing on the screen to the next, saying where

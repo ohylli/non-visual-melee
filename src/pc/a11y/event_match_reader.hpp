@@ -17,8 +17,8 @@
 
 namespace a11y {
 
-/* A record as the screen draws it: a time "MM:SS hh" (minutes, seconds,
- * hundredths), a count of KOs as its number. */
+/* A record as the screen draws it, a count of KOs as its number, or a time
+ * "MM:SS hh" (minutes, seconds, hundredths) said "MM:SS.hh". */
 std::string event_record_words(bool timed, std::uint32_t record);
 
 class EventMatchReader final : public LeafReader {
@@ -31,7 +31,7 @@ public:
 
 private:
     /* The hovered event's row, fighter and record: "Lv. 4, Dino-wrangling,
-     * cleared. Select character. High score, time: 01:23 45". */
+     * cleared. Select character. High score, time: 01:23.45". */
     std::string event(const A11yMenuState& state);
     std::string description(const A11yMenuState& state);
 

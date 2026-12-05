@@ -170,8 +170,9 @@ enum { A11Y_RUMBLE_BOTTOM_TEXT = 0xA7 };
  * opening, the place it will open on. */
 int mnEvent_a11y_Hovered(void);
 
-/* The events in Event Match's table (gm_803DF918, gmevent.c). */
-enum { A11Y_EVENTS = 0x33 };
+/* The events in Event Match's table (gm_803DF918, gmevent.c), and the rows
+ * its list shows at a time. */
+enum { A11Y_EVENTS = 0x33, A11Y_EVENT_ROWS = 9 };
 
 /* Event Match's strings: each event's name, then its description, by the
  * event's number (mnEvent_8024D15C, mnEvent_8024D7E0). */
@@ -363,7 +364,7 @@ static void rumble_state(A11yRumble* out) {
 static void event_match_state(A11yEventMatch* out) {
     memset(out, 0, sizeof(*out));
     out->fighter = A11Y_NO_CHARACTER;
-    out->events = mnEvent_8024CE74() + 9;
+    out->events = mnEvent_8024CE74() + A11Y_EVENT_ROWS;
     int position = mnEvent_a11y_Hovered();
     out->position = position;
     if (position < 0 || position >= A11Y_EVENTS) {
