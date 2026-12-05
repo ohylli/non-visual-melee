@@ -139,6 +139,15 @@ void add_panned(float* frame, float left, float right, float pan) {
     frame[1] += right * std::sin(angle);
 }
 
+/* Adds a frame of a play, each ear's sample read by `ear` at that ear's lag;
+ * ears that lag alike share one read. */
+template <typename Ear>
+void add_ears(float* frame, const EarLags& lags, float pan, Ear ear) {
+    const float left = ear(lags.left);
+    const float right = lags.same() ? left : ear(lags.right);
+    add_panned(frame, left, right, pan);
+}
+
 }  // namespace
 
 int PitchedCopies::nearest(float pitch) const {
@@ -560,16 +569,13 @@ void CueEngine::render_voice(Voice& v, float chain, float* out, int frames) {
         }
         /* Before position 0 the far ear of a pulse reads silence, and of a
          * looped sound its end: the loop as if it had been playing. */
-        auto ear = [&](double lag) {
+        add_ears(out + 2 * f, lags, v.pan_now, [&](double lag) {
             return sample_at(*v.samples, v.position - lag, looped) * v.ramp * v.gain_now;
-        };
-        const float left = ear(lags.left);
-        const float right = lags.same() ? left : ear(lags.right);
+        });
         v.position += v.pitch_now / v.copy_pitch;
         if (looped && v.position >= length) {
             v.position = std::fmod(v.position, length);
         }
-        add_panned(out + 2 * f, left, right, v.pan_now);
     }
     if (!on && v.ramp <= 0.0f) {
         v.sounding = false;
@@ -631,15 +637,12 @@ void CueEngine::render_one_shot(Voice& v, float chain, float* out, int frames) {
                 } else {
                     /* Each ear ramps in at the sound's start and out at its
                      * end where it reads, the far ear later. */
-                    auto ear = [&](double lag) {
+                    add_ears(out + 2 * f, lags, v.pan_now, [&](double lag) {
                         const double at = v.position - lag;
                         return sample_at(samples, at, false) *
                                (ear_level(v.ramp, length, at, rate) * v.gain_now);
-                    };
-                    const float left = ear(lags.left);
-                    const float right = lags.same() ? left : ear(lags.right);
+                    });
                     v.position += rate;
-                    add_panned(out + 2 * f, left, right, v.pan_now);
                 }
             }
         }
@@ -662,15 +665,12 @@ void CueEngine::add_tail(Tail& tail, float level, float* frame) {
     }
     /* A one-shot's ears each under the sound's edges where they read, as
      * they were while it played; a pulse's plays its sound as it is. */
-    auto ear = [&](double lag) {
+    add_ears(frame, lags, tail.pan, [&](double lag) {
         const double at = tail.position - lag;
         const float fade = tail.one_shot ? ear_level(tail.fade, length, at, tail.rate) : tail.fade;
         return sample_at(*tail.samples, at, false) * fade * tail.gain * level;
-    };
-    const float left = ear(lags.left);
-    const float right = lags.same() ? left : ear(lags.right);
+    });
     tail.position += tail.rate;
-    add_panned(frame, left, right, tail.pan);
 }
 
 void CueEngine::take_copy(Voice& v, float pitch) {
@@ -752,15 +752,12 @@ void CueEngine::render_once(Voice& v, float chain, float* out, int frames) {
         /* The end ramps out too, over the sound's last frames. At a whole
          * position, which the near ear always reads, the interpolation is
          * the sample itself. */
-        auto ear = [&](double lag) {
+        add_ears(out + 2 * f, lags, v.pan_now, [&](double lag) {
             const double at = v.position - lag;
             return sample_at(samples, at, false) *
                    (ear_level(v.ramp, length, at, 1.0f) * v.gain_now);
-        };
-        const float left = ear(lags.left);
-        const float right = lags.same() ? left : ear(lags.right);
+        });
         v.position += 1.0;
-        add_panned(out + 2 * f, left, right, v.pan_now);
     }
     v.sounding = o.current != -1;
     if (o.current == -1) {

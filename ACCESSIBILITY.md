@@ -179,8 +179,7 @@ It has no row in the menus. The accessibility settings file, `a11y.ini`
 in Melee PC's settings folder (`%APPDATA%\melee-pc` on Windows), holds it
 as `cues.ear_delay`, a percentage of the game's own delay: 100 is the
 game's, 0 switches it off and more than 100 makes it stronger. A change
-saved to the file is taken within a second during a match, and otherwise
-at the next screen.
+saved to the file takes effect while the game runs, with no restart.
 
 ##### Stage sounds
 

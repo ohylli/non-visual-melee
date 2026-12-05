@@ -115,7 +115,7 @@ The rows are in submenus (`CONTEXT.md`; ADR-0009): the category's top level hold
 
 ### The cues' values
 
-`cue_settings.hpp` registers the values for all cues (a switch on the top level and the cue volume, 0 to 100%, first in Cue and sound settings, both shown) and gives every cue the same three of its own through `add_cue`: a switch, described by what the cue does, and its volume, both shown and followed by the cue's Preview action, and its boost (a factor of 1 to 8 under the volume, for a short click that reads quieter than a held tone), a tuning value. A cue registered with `add_cue` so appears in Cue and sound settings with no other change. `add_cue` also hands out the cue's number in the engine. The cue then adds its mapping values to the group it got back, as tuning values unless one is worth a row:
+`cue_settings.hpp` registers the values for all cues (a switch on the top level and the cue volume, 0 to 100%, first in Cue and sound settings, both shown, and the Ear delay, a tuning value, below in "The ear delay") and gives every cue the same three of its own through `add_cue`: a switch, described by what the cue does, and its volume, both shown and followed by the cue's Preview action, and its boost (a factor of 1 to 8 under the volume, for a short click that reads quieter than a held tone), a tuning value. A cue registered with `add_cue` so appears in Cue and sound settings with no other change. `add_cue` also hands out the cue's number in the engine. The cue then adds its mapping values to the group it got back, as tuning values unless one is worth a row:
 
 ```cpp
 a11y::CueGroup cue = cue_settings.add_cue("your_position", "Your position cue",
@@ -294,7 +294,7 @@ The game sets `shiftL` for a sound on the left, the side it makes louder, so `sh
 
 ### The tuning value
 
-`cues.ear_delay`, Ear delay, in the cues' group of `a11y.ini`, a tuning value with no row: a share of the game's own delay, for both paths, 0 for none. The mixer asks for it through `pc_a11y_ear_delay_scale`, on its audio thread, so it is an atomic (`ear_delay_scale`), set as the settings are applied. The mixer's history (`ITD_HISTORY`) caps how far past the game's own it can go (`kMostEarDelayScale`).
+One value, `cues.ear_delay` (`cue_settings.cpp`), scales the delay on both paths. The mixer asks for it through `pc_a11y_ear_delay_scale`, on its audio thread, so it is an atomic (`ear_delay_scale`), set as the settings are applied. The mixer's history (`ITD_HISTORY`) caps how far past the game's own it can go (`kMostEarDelayScale`).
 
 ## Positional sound effects
 

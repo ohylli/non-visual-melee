@@ -29,7 +29,7 @@ What changed in each release of Non-Visual Melee, newest first.
   a millisecond after your near ear, as it does in life, which helps you
   hear where it comes from, most of all on headphones. The game's own
   sounds get it in Stereo, as they did on the GameCube, and the cues get
-  the same delay for the same place. The Ear delay line of the
+  the same delay for the same place. The cues.ear_delay line of the
   accessibility settings file, a11y.ini, sets how strong it is.
 
 ### Changed
