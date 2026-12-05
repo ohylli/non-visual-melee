@@ -70,7 +70,10 @@ enum class VoiceMode {
  * value over a few milliseconds, except the interval, which the next pulse
  * takes as it is. */
 struct VoiceTargets {
-    float pan = 0.0f; /* -1 full left, 1 full right */
+    /* -1 full left, 1 full right: a constant-power level pan, and the far
+     * ear hears the sound later by the ear delay (ear_delay.hpp), as it
+     * hears the game's own sounds. */
+    float pan = 0.0f;
     /* 2 is an octave up: the playback rate, which also halves the sound's
      * length, or with copies (VoiceSpec) the copy nearest it. */
     float pitch = 1.0f;
@@ -223,8 +226,9 @@ private:
         bool cutting = false; /* current ramps out with nothing after it */
     };
     /* A play cut by the next, fading out over the stop ramp where it was:
-     * a pulse cut by the next pulse, a one-shot by its next trigger. Audio
-     * thread only. */
+     * a pulse cut by the next pulse, a one-shot by its next trigger. Or a
+     * pulse the next one finds played out in the near ear only: the far
+     * ear's last frames, at full level. Audio thread only. */
     struct Tail {
         const std::vector<float>* samples = nullptr; /* the sound or copy it played */
         double position = 0.0;
@@ -232,6 +236,11 @@ private:
         float pan = 0.0f;
         float rate = 1.0f; /* frames of samples a frame of the mix */
         float gain = 0.0f;
+        float delay = 0.0f; /* the ear delay at the cut, as Voice::delay_now */
+        bool fading = true; /* false for the far ear's last frames */
+        /* A one-shot's play, each ear ramped in from the sound's start and
+         * out at its end; a pulse plays its sound as it is. */
+        bool one_shot = false;
     };
     struct Voice {
         /* Fixed once published. */
@@ -261,6 +270,9 @@ private:
         float pan_now = 0.0f;
         float pitch_now = 1.0f;
         float gain_now = 0.0f; /* the whole chain, glided */
+        /* The ear delay for pan_now's side, glided: frames of the mix, signed
+         * as the pan, above 0 the left ear later. */
+        float delay_now = 0.0f;
         /* The sound, or the copy the play took, and the copy's pitch: it
          * plays at pitch_now / copy_pitch. add_voice sets them first, before
          * it publishes the voice. */

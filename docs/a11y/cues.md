@@ -22,7 +22,7 @@ master, mix and cue levels  --->  pulses retriggered on the audio clock
 ## The engine's rules
 
 - **Starts and stops ramp.** Every start and stop goes through the engine's own 5 ms gain ramp, so a sound cut at full level never clicks. A voice stopped and started again before its ramp ends ramps back up from where it was, without restarting.
-- **Constant-power pan.** Left and right gains are the cosine and sine of the pan angle, so a sound keeps its loudness as it moves across. miniaudio's own pan is louder at the sides, which is why the engine pans by itself.
+- **Constant-power pan.** Left and right gains are the cosine and sine of the pan angle, so a sound keeps its loudness as it moves across. miniaudio's own pan is louder at the sides, which is why the engine pans by itself. The far ear also hears a panned voice a little later (below, "The ear delay").
 - **A pitch keeps a pulse's length** (ADR-0010). Played alone, a sound's pitch is its playback rate, with 4-point interpolation: an octave up plays it in half the time. A pulsed voice or a one-shot may instead carry, in place of its sound, copies of it made at start a semitone apart (`VoiceSpec::copies`, below in "Sounds"): each pulse or play takes the copy nearest its target pitch, the one a glide is heading for, keeps it to its end, and plays it at the rest of the pitch, so the sound is as long at every pitch within a few percent, and a glide during the pulse still slides. Every match cue that changes pitch has copies; a looped voice cannot. No pitch shifter runs as the cues play: one would delay them by about a tenth of a second and smear a click's attack (the Star Fox 64 fork pinned its aim click to playback rate for that reason).
 - **A long pulse is cut with a fade.** A pulse still playing when the next is due, its sound longer than the interval at its pitch, fades out over the stop ramp, where it was, as the next starts from the top. A slow pace so plays a long sound whole, and a fast one its start. A sound that ends inside its fastest interval at its lowest pitch, or at any pitch for one with copies, is never cut and sounds as it did before cuts existed. The engine holds every interval and pitch target to the voice's fastest interval and lowest pitch.
 - **Alternating voices.** Two pulsed voices of one interval can be paired when the second is created (`alternates_with`). One of the pair starting from silence while the other sounds waits for the midpoint between the other's pulses, so the two alternate instead of landing together; started on the same tick, the one created later usually waits half an interval. The audio thread places it, so it holds whatever block size the device asks for.
@@ -278,6 +278,23 @@ A pulse from the loose item within reach, or else the nearest loose item (`item_
 - **Silent** outside a match, while paused, before GO, once the match is decided, with no loose item, and relative to you while you are out. GO is latched, the first tick with your input on, until the next scene entry, so on the stage the cue sounds on through a knockout and respawn.
 - **Reach in the log.** Its start line gives the pace it starts at; after that each change of reach while it sounds is logged, so a drive script can wait for it. The trace shows each tick's pan and interval.
 - **Ready for several items.** `kTrackedItems`, the number followed, is 1, with no row: the driver returns that many voices' targets, the one within reach first and then the nearest, each keyed by its item's serial, and `MatchCues` adds that many voices (`item position`, then `item position 2` and up). Following several is then a setting and its voices; how they sound together is that feature's question.
+
+## The ear delay
+
+### Mental model
+
+A sound to one side reaches the far ear a little after the near one, under a millisecond: the interaural time difference (ITD), which the ear uses beside the level difference to tell direction, most of all for low sounds and sharp onsets. Both audio paths give it, from one curve, so a cue and a game sound from the same place carry the same delay:
+
+- **The game's sounds.** The game works it out itself: in Stereo, `HSD_SynthSFXUpdateMix` (`synth.c`) turns each sound's pan into a shift for the far ear, from a table, up to 31 samples of its 32 kHz mix, and hands it to the GameCube's audio DSP through `AXSetVoiceItdOn` and `AXSetVoiceItdTarget`. The base port's mixer (`mix_voice` in `src/pc/audio.c`) plays it: it mixes such a voice dry into a frame of its own, then adds each ear delayed by its shift, read back between samples from the voice's last dry samples, the delay gliding to the target across the frame. The sends to the reverb busses stay undelayed. Positional sound effects set the same pan the table reads, so a placed sound gets its delay with no work of the fork's. In Mono the game sets no shift.
+- **The cues.** The cue engine gives each voice the delay `ear_delay_seconds` (`ear_delay.hpp`) works out from its pan now, the game's table as a curve, gliding with the pan. A sound is a buffer read at a fractional position, so the far ear reads the same sound that much behind, through the same interpolation: no delay line to fill or clear, and a fixed time at any pitch. Before a sound's start the far ear reads silence, or for a looped sound the loop's end; a play is not over until the far ear has played it out too, so a one-shot, a once voice's line and a pulse cut by the next keep the far ear's last frames (a pulse's at full level when its near ear had already finished). A one-shot ramps each ear in and out at the edges of the sound where that ear reads.
+
+### Which ear
+
+The game sets `shiftL` for a sound on the left, the side it makes louder, so `shiftL` is how much later the right ear hears it, and `shiftR` the left's. Delaying the ear named would put the time difference against the level difference, which blurs direction rather than sharpening it.
+
+### The tuning value
+
+`cues.ear_delay`, Ear delay, in the cues' group of `a11y.ini`, a tuning value with no row: a share of the game's own delay, for both paths, 0 for none. The mixer asks for it through `pc_a11y_ear_delay_scale`, on its audio thread, so it is an atomic (`ear_delay_scale`), set as the settings are applied. The mixer's history (`ITD_HISTORY`) caps how far past the game's own it can go (`kMostEarDelayScale`).
 
 ## Positional sound effects
 

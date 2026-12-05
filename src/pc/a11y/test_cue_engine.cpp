@@ -6,6 +6,7 @@
  * write theirs in a folder beside it. */
 #include "cue_engine.hpp"
 #include "cue_sounds.hpp"
+#include "ear_delay.hpp"
 #include "miniaudio.h"
 #include "pitch_shift.hpp"
 #include <algorithm>
@@ -18,6 +19,7 @@
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <numbers>
 #include <string>
 #include <vector>
 
@@ -921,6 +923,195 @@ void a_one_shot_with_copies_keeps_its_length() {
     assert(near(out[2 * 1200], 0.5 * kCentredFull, 1e-5));
 }
 
+/* Noise, the same each run, its neighbouring samples alike: a lag between
+ * the channels shows as one clear peak of their correlation, even at a
+ * pitch that reads every other sample. */
+Sound noise(int frames) {
+    constexpr int kWidth = 4;
+    Sound sound;
+    uint32_t state = 12345;
+    float window[kWidth] = {};
+    float sum = 0.0f;
+    for (int i = 0; i < frames + kWidth; i++) {
+        state = state * 1664525u + 1013904223u;
+        const float white = static_cast<float>(state >> 8) / 16777216.0f - 0.5f;
+        sum += white - window[i % kWidth];
+        window[i % kWidth] = white;
+        if (i >= kWidth) {
+            sound.samples.push_back(sum / kWidth);
+        }
+    }
+    return sound;
+}
+
+/* The frames by which the left channel lags the right, from -most to most:
+ * where the two line up best. */
+int lag_between(const std::vector<float>& out, int most) {
+    const int frames = static_cast<int>(out.size() / 2);
+    int best = 0;
+    double best_sum = 0.0;
+    for (int lag = -most; lag <= most; lag++) {
+        double sum = 0.0;
+        for (int f = most; f < frames - most; f++) {
+            sum += static_cast<double>(out[2 * static_cast<size_t>(f)]) *
+                   out[2 * static_cast<size_t>(f - lag) + 1];
+        }
+        if (lag == -most || sum > best_sum) {
+            best = lag;
+            best_sum = sum;
+        }
+    }
+    return best;
+}
+
+/* The ear delay's lag for a pan at a scale, in frames of the mix: left
+ * behind right is above 0. */
+double expected_lag(float pan, float scale) {
+    return std::copysign(a11y::ear_delay_seconds(pan, scale) * kCueRate, pan);
+}
+
+/* The lag of a looped noise at a pan and pitch, once settled. */
+int looped_lag(float pan, float pitch) {
+    CueEngine engine;
+    int voice = engine.add_voice(looped("noise", noise(4800)));
+    VoiceTargets targets = at(pan);
+    targets.pitch = pitch;
+    engine.start(voice, targets);
+    render(engine, 4800);
+    return lag_between(render(engine, 9600), 200);
+}
+
+/* A cue to one side reaches the far ear later by the ear delay, the game's
+ * own for that pan at the Ear delay's scale, whatever the cue's pitch; the
+ * near ear hears it first. Centred, or with no ear delay, the ears hear it
+ * together. */
+void the_far_ear_hears_a_side_later() {
+    for (float pan : {0.9f, -0.9f, 0.6f, -0.3f, 0.0f}) {
+        const double expected = expected_lag(pan, 1.0f);
+        assert(near(looped_lag(pan, 1.0f), expected, 1.0));
+    }
+    /* Fully to one side: the game's longest, a little under a millisecond. */
+    assert(near(expected_lag(0.9f, 1.0f), 46.5, 0.01));
+    /* A delay in time, not in the sound's frames: as long at any pitch. */
+    assert(near(looped_lag(0.9f, 2.0f), expected_lag(0.9f, 1.0f), 1.0));
+    assert(near(looped_lag(-0.9f, 0.5f), expected_lag(-0.9f, 1.0f), 1.0));
+    /* The Ear delay scales it, from none to twice the game's. */
+    a11y::set_ear_delay_scale(0.0f);
+    assert(looped_lag(0.9f, 1.0f) == 0);
+    a11y::set_ear_delay_scale(2.0f);
+    assert(near(looped_lag(0.9f, 1.0f), expected_lag(0.9f, 2.0f), 1.0));
+    a11y::set_ear_delay_scale(1.0f);
+    /* The pan's glide carries the delay with it, without a click. */
+    {
+        CueEngine engine;
+        int voice = engine.add_voice(looped("hum", sine(500.0, 4800, 0.5)));
+        engine.start(voice, at(-0.9f));
+        std::vector<float> out = render(engine, 4800);
+        float before[2] = {out[out.size() - 2], out[out.size() - 1]};
+        engine.set_targets(voice, at(0.9f));
+        out = render(engine, 4800);
+        /* A 500 Hz sine at its loudest moves by under 0.04 a frame. */
+        assert(largest_step(out, 0, before[0]) < 0.04f);
+        assert(largest_step(out, 1, before[1]) < 0.04f);
+    }
+    /* A once voice panned takes the same lag; centred, it plays its
+     * buffer's samples as they are. */
+    {
+        CueEngine engine;
+        int voice = engine.add_voice(once("your voice"));
+        engine.set_targets(voice, at(-0.9f));
+        engine.play(voice, noise(kCueRate));
+        render(engine, 4800);
+        assert(near(lag_between(render(engine, 9600), 200), expected_lag(-0.9f, 1.0f), 1.0));
+    }
+}
+
+/* A one-shot to one side plays out in the far ear too: each ear ramps in
+ * at the sound's start and out at its end where it reads, the far ear
+ * later, so neither clicks and the far ear's end is not cut. */
+void a_one_shots_far_ear_plays_its_end() {
+    const float most = kCentredFull / 50.0f;
+    const double lag = expected_lag(0.6f, 1.0f);
+    CueEngine engine;
+    int voice = engine.add_voice(one_shot("appear", constant(1.0f, 4800)));
+    engine.trigger(voice, placed(0.6f, 1.0f));
+    std::vector<float> out = render(engine, 4800 + 10);
+    /* The near ear has played it out, the far ear not yet. */
+    assert(engine.playing(voice));
+    std::vector<float> more = render(engine, 4800);
+    out.insert(out.end(), more.begin(), more.end());
+    assert(!engine.playing(voice));
+    assert(sounding_span(out, 1) == std::make_pair(0, 4799));
+    auto [first, last] = sounding_span(out, 0);
+    assert(near(first, lag, 2.0));
+    assert(near(last, 4799 + lag, 2.0));
+    assert(largest_step(out, 0) < most);
+    assert(largest_step(out, 1) < most);
+    /* Each ear at its pan's level in the middle: to the side, but not so
+     * far that the far ear is too quiet for a click to show. */
+    const float angle = 1.6f * std::numbers::pi_v<float> / 4.0f;
+    assert(near(out[2 * 2400], 0.5f * std::cos(angle), 1e-4));
+    assert(near(out[2 * 2400 + 1], 0.5f * std::sin(angle), 1e-4));
+    /* Triggered again as it plays: the old play's tail and the new play
+     * keep each ear's lag, and neither ear clicks. */
+    engine.trigger(voice, placed(0.6f, 1.0f));
+    out = render(engine, 2400);
+    float before[2] = {out[out.size() - 2], out[out.size() - 1]};
+    engine.trigger(voice, placed(0.6f, 1.0f));
+    out = render(engine, 4800 + 480);
+    assert(largest_step(out, 0, before[0]) < most);
+    assert(largest_step(out, 1, before[1]) < most);
+    assert(sounding_span(out, 1).second == 4799);
+    assert(near(sounding_span(out, 0).second, 4799 + lag, 2.0));
+}
+
+/* A pulse to one side: its far ear plays the end the near ear has played
+ * out even as the next pulse starts, whole; before its first pulse, and
+ * once both ears have played it out, neither ear reads it, however far the
+ * far ear lags. */
+void a_pulse_to_one_side_plays_out_in_both_ears() {
+    {
+        /* Ends exactly as the next is due: the near ear's level every frame,
+         * and the far ear's too, its pulses lagging. */
+        CueEngine engine;
+        int voice = engine.add_voice(pulsed("tick", constant(0.5f, 480), 0.01f));
+        engine.start(voice, at(0.9f, 0.01f));
+        std::vector<float> out = render(engine, 4800);
+        const float angle = 1.9f * std::numbers::pi_v<float> / 4.0f;
+        for (int f = 240; f < 4800; f++) {
+            assert(near(out[2 * static_cast<size_t>(f) + 1], 0.25f * std::sin(angle), 1e-6));
+            assert(near(out[2 * static_cast<size_t>(f)], 0.25f * std::cos(angle), 1e-6));
+        }
+    }
+    {
+        CueEngine engine;
+        int voice = engine.add_voice(pulsed("tick", constant(0.5f, 480), 0.02f));
+        engine.start(voice, at(0.3f, 0.1f));
+        std::vector<float> out = render(engine, 2400);
+        engine.set_targets(voice, at(0.9f, 0.1f));
+        std::vector<float> more = render(engine, 2400);
+        out.insert(out.end(), more.begin(), more.end());
+        check_onsets(channel_onsets(out, 1), {0});
+        assert(channel_onsets(out, 0).size() == 1);
+        assert(near(sounding_span(out, 0).second, 479 + expected_lag(0.3f, 1.0f), 3.0));
+    }
+    {
+        /* Waiting half an interval for its partner, silent here, and then
+         * pulsing in both ears. */
+        CueEngine engine;
+        int partner = engine.add_voice(pulsed("partner", constant(0.5f, 480), 0.02f));
+        VoiceSpec spec = pulsed("tick", constant(0.5f, 480), 0.02f);
+        spec.alternates_with = partner;
+        int voice = engine.add_voice(std::move(spec));
+        engine.start(partner, at(0.0f, 0.1f, 0.0f));
+        render(engine, 480);
+        engine.start(voice, at(0.9f, 0.1f));
+        std::vector<float> out = render(engine, 4800);
+        check_onsets(channel_onsets(out, 1), {1920});
+        assert(near(channel_onsets(out, 0).at(0), 1920 + expected_lag(0.9f, 1.0f), 3.0));
+    }
+}
+
 /* Copies take the place of a sound, never stand beside one; only a pulsed
  * voice or a one-shot plays them, every copy has a sound, and the copies a
  * pitch. */
@@ -1144,6 +1335,9 @@ int main(int argc, char** argv) {
     a_pulse_with_copies_keeps_its_length();
     a_pulse_after_a_jump_takes_its_target_copy();
     a_one_shot_with_copies_keeps_its_length();
+    the_far_ear_hears_a_side_later();
+    a_one_shots_far_ear_plays_its_end();
+    a_pulse_to_one_side_plays_out_in_both_ears();
     copies_are_refused_where_they_cannot_play();
     a_shifted_sound_keeps_its_length();
     a_sound_file_loads_mono_at_the_cue_rate(dump + ".sounds");

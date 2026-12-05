@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "cue_engine.hpp"
+#include "ear_delay.hpp"
 #include "pc/pc.h"
 #include <algorithm>
 #include <cmath>
@@ -19,8 +20,13 @@ constexpr float kKnee = 0.6f;
 constexpr float kHighestPitch = 4.0f;
 
 /* How far past a pulsed sound's end its interpolation still reads samples;
- * a position beyond it is the silence between pulses. */
+ * a position beyond it, for the ear that lags most, is the silence between
+ * pulses. */
 constexpr double kSoundReach = 2.0;
+/* A pulse's position once both ears have played it out, and before a first
+ * pulse that waits: far past any sound's end however far an ear lags, so a
+ * lag growing as the pan moves never brings an ear back into the sound. */
+constexpr double kPlayedOut = 1.0e12;
 constexpr float kLongestInterval = 30.0f;
 
 /* Start and stop: a straight ramp of 5 ms, enough that a sound cut at full
@@ -79,16 +85,58 @@ float sample_at(const std::vector<float>& samples, double position, bool looped)
 }
 
 /* A play's level near its sound's end: the stop ramp over its last frames,
- * so a sound that does not end in silence still ends without a click. */
+ * so a sound that does not end in silence still ends without a click. Below
+ * 0 past the end. */
 float end_level(double length, double position, float rate) {
     return static_cast<float>((length - position) / rate) * kRampStep;
 }
 
-/* Constant power: left² + right² stays 1 across the pan. */
-void add_panned(float* frame, float sample, float pan) {
+/* A play's level near its sound's start, for a play ramped in from there:
+ * the start ramp as it has risen by the time the play reads the position,
+ * its first frame a step up already. For the near ear the ramp itself; an
+ * ear that lags reaches the start later and ramps in later. */
+float start_level(double position, float rate) {
+    return static_cast<float>(position / rate + 1.0) * kRampStep;
+}
+
+/* An ear's level in a play ramped in from its sound's start: the ramp, held
+ * under both edges of the sound where that ear reads, 0 outside it. */
+float ear_level(float ramp, double length, double position, float rate) {
+    const float edge = std::min(start_level(position, rate), end_level(length, position, rate));
+    return std::max(std::min(ramp, edge), 0.0f);
+}
+
+/* The ear delay for a pan, at the Ear delay tuning value, in frames of the
+ * mix and signed as the pan: above 0 the left ear hears the sound later,
+ * below 0 the right (ear_delay.hpp). */
+float ear_delay_frames(float pan) {
+    return std::copysign(ear_delay_seconds(pan, ear_delay_scale()) * kCueRate, pan);
+}
+
+/* How far behind a play's position each ear reads, in frames of its sound:
+ * the far ear by the ear delay at the play's rate, the near ear not at all.
+ * Reading the same sound a little behind, through the interpolation, is the
+ * delay: no delay line to fill or clear. */
+struct EarLags {
+    double left = 0.0;
+    double right = 0.0;
+
+    double far() const { return std::max(left, right); }
+    /* Centred, or no ear delay: both ears read the same sample. */
+    bool same() const { return left == right; }
+};
+
+EarLags ear_lags(float delay, float rate) {
+    const double lag = static_cast<double>(std::fabs(delay) * rate);
+    return delay > 0.0f ? EarLags{lag, 0.0} : EarLags{0.0, lag};
+}
+
+/* Constant power: left² + right² stays 1 across the pan, each ear's sample
+ * its own. */
+void add_panned(float* frame, float left, float right, float pan) {
     const float angle = (pan + 1.0f) * kQuarterPi;
-    frame[0] += sample * std::cos(angle);
-    frame[1] += sample * std::sin(angle);
+    frame[0] += left * std::cos(angle);
+    frame[1] += right * std::sin(angle);
 }
 
 }  // namespace
@@ -448,6 +496,7 @@ void CueEngine::render_voice(Voice& v, float chain, float* out, int frames) {
     const float pitch = v.pitch.load(std::memory_order_relaxed);
     const float gain = chain * v.gain.load(std::memory_order_relaxed);
     const double interval = v.interval.load(std::memory_order_relaxed) * kCueRate;
+    const float delay = ear_delay_frames(pan);
     if (!v.sounding) {
         /* From silence: the sound's start, at the targets, ramping in. */
         v.sounding = true;
@@ -457,6 +506,7 @@ void CueEngine::render_voice(Voice& v, float chain, float* out, int frames) {
         v.pan_now = pan;
         v.pitch_now = pitch;
         v.gain_now = gain;
+        v.delay_now = delay;
         v.tail.fade = 0.0f;
         take_copy(v, pitch);
         if (v.spec.mode == VoiceMode::pulsed && on) {
@@ -471,6 +521,7 @@ void CueEngine::render_voice(Voice& v, float chain, float* out, int frames) {
         v.pan_now += (pan - v.pan_now) * kGlide;
         v.gain_now += (gain - v.gain_now) * kGlide;
         v.pitch_now += (pitch - v.pitch_now) * kPitchGlide;
+        v.delay_now += (delay - v.delay_now) * kGlide;
         if (!looped) {
             /* The next pulse one interval after the last, at the interval
              * current now; one much shorter than the time already waited
@@ -480,10 +531,14 @@ void CueEngine::render_voice(Voice& v, float chain, float* out, int frames) {
                 if (v.since_pulse >= interval) {
                     v.since_pulse = 0.0;
                 }
-                if (v.position < length) {
+                const float rate = v.pitch_now / v.copy_pitch;
+                if (v.position - ear_lags(v.delay_now, rate).far() < length) {
                     /* Still playing: it fades out as the next begins. A
-                     * sound that fits has always ended by now. */
+                     * sound that fits has always ended by now, in the near
+                     * ear at least: the far ear, lagging, plays its last
+                     * frames out whole. */
                     v.tail = cut(v, 1.0f);
+                    v.tail.fading = v.position < length;
                 }
                 v.position = 0.0;
                 /* The copy of the pitch the glide is heading for, so a
@@ -497,16 +552,24 @@ void CueEngine::render_voice(Voice& v, float chain, float* out, int frames) {
             if (v.tail.fade > 0.0f) {
                 add_tail(v.tail, v.ramp, out + 2 * f);
             }
-            if (v.position > length + kSoundReach) {
-                continue;
-            }
         }
-        const float sample = sample_at(*v.samples, v.position, looped) * v.ramp * v.gain_now;
+        const EarLags lags = ear_lags(v.delay_now, v.pitch_now / v.copy_pitch);
+        if (!looped && v.position - lags.far() > length + kSoundReach) {
+            v.position = kPlayedOut;
+            continue;
+        }
+        /* Before position 0 the far ear of a pulse reads silence, and of a
+         * looped sound its end: the loop as if it had been playing. */
+        auto ear = [&](double lag) {
+            return sample_at(*v.samples, v.position - lag, looped) * v.ramp * v.gain_now;
+        };
+        const float left = ear(lags.left);
+        const float right = lags.same() ? left : ear(lags.right);
         v.position += v.pitch_now / v.copy_pitch;
         if (looped && v.position >= length) {
             v.position = std::fmod(v.position, length);
         }
-        add_panned(out + 2 * f, sample, v.pan_now);
+        add_panned(out + 2 * f, left, right, v.pan_now);
     }
     if (!on && v.ramp <= 0.0f) {
         v.sounding = false;
@@ -521,14 +584,14 @@ void CueEngine::render_one_shot(Voice& v, float chain, float* out, int frames) {
     const float pan = v.pan.load(std::memory_order_relaxed);
     const float pitch = v.pitch.load(std::memory_order_relaxed);
     const float gain = chain * v.gain.load(std::memory_order_relaxed);
+    const float delay = ear_delay_frames(pan);
     if (triggers != v.triggers_taken.load(std::memory_order_relaxed)) {
         v.busy.store(true, std::memory_order_seq_cst);
         /* Stopped since: a trigger not yet begun is dropped. */
         if (on) {
             if (v.sounding) {
-                const double playing = static_cast<double>(v.samples->size());
-                const float rate = v.pitch_now / v.copy_pitch;
-                v.tail = cut(v, std::min(v.ramp, end_level(playing, v.position, rate)));
+                /* The tail holds each ear under the sound's edges itself. */
+                v.tail = cut(v, v.ramp);
             }
             /* From the top, at the trigger's targets, ramping in. */
             v.sounding = true;
@@ -537,6 +600,7 @@ void CueEngine::render_one_shot(Voice& v, float chain, float* out, int frames) {
             v.pan_now = pan;
             v.pitch_now = pitch;
             v.gain_now = gain;
+            v.delay_now = delay;
             take_copy(v, pitch);
         }
         v.triggers_taken.store(triggers, std::memory_order_seq_cst);
@@ -551,18 +615,32 @@ void CueEngine::render_one_shot(Voice& v, float chain, float* out, int frames) {
     for (int f = 0; f < frames; f++) {
         if (v.sounding) {
             v.ramp = std::clamp(v.ramp + ramp_step, 0.0f, 1.0f);
-            if ((!on && v.ramp <= 0.0f) || v.position >= length) {
+            if (!on && v.ramp <= 0.0f) {
                 v.sounding = false;
             } else {
                 v.pan_now += (pan - v.pan_now) * kGlide;
                 v.gain_now += (gain - v.gain_now) * kGlide;
                 v.pitch_now += (pitch - v.pitch_now) * kPitchGlide;
+                v.delay_now += (delay - v.delay_now) * kGlide;
                 const float rate = v.pitch_now / v.copy_pitch;
-                const float level =
-                    std::min(v.ramp, end_level(length, v.position, rate)) * v.gain_now;
-                const float sample = sample_at(samples, v.position, false) * level;
-                v.position += rate;
-                add_panned(out + 2 * f, sample, v.pan_now);
+                const EarLags lags = ear_lags(v.delay_now, rate);
+                /* Played out once the far ear has played it out too: the
+                 * near ear is silent past the end meanwhile. */
+                if (v.position - lags.far() >= length) {
+                    v.sounding = false;
+                } else {
+                    /* Each ear ramps in at the sound's start and out at its
+                     * end where it reads, the far ear later. */
+                    auto ear = [&](double lag) {
+                        const double at = v.position - lag;
+                        return sample_at(samples, at, false) *
+                               (ear_level(v.ramp, length, at, rate) * v.gain_now);
+                    };
+                    const float left = ear(lags.left);
+                    const float right = lags.same() ? left : ear(lags.right);
+                    v.position += rate;
+                    add_panned(out + 2 * f, left, right, v.pan_now);
+                }
             }
         }
         if (v.tail.fade > 0.0f) {
@@ -574,15 +652,25 @@ void CueEngine::render_one_shot(Voice& v, float chain, float* out, int frames) {
 
 void CueEngine::add_tail(Tail& tail, float level, float* frame) {
     const double length = static_cast<double>(tail.samples->size());
-    tail.fade = std::min(tail.fade - kRampStep, end_level(length, tail.position, tail.rate));
-    if (tail.fade <= 0.0f) {
+    const EarLags lags = ear_lags(tail.delay, tail.rate);
+    if (tail.fading) {
+        tail.fade -= kRampStep;
+    }
+    if (tail.fade <= 0.0f || tail.position - lags.far() > length + kSoundReach) {
         tail.fade = 0.0f;
         return;
     }
-    const float sample =
-        sample_at(*tail.samples, tail.position, false) * tail.fade * tail.gain * level;
+    /* A one-shot's ears each under the sound's edges where they read, as
+     * they were while it played; a pulse's plays its sound as it is. */
+    auto ear = [&](double lag) {
+        const double at = tail.position - lag;
+        const float fade = tail.one_shot ? ear_level(tail.fade, length, at, tail.rate) : tail.fade;
+        return sample_at(*tail.samples, at, false) * fade * tail.gain * level;
+    };
+    const float left = ear(lags.left);
+    const float right = lags.same() ? left : ear(lags.right);
     tail.position += tail.rate;
-    add_panned(frame, sample, tail.pan);
+    add_panned(frame, left, right, tail.pan);
 }
 
 void CueEngine::take_copy(Voice& v, float pitch) {
@@ -598,7 +686,8 @@ void CueEngine::take_copy(Voice& v, float pitch) {
 }
 
 CueEngine::Tail CueEngine::cut(const Voice& v, float level) {
-    return Tail{v.samples, v.position, level, v.pan_now, v.pitch_now / v.copy_pitch, v.gain_now};
+    return Tail{v.samples, v.position, level, v.pan_now, v.pitch_now / v.copy_pitch, v.gain_now,
+        v.delay_now, true, v.spec.mode == VoiceMode::one_shot};
 }
 
 void CueEngine::render_once(Voice& v, float chain, float* out, int frames) {
@@ -626,6 +715,7 @@ void CueEngine::render_once(Voice& v, float chain, float* out, int frames) {
                 v.ramp = 0.0f;
                 v.pan_now = v.pan.load(std::memory_order_relaxed);
                 v.gain_now = chain * v.gain.load(std::memory_order_relaxed);
+                v.delay_now = ear_delay_frames(v.pan_now);
             } else {
                 if (o.incoming != -1) {
                     finish(o.incoming);
@@ -637,12 +727,17 @@ void CueEngine::render_once(Voice& v, float chain, float* out, int frames) {
     }
     const float pan = v.pan.load(std::memory_order_relaxed);
     const float gain = chain * v.gain.load(std::memory_order_relaxed);
+    const float delay = ear_delay_frames(pan);
     for (int f = 0; f < frames && o.current != -1; f++) {
         const std::vector<float>& samples = o.sounds[static_cast<size_t>(o.current)].samples;
         const double length = static_cast<double>(samples.size());
         const bool out_ramp = o.incoming != -1 || o.cutting;
         v.ramp = std::clamp(v.ramp + (out_ramp ? -kRampStep : kRampStep), 0.0f, 1.0f);
-        if ((out_ramp && v.ramp <= 0.0f) || v.position >= length) {
+        v.delay_now += (delay - v.delay_now) * kGlide;
+        /* Normally centred, when both ears read the same sample; panned,
+         * the far ear lags as a cue's does, and plays out later. */
+        const EarLags lags = ear_lags(v.delay_now, 1.0f);
+        if ((out_ramp && v.ramp <= 0.0f) || v.position - lags.far() >= length) {
             /* Played out or ramped out: the next begins here, ramping in. */
             finish(o.current);
             o.current = o.incoming;
@@ -654,11 +749,18 @@ void CueEngine::render_once(Voice& v, float chain, float* out, int frames) {
         }
         v.pan_now += (pan - v.pan_now) * kGlide;
         v.gain_now += (gain - v.gain_now) * kGlide;
-        /* The end ramps out too, over the sound's last frames. */
-        const float level = std::min(v.ramp, end_level(length, v.position, 1.0f)) * v.gain_now;
-        const float sample = samples[static_cast<size_t>(v.position)] * level;
+        /* The end ramps out too, over the sound's last frames. At a whole
+         * position, which the near ear always reads, the interpolation is
+         * the sample itself. */
+        auto ear = [&](double lag) {
+            const double at = v.position - lag;
+            return sample_at(samples, at, false) *
+                   (ear_level(v.ramp, length, at, 1.0f) * v.gain_now);
+        };
+        const float left = ear(lags.left);
+        const float right = lags.same() ? left : ear(lags.right);
         v.position += 1.0;
-        add_panned(out + 2 * f, sample, v.pan_now);
+        add_panned(out + 2 * f, left, right, v.pan_now);
     }
     v.sounding = o.current != -1;
     if (o.current == -1) {
@@ -692,7 +794,7 @@ void CueEngine::fall_between(Voice& v, double interval, int frames) const {
     /* The count reaches the interval, and the pulse starts, after the
      * wait. */
     v.since_pulse = interval - wait;
-    v.position = static_cast<double>(v.samples->size()) + kSoundReach + 1.0;
+    v.position = kPlayedOut;
 }
 
 bool OneShotPool::add(CueEngine& engine, const VoiceSpec& spec) {

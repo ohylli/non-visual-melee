@@ -165,6 +165,23 @@ effects level sets how quiet far sounds get.
 For this to work, the game's own sound must be in stereo: in the game's
 Options, Sound, choose Stereo rather than Mono.
 
+##### Ear delay
+
+A sound to one side reaches your far ear a fraction of a millisecond
+after your near ear, besides being louder in the near one: in life that
+small delay is much of how you hear where a sound comes from. The game's
+own sounds have it in Stereo, as they did on the GameCube, and the audio
+cues get the same delay for the same place, so a cue and a fighter's
+sound from one spot sound alike. It is heard best on headphones; through
+speakers both ears hear both speakers, which blurs it.
+
+It has no row in the menus. The accessibility settings file, `a11y.ini`
+in Melee PC's settings folder (`%APPDATA%\melee-pc` on Windows), holds it
+as `cues.ear_delay`, a percentage of the game's own delay: 100 is the
+game's, 0 switches it off and more than 100 makes it stronger. A change
+saved to the file is taken within a second during a match, and otherwise
+at the next screen.
+
 ##### Stage sounds
 
 Some stages make sounds of their own: Corneria's Arwings and Great Fox,
