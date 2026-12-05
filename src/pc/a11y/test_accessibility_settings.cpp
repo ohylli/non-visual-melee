@@ -368,6 +368,47 @@ void the_model_describes_each_value_for_a_menu() {
                    .values.cue == 1);
 }
 
+/* A slider's step lands on its grid of steps from its minimum, each value
+ * the float nearest its decimal, so the row and the file say "0.45", never
+ * the sum's "0.45000005". */
+void a_slider_step_lands_on_its_grid() {
+    ValueModel model;
+    a11y::Number interval = model.group("o", "O").add_number(
+        a11y::NumberSpec{"interval", "Interval", "", "s", 0.3f, 0.2f, 3.0f, 0.05f, true});
+    const a11y::NamedValue& named = interval.named();
+    for (const char* expected : {"0.35", "0.4", "0.45", "0.5", "0.55", "0.6", "0.65", "0.7"}) {
+        model.set(named, a11y::slider_step(named, 1));
+        assert(a11y::format_value(named) == expected);
+    }
+    for (const char* expected : {"0.65", "0.6", "0.55", "0.5", "0.45", "0.4", "0.35", "0.3"}) {
+        model.set(named, a11y::slider_step(named, -1));
+        assert(a11y::format_value(named) == expected);
+    }
+    /* Held to the range at either end. */
+    model.set(named, 0.2f);
+    assert(a11y::slider_step(named, -1) == 0.2f);
+    model.set(named, 3.0f);
+    assert(a11y::slider_step(named, 1) == 3.0f);
+    /* A hand edit off the grid steps to the next point either way. */
+    model.set(named, 0.42f);
+    assert(a11y::format_value(named) == "0.42");
+    model.set(named, a11y::slider_step(named, 1));
+    assert(a11y::format_value(named) == "0.45");
+    model.set(named, 0.42f);
+    model.set(named, a11y::slider_step(named, -1));
+    assert(a11y::format_value(named) == "0.4");
+    /* A slider dragged, or stepped by RmlUi itself, takes the nearest point. */
+    model.set(named, a11y::on_step_grid(named, 0.2f + 5 * 0.05f));
+    assert(a11y::format_value(named) == "0.45");
+    model.set(named, a11y::on_step_grid(named, 0.47f));
+    assert(a11y::format_value(named) == "0.45");
+    /* A whole-number slider stays whole. */
+    a11y::Number volume = model.group("v", "V").add_number(
+        a11y::NumberSpec{"volume", "Volume", "", "%", 100.0f, 0.0f, 100.0f, 5.0f, true});
+    model.set(volume.named(), a11y::slider_step(volume.named(), -1));
+    assert(a11y::format_value(volume.named()) == "95");
+}
+
 /* Interleaved stereo, rendered in blocks the size of a WASAPI callback. */
 float rms(a11y::CueEngine& engine, int frames) {
     std::vector<float> out(static_cast<std::size_t>(frames) * 2);
@@ -1087,6 +1128,7 @@ int main(int argc, char** argv) {
     an_unknown_key_is_logged_once_and_kept();
     a_newly_registered_value_takes_its_default_and_joins_the_file();
     the_model_describes_each_value_for_a_menu();
+    a_slider_step_lands_on_its_grid();
     cue_settings_feed_the_volume_chain();
     a_menu_change_edits_only_its_own_line();
     a_line_edit_keeps_line_endings_and_edits_the_line_read();

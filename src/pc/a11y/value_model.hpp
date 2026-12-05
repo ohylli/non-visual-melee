@@ -266,6 +266,13 @@ struct TextRead {
 
 /* A value as the file writes it: "on", "off", a number or a choice's text. */
 std::string format_value(const NamedValue& named);
+/* A slider's value a step Left (-1) or Right (1) from its own: the next
+ * point of its grid, its minimum plus whole steps, that way, held to its
+ * range. Each point is the float nearest its decimal ("0.45"), never a
+ * sum's error ("0.45000005"). */
+float slider_step(const NamedValue& named, int direction);
+/* The point of a slider's grid nearest `value`, held to its range. */
+float on_step_grid(const NamedValue& named, float value);
 
 class ValueModel {
 public:

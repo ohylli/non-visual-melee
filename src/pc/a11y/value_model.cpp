@@ -257,6 +257,57 @@ std::string format_value(const NamedValue& named) {
     return format_number(named.value);
 }
 
+namespace {
+
+/* How many decimals a registered number is written with: 0.05 has two. */
+int decimals(float number) {
+    double scaled = std::fabs(static_cast<double>(number));
+    for (int places = 0; places < 6; ++places) {
+        if (std::fabs(scaled - std::round(scaled)) < 1e-4) {
+            return places;
+        }
+        scaled *= 10.0;
+    }
+    return 6;
+}
+
+/* A slider's grid point `steps` steps above its minimum, as the float
+ * nearest its decimal: the sum is made in double and rounded to the
+ * decimals of the minimum and the step, which leaves no float error to
+ * show. Held to the range. */
+float grid_point(const NamedValue& named, double steps) {
+    const double scale = std::pow(10.0, std::max(decimals(named.min), decimals(named.step)));
+    const double point = static_cast<double>(named.min) + steps * static_cast<double>(named.step);
+    const float value = static_cast<float>(std::round(point * scale) / scale);
+    return std::clamp(value, named.min, named.max);
+}
+
+/* The value's place on the grid, in steps from the minimum. */
+double steps_from_min(const NamedValue& named, float value) {
+    return (static_cast<double>(value) - static_cast<double>(named.min)) /
+           static_cast<double>(named.step);
+}
+
+}  // namespace
+
+float slider_step(const NamedValue& named, int direction) {
+    if (named.step <= 0.0f) {
+        return named.value;
+    }
+    /* A value on the grid, give or take a float's error, counts as on it. */
+    constexpr double kOnGrid = 1e-3;
+    const double steps = steps_from_min(named, named.value);
+    return grid_point(named,
+        direction > 0 ? std::floor(steps + kOnGrid) + 1.0 : std::ceil(steps - kOnGrid) - 1.0);
+}
+
+float on_step_grid(const NamedValue& named, float value) {
+    if (named.step <= 0.0f) {
+        return std::clamp(value, named.min, named.max);
+    }
+    return grid_point(named, std::round(steps_from_min(named, value)));
+}
+
 ChoiceOptions choice_options(const NamedValue& named) {
     return named.list ? named.list() : named.options;
 }

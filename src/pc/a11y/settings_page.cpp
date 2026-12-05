@@ -289,8 +289,7 @@ public:
         } else if (named.kind == ValueKind::choice) {
             choose_next(named, direction);
         } else {
-            change(
-                named, named.value + static_cast<float>(direction) * named.step, MenuSound::move);
+            change(named, slider_step(named, direction), MenuSound::move);
         }
         return true;
     }
@@ -354,7 +353,7 @@ public:
             return true;
         }
         const NamedValue& named = *row->shown->value;
-        const float value = event.GetParameter<float>("value", named.value);
+        const float value = on_step_grid(named, event.GetParameter<float>("value", named.value));
         if (value != named.value) {
             change(named, value, MenuSound::move);
         }
