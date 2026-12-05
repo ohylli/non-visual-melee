@@ -95,7 +95,11 @@ wait "\"Opponent's position cue volume, slider, 100%\. Left and right to adjust\
 key Down
 wait "\"Preview opponent's position cue: Play, button\. Plays a short sample of the opponent's position cue, as it sounds in a match\.\"$"
 key Down
+wait "\"Opponent's position cue interval, slider, 0\.4 s\. Left and right to adjust\. Time between the opponent's pulses, the same however near they are\.\"$"
+key Down
 wait "\"Opponent's position cue relative to you, On, Left and right to change\. On, the opponent's position cue sounds where the opponent is from you: on your left or right, above or below you; off, where they are on the stage\.\"$"
+key Down
+wait "\"Opponent's position cue side distance, slider, 100 units\. Left and right to adjust\. With relative to you on: how far to your side the opponent sounds fully to that side\. Final Destination's main floor is about 171 units wide\.\"$"
 key Down
 wait "\"Position cues follow the camera, On, Left and right to change\. On, the cues pan across what the camera shows; off, across the whole stage to the side blast zones\. Cues relative to you are left alone\.\"$"
 key Down
@@ -131,9 +135,13 @@ wait "\"Preview item's position cue: Play, button\. Plays a short sample of the 
 key Down
 wait '"Items relative to you, On, Left and right to change\. On, the item cues sound where an item is from you: on your left or right, above or below you; off, where it is on the stage\."$'
 key Down
+wait "\"Items side distance, slider, 100 units\. Left and right to adjust\. With Items relative to you on: how far to your side an item sounds fully to that side\. Final Destination's main floor is about 171 units wide\.\"$"
+key Down
 wait "\"Positional sound effects, On, Left and right to change\. The game's own sounds of each fighter, its attacks, jumps and landings, come from where that fighter is and grow quieter the further away they are; off, every fighter's sounds play in the middle, as the game made them\.\"$"
 key Down
 wait "\"Sound effects relative to you, On, Left and right to change\. On, a fighter's sounds come from their side of you, your own from the middle; off, everyone's, yours too, from where they are across the stage, as the position cues pan\.\"$"
+key Down
+wait "\"Sound effects side distance, slider, 100 units\. Left and right to adjust\. With Sound effects relative to you on: how far to your side a fighter's sounds come fully from that side\. Final Destination's main floor is about 171 units wide\.\"$"
 key Down
 wait "\"Far sound effects level, slider, 35%\. Left and right to adjust\. How loud a fighter's sounds are at the far distance and beyond; close to you they play at full volume\.\"$"
 key Down
@@ -175,14 +183,14 @@ wait '\[a11y\] cue your position preview stop '
 wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, volume and preview, and the game's own sounds: positional sound effects and stage sounds\.\"$"
 
 # Cue and sound settings again by Right, on its first row; Up past it wraps to the
-# last, Stage sounds, four more reach Items relative to you, one more
+# last, Stage sounds, six more reach Items relative to you, one more
 # reaches Preview item's position cue, and six more Up reach Ledge warning
 # distance, a step down and back up.
 key Right
 wait '"Cue and sound settings\. Cue volume, slider, 100%\. '
 key Up
 wait '"Stage sounds, On, '
-key Up Up Up Up
+key Up Up Up Up Up Up
 wait '"Items relative to you, On, '
 key Up
 wait '"Preview item.s position cue: Play, button\. '

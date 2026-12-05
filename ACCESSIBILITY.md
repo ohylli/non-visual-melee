@@ -113,7 +113,10 @@ settings.
 - **Opponent's position.** A lower pulse that says where the nearest
   opponent is from you: panned to their side and higher in pitch when they
   are above you. Switched to the stage instead, it pans and pitches with
-  where they are on the stage, as your own tick does.
+  where they are on the stage, as your own tick does. Opponent's position
+  cue interval sets the time between its pulses, and Opponent's position
+  cue side distance how far to your side the opponent must be before the
+  pulse sounds fully from that side: the smaller it is, the sooner it does.
 - **Gap warning.** A low hum while there is no floor below you, such as
   when you are off the stage: fall from there and you are knocked out
   unless you recover. With Gap warning rises near the bottom on, the hum
@@ -132,7 +135,9 @@ settings.
   where the item is on the stage instead. 
 - **Item's position cue.** A pulse at a steady pace from the nearest item
   lying loose, placed as the item appearance cue is, from you or on the
-  stage. It quickens while the item is within reach.
+  stage. It quickens while the item is within reach. Items side distance
+  sets, for both item cues, how far to your side an item must be before it
+  sounds fully from that side.
 
 ##### Positional sound effects
 
@@ -145,11 +150,12 @@ fighter comes near or goes far. Your own fighter's sounds play at full
 volume, in the middle when sounds are placed from you, or from where you
 stand when they are placed across the stage. While you are knocked out or
 waiting to come back, every fighter's sounds come from where they are on
-the stage, at full volume. In the accessibility settings, under Cue
-settings, Positional sound effects
-switches it off, Sound effects relative to you chooses whether sounds are
-placed from you or across the stage, and Far sound effects level sets how
-quiet far sounds get.
+the stage, at full volume. In the accessibility settings, under Cue and
+sound settings, Positional sound effects switches it off, Sound effects
+relative to you chooses whether sounds are placed from you or across the
+stage, Sound effects side distance sets how far to your side a fighter
+must be before their sounds come fully from that side, and Far sound
+effects level sets how quiet far sounds get.
 
 For this to work, the game's own sound must be in stereo: in the game's
 Options, Sound, choose Stereo rather than Mono.

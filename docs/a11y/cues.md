@@ -210,12 +210,12 @@ A tick whose pan says where you are across the stage, whose pitch says how high,
 A rounder, lower pulse placed where the opponent is, at a steady pace: from you by default, or on your cue's stage mapping.
 
 - **Pan and pitch**, with relative to you off, as your cue's, from the opponent's position, in the same pan frame, with `opponent_position.pitch_range` of its own, starting at your cue's default.
-- **Interval**: fixed, `opponent_position.interval`. How near the opponent is stays your cue's job.
+- **Interval**: fixed, `opponent_position.interval`, a setting (Opponent's position cue interval). How near the opponent is stays your cue's job.
 - **Which opponent** is the snapshot's: the nearest one in play, chosen afresh each tick. When another fighter becomes the nearest, the voice moves there without restarting, so the pulse keeps its rhythm.
 - **Silent** outside a match, while paused, before GO, with no opponent, and while the opponent is out; it sounds again on the respawn platform. While you are out it plays on.
 - **The sound**: 12 ms of lead-in, then a 400 Hz sine with a quarter of its octave, rising over 5 ms and dying away over 70 ms. 82 ms at every pitch through its copies, made again at each pitch as your tick's are; the interval goes no lower than 0.2 s (`MatchCues::kOpponentFastestInterval`), which leaves silence between the pulses.
 - **Relative to you**, the switch `opponent_position.relative`, on by default: the cue says where the opponent is from you rather than on the stage, so their side is heard from one cue instead of compared across two pans. Your cue stays on the stage mapping, the reference.
-  - **Pan** from the horizontal distance: the opponent's side at `pan_floor` level with you, linear out to full at `side_distance` and held beyond. The floor keeps the side audible however near they are.
+  - **Pan** from the horizontal distance: the opponent's side at `pan_floor` level with you, linear out to full at `side_distance` (a setting, Opponent's position cue side distance, the row after the switch) and held beyond. The floor keeps the side audible however near they are.
   - **Crossing**: the side holds until the opponent is more than `crossing_margin` past you the other way, then flips once, so fighters overlapping, or one standing over the other, do not flicker the pulse between the ears. The pan within the margin still grows with the distance, on the side kept. The side is the driver's only state: a new opponent, one back from a silence and every tick after the port menu's silence take it afresh from the distance's sign.
   - **Pitch** from the vertical distance, linear in octaves: the cue's own pitch level with you, `pitch_range`/2 octaves up at `height_distance` above you and held beyond, as many down as far below.
   - **Silent** also while you are out: your place is then where you were knocked out, which would make the pan nonsense.
@@ -252,7 +252,7 @@ A pulsed chord on the left or right while you are near a deadly end of the floor
 
 Where an item is, as pan and pitch, for both item cues (`item_frame.hpp`, `.scratch/items/spec.md`, "The item cues' frame"): a pure function, `item_targets`, of the snapshot, the item's place, a side and the frame's values, which the item's position cue shares with the appearance cue.
 
-- **Items relative to you**, the switch `item_cues.relative`, on by default, a row after both item cues' rows: the opponent's position cue's relative mapping (`relative_pan`, `relative_pitch`), from the item cues' own copies of its distances (`item_cues.side_distance`, `pan_floor`, `height_distance`, tuning values starting at the opponent's defaults, kept in `RelativeMapping`). Silent while you are out.
+- **Items relative to you**, the switch `item_cues.relative`, on by default, a row after both item cues' rows: the opponent's position cue's relative mapping (`relative_pan`, `relative_pitch`), from the item cues' own copies of its distances (`item_cues.side_distance`, a setting, Items side distance, the row after the switch; `pan_floor` and `height_distance`, tuning values; all starting at the opponent's defaults, kept in `RelativeMapping`). Silent while you are out.
 - **On the stage**, with it off: your position cue's stage mapping (`stage_pan`, `stage_pitch`), in the pan frame `stage_pan` gives every cue on the stage.
 - **The pitch range** is a cue's own, used in both frames: `item_cues.pitch_range` the appearance cue's, `item_position.pitch_range` the item's position cue's, each a tuning value starting at the same default.
 - **The side.** A one-shot keeps no side: `item_side` takes the distance's sign, and an item exactly level with you, as Training's Ray Gun lies, is centred rather than on the right as a level opponent is. The crossing margin (`item_cues.crossing_margin`, a tuning value starting at the opponent's), which keeps a side through a crossing, is the item's position cue's, which keeps a side per tracked item.
@@ -327,7 +327,7 @@ Only the sound engine is touched, never the simulation: the voice ids the fork u
 
 ### Its settings
 
-Its group, `positional_sfx`, sits in Cue and sound settings: the switch, whether sounds are placed from you or across the stage (on the stage it pans as the position cues do, following their camera switch) and the far level are shown; the side, near and far distances are tuning values. It follows Accessibility, not the Cues switch, since it plays no cue: with Accessibility off the game's sounds are left as the game made them.
+Its group, `positional_sfx`, sits in Cue and sound settings: the switch, whether sounds are placed from you or across the stage (on the stage it pans as the position cues do, following their camera switch), the side distance, starting at the position cues' own, and the far level are shown; the near and far distances are tuning values. It follows Accessibility, not the Cues switch, since it plays no cue: with Accessibility off the game's sounds are left as the game made them.
 
 ## Stage sounds
 

@@ -310,16 +310,17 @@ MatchCues::OpponentValues MatchCues::add_opponent_values(ValueGroup group) {
     StageValues stage = add_stage_values(group);
     return OpponentValues{
         stage,
-        group.add_number(NumberSpec{"interval", "Interval",
+        group.add_number(NumberSpec{"interval", "Opponent's position cue interval",
             "Time between the opponent's pulses, the same however near they are.", "s",
-            defaults.interval, kOpponentFastestInterval, 3.0f, 0.05f}),
+            defaults.interval, kOpponentFastestInterval, 3.0f, 0.05f, true}),
         group.add_switch(SwitchSpec{"relative", "Opponent's position cue relative to you",
             "On, the opponent's position cue sounds where the opponent is from you: on your left "
             "or right, above or below you; off, where they are on the stage.",
             defaults.relative, true}),
-        group.add_number(NumberSpec{"side_distance", "Side distance",
-            "Relative to you: how far to your side the opponent sounds fully to that side.",
-            "units", from_you.side_distance, 10.0f, 300.0f, 5.0f}),
+        group.add_number(NumberSpec{"side_distance", "Opponent's position cue side distance",
+            "With relative to you on: how far to your side the opponent sounds fully to that "
+            "side. Final Destination's main floor is about 171 units wide.",
+            "units", from_you.side_distance, 10.0f, 300.0f, 5.0f, true}),
         group.add_number(NumberSpec{"pan_floor", "Pan floor",
             "Relative to you: how far to the side the opponent sounds when level with you, so "
             "their side is always heard; at the side distance it is fully to that side.",
@@ -351,9 +352,10 @@ MatchCues::ItemValues MatchCues::add_item_values(ValueGroup group) {
             "to the top of the camera's view. Level with you, or midway, it is the cue's own "
             "pitch. The item's position cue has its own.",
             "", defaults.stage.pitch_range, 0.0f, kWidestPitchRange, 0.1f}),
-        group.add_number(NumberSpec{"side_distance", "Side distance",
-            "Relative to you: how far to your side an item sounds fully to that side.", "units",
-            from_you.side_distance, 10.0f, 300.0f, 5.0f}),
+        group.add_number(NumberSpec{"side_distance", "Items side distance",
+            "With Items relative to you on: how far to your side an item sounds fully to that "
+            "side. Final Destination's main floor is about 171 units wide.",
+            "units", from_you.side_distance, 10.0f, 300.0f, 5.0f, true}),
         group.add_number(NumberSpec{"pan_floor", "Pan floor",
             "Relative to you: how far to the side an item sounds when right beside you, so "
             "its side is heard; at the side distance it is fully to that side.",

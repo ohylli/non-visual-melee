@@ -200,11 +200,14 @@ void both_cues_register_and_fit() {
                         "opponent_position.interval", "opponent_position.relative",
                         "opponent_position.side_distance", "opponent_position.pan_floor",
                         "opponent_position.crossing_margin", "opponent_position.height_distance"}));
-    /* Relative to you is a setting, on by default; the rest of its values
-     * are tuning values. */
+    /* Relative to you is a setting, on by default, and so are the interval
+     * and the side distance; the rest of its values are tuning values. */
     const a11y::NamedValue* relative = f.model.find("opponent_position.relative");
     assert(relative->kind == a11y::ValueKind::toggle && relative->shown);
     assert(relative->default_value == 1.0f);
+    assert(f.model.find("opponent_position.interval")->shown);
+    assert(f.model.find("opponent_position.side_distance")->shown);
+    assert(!f.model.find("opponent_position.pitch_range")->shown);
     assert(!f.model.find("opponent_position.pan_floor")->shown);
     assert(f.model.find("opponent_position.pan_floor")->default_value == 0.2f);
     /* Your cue's pitch range default, a value of its own. */
@@ -293,7 +296,9 @@ void the_menus_rows_are_the_specs_rows() {
                         "opponent_position.on Opponent's position cue",
                         "opponent_position.volume Opponent's position cue volume",
                         "preview opponent_position Preview opponent's position cue",
+                        "opponent_position.interval Opponent's position cue interval",
                         "opponent_position.relative Opponent's position cue relative to you",
+                        "opponent_position.side_distance Opponent's position cue side distance",
                         "position_cues.pan_to_camera Position cues follow the camera",
                         "gap_warning.on Gap warning",
                         "gap_warning.volume Gap warning volume",
@@ -311,6 +316,7 @@ void the_menus_rows_are_the_specs_rows() {
                         "item_position.volume Item's position cue volume",
                         "preview item_position Preview item's position cue",
                         "item_cues.relative Items relative to you",
+                        "item_cues.side_distance Items side distance",
                     }));
 }
 
@@ -841,7 +847,9 @@ void the_item_cues_register_in_their_places() {
     {
         const a11y::NamedValue* ours = f.model.find(std::string("item_cues.") + name);
         const a11y::NamedValue* theirs = f.model.find(std::string("opponent_position.") + name);
-        assert(ours != nullptr && !ours->shown && ours != theirs);
+        /* The side distance alone is a setting, Items side distance. */
+        assert(ours != nullptr && ours != theirs);
+        assert(ours->shown == (std::string(name) == "side_distance"));
         assert(ours->default_value == theirs->default_value);
     }
     /* The item appearance cue after the ledge warning, its pool and its
@@ -897,7 +905,7 @@ void a_new_item_plays_where_it_came_in() {
     assert(
         f.match_cues.items_appeared().size() == 1 && f.match_cues.items_appeared()[0].serial == 1);
     assert(count_logged_starting(
-               "[a11y] cue item appearance 1 play pan -0.60 pitch 1.00 gain 1.00") == 1);
+               "[a11y] cue item appearance 1 play pan -0.52 pitch 1.00 gain 1.00") == 1);
     std::vector<float> out = render(f.engine, 0.3f);
     double left = 0.0;
     double right = 0.0;
@@ -923,8 +931,8 @@ void a_burst_plays_on_voices_of_its_own() {
     f.match_cues.tick(match_with_items(
         {item_at(3, -40.0f, 0.0f), item_at(4, 40.0f, 0.0f), item_at(5, 0.0f, 60.0f)}));
     assert(f.match_cues.items_appeared().size() == 3);
-    assert(count_logged_starting("[a11y] cue item appearance 1 play pan -0.60 pitch 1.00") == 1);
-    assert(count_logged_starting("[a11y] cue item appearance 2 play pan 0.60 pitch 1.00") == 1);
+    assert(count_logged_starting("[a11y] cue item appearance 1 play pan -0.52 pitch 1.00") == 1);
+    assert(count_logged_starting("[a11y] cue item appearance 2 play pan 0.52 pitch 1.00") == 1);
     assert(count_logged_starting("[a11y] cue item appearance 3 play pan 0.00 pitch 2.00") == 1);
     std::vector<double> at = onsets(render(f.engine, 0.3f));
     assert(at.size() == 1);
@@ -951,7 +959,7 @@ void the_appearance_cue_waits_out_a_pause() {
     /* The menu closes: played where it is then. */
     f.match_cues.tick(match_with_items({item_at(0, -40.0f, 0.0f), item_at(1, 40.0f, 0.0f)}));
     assert(count_logged_starting("[a11y] cue item appearance") == 2);
-    assert(count_logged_starting("[a11y] cue item appearance 1 play pan 0.60") == 1);
+    assert(count_logged_starting("[a11y] cue item appearance 1 play pan 0.52") == 1);
 }
 
 void the_appearance_cue_is_silent_with_its_switch_off() {
@@ -1004,8 +1012,8 @@ void the_appearance_preview_plays_left_right_and_above() {
     constexpr double kLead = 0.012;
     assert(onsets_near(onsets(out), {kLead, 0.6 + kLead, 1.2 + kLead}));
     /* Each on the first voice, free again by the next. */
-    assert(count_logged_starting("[a11y] cue item appearance preview 1 play pan -0.80") == 1);
-    assert(count_logged_starting("[a11y] cue item appearance preview 1 play pan 0.80") == 1);
+    assert(count_logged_starting("[a11y] cue item appearance preview 1 play pan -0.68") == 1);
+    assert(count_logged_starting("[a11y] cue item appearance preview 1 play pan 0.68") == 1);
     assert(count_logged_starting("[a11y] cue item appearance preview 1 play pan 0.00") == 1);
     const std::vector<float> first(out.begin(), out.begin() + a11y::kCueRate * 2 / 2);
     double left = 0.0;
@@ -1061,7 +1069,7 @@ void the_item_position_cue_follows_the_nearest_loose_item() {
     f.match_cues.tick(match_with_items({item_at(0, -40.0f, 0.0f)}));
     const int voice = f.match_cues.item_position_voices()[0];
     assert(f.engine.playing(voice));
-    assert(count_logged_starting("[a11y] cue item position start pan -0.60 pitch 1.00 gain 1.00 "
+    assert(count_logged_starting("[a11y] cue item position start pan -0.52 pitch 1.00 gain 1.00 "
                                  "interval 0.500") == 1);
     std::vector<float> first = render(f.engine, 0.15f);
     /* Another comes in nearer, on your right: the voice moves there. */
@@ -1142,7 +1150,7 @@ void the_item_position_preview_quickens() {
     every_switch_off(f);
     a11y::Clock::time_point now{};
     assert(f.match_cues.preview("item_position", now));
-    assert(count_logged_starting("[a11y] cue item position preview start pan 0.40 pitch 1.00 "
+    assert(count_logged_starting("[a11y] cue item position preview start pan 0.36 pitch 1.00 "
                                  "gain 1.00 interval 0.500") == 1);
     std::vector<float> out = preview_frames(f, now, 2.5);
     /* Three at the steady pace, then four within reach, a little to your

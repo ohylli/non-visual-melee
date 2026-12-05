@@ -17,6 +17,19 @@ What changed in each release of Non-Visual Melee, newest first.
   bottom, where you would be knocked out, so you hear how far you have left
   to recover. Off by default. Gap warning rise height sets how high above
   the bottom the rise starts.
+- **Interval and side distances in the menus.** New rows in Cue and sound
+  settings: Opponent's position cue interval, the time between the opponent's
+  pulses, and a side distance each for the opponent's position cue, the item
+  cues and positional sound effects: how far to your side something must be
+  before it sounds fully from that side.
+
+### Changed
+
+- **Side distances start at 100.** The opponent's position cue and the item
+  cues now start where positional sound effects do, a little further than
+  before, so they move more gradually toward the side. A settings file from
+  an earlier version keeps its old value, 80: set Opponent's position cue
+  side distance and Items side distance to 100 to match.
 
 ## 0.2.0 (2026-12-01)
 

@@ -49,8 +49,8 @@ std::vector<std::string> split_ids(const std::string& text) {
 struct SfxValues {
     Switch on;
     Switch relative;
-    Number far_level; /* % */
     Number side_distance;
+    Number far_level; /* % */
     Number near_distance;
     Number far_distance;
     /* Stage sounds, a group of its own beside it. */
@@ -79,14 +79,15 @@ struct SfxValues {
                 "off, everyone's, yours too, from where they are across the stage, as the "
                 "position cues pan.",
                 defaults.relative, true}),
+            group.add_number(NumberSpec{"side_distance", "Sound effects side distance",
+                "With Sound effects relative to you on: how far to your side a fighter's sounds "
+                "come fully from that side. Final Destination's main floor is about 171 units "
+                "wide.",
+                "units", defaults.side_distance, 10.0f, 300.0f, 5.0f, true}),
             group.add_number(NumberSpec{"far_level", "Far sound effects level",
                 "How loud a fighter's sounds are at the far distance and beyond; close to you "
                 "they play at full volume.",
                 "%", std::round(defaults.far_level * 100.0f), 0.0f, 100.0f, 5.0f, true}),
-            group.add_number(NumberSpec{"side_distance", "Side distance",
-                "Relative to you: how far to your side a fighter's sounds come fully from that "
-                "side.",
-                "units", defaults.side_distance, 10.0f, 300.0f, 5.0f}),
             group.add_number(NumberSpec{"near_distance", "Near distance",
                 "Within this distance of you a fighter's sounds play at full volume.", "units",
                 defaults.near_distance, 0.0f, 100.0f, 1.0f}),

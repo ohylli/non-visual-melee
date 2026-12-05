@@ -44,7 +44,7 @@ struct YourMapping {
  * before a pulse changes sides, and how far above or below you the pitch
  * reaches the pitch range's ends. */
 struct RelativeMapping {
-    float side_distance = 80.0f;
+    float side_distance = 100.0f;
     float pan_floor = 0.2f;
     float crossing_margin = 4.0f;
     float height_distance = 60.0f;

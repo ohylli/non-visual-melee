@@ -41,7 +41,7 @@ struct SfxMapping {
     /* Stage only: framed by the camera box rather than the blast zones. */
     bool pan_to_camera = true;
     /* Relative only: world units to your side where a sound is fully to
-     * that side. */
+     * that side; the opponent's position cue's and the item cues' default. */
     float side_distance = 100.0f;
     /* Within this distance of you (world units, straight line), a sound
      * plays at its own volume. */

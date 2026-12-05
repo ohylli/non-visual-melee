@@ -108,6 +108,8 @@ void test_distance_gain() {
 void test_place() {
     const A11yStageFrame stage = final_destination();
     SfxMapping m;
+    /* Its side distance starts where the opponent's position cue's does. */
+    assert(m.side_distance == a11y::RelativeMapping{}.side_distance);
     m.side_distance = 100.0f;
     /* From you: beside you centred, at the side distance fully over. */
     assert(a11y::sfx_place(stage, 20.0f, 0.0f, 20.0f, 0.0f, m).pan == 0x80);
@@ -414,6 +416,7 @@ void test_later_layers() {
         [](int) { return true; },
     });
     SfxMapping m;
+    m.side_distance = 100.0f; /* 50 units to your left is halfway left */
     Scene scene(100.0f);
     sfx.tick(true, scene.match, scene.sources, m);
 
