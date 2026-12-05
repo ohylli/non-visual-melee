@@ -26,11 +26,10 @@ What changed in each release of Non-Visual Melee, newest first.
   cues and positional sound effects: how far to your side something must be
   before it sounds fully from that side.
 - **Ear delay.** A sound to one side now reaches your far ear a fraction of
-  a millisecond after your near ear, as it does in life, which helps you
-  hear where it comes from, most of all on headphones. The game's own
-  sounds get it in Stereo, as they did on the GameCube, and the cues get
-  the same delay for the same place. The cues.ear_delay line of the
-  accessibility settings file, a11y.ini, sets how strong it is.
+  a millisecond after your near ear, as it does in life (interaural time
+  difference), which helps you hear where it comes from, most of all on
+  headphones. The game's own sounds get it in Stereo, as they did on the
+  GameCube, and the cues get the same delay for the same place.
 
 ### Changed
 
