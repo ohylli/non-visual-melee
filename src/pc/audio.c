@@ -747,6 +747,7 @@ static void render_frame(float* out) {
         }
         if (v->vpb.pb.state != 1) {
             n_stopped++;
+            v->itd_live = false; /* a restart's far ear starts from silence */
             continue;
         }
         n_running++;
