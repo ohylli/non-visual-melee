@@ -30,6 +30,11 @@ What changed in each release of Non-Visual Melee, newest first.
   difference), which helps you hear where it comes from, most of all on
   headphones. The game's own sounds get it in Stereo, as they did on the
   GameCube, and the cues get the same delay for the same place.
+- **C-stick attacks in single-player modes.** (from the Melee-PC project, by
+  forkyfoo) A new row in the Gameplay category of Settings, C-stick in 1P
+  modes, lets the C-stick (the right stick on other gamepads) do smash
+  attacks and aerials in Classic, Adventure, All-Star, Event, Training and
+  the Stadium modes, as it does in VS. Off by default.
 
 ### Changed
 
@@ -50,6 +55,15 @@ What changed in each release of Non-Visual Melee, newest first.
   - `opponent_position.pan_floor = 0.2` to `opponent_position.pan_floor = 0.1`
   - `ledge_warning.pan_floor = 0.15` to `ledge_warning.pan_floor = 0.1`
   - `item_cues.pan_floor = 0.2` to `item_cues.pan_floor = 0.1`
+
+### Fixed
+
+- **Coins can be collected.** (a fix from the Melee-PC project, by forkyfoo)
+  In Coin matches and the Spare Change event, most coins could not be picked
+  up, and some went straight back to the player who was hit. Online, a Coin
+  match now needs both players on a version with this fix: against Melee-PC
+  v0.4.2 or an earlier Non-Visual Melee, the two games fall out of step once
+  a coin is touched.
 
 ## 0.2.0 (2026-12-01)
 

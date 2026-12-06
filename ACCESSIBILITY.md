@@ -271,6 +271,11 @@ change the controller's buttons in the Controls category of the port menu.
 | Pause | Enter | Menu button | Start |
 | Port menu | F1 | View button | None |
 
+In single-player modes, such as Classic, Event and Training, the game ignores
+the smash attack stick. To use it there as in VS, set C-stick in 1P modes to
+Attacks in the Gameplay category of Settings, in the launcher or the port
+menu.
+
 ## Character select
 
 Character select is where each player chooses a character before a match. It
