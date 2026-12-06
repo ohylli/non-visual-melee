@@ -25,6 +25,11 @@ What changed in each release of Non-Visual Melee, newest first.
   pulses, and a side distance each for the opponent's position cue, the item
   cues and positional sound effects: how far to your side something must be
   before it sounds fully from that side.
+- **C-stick attacks in single-player modes.** (from the Melee-PC project, by
+  forkyfoo) A new row in the Gameplay category of Settings, C-stick in 1P
+  modes, lets the C-stick (the right stick on other gamepads) do smash
+  attacks and aerials in Classic, Adventure, All-Star, Event, Training and
+  the Stadium modes, as it does in VS. Off by default.
 
 ### Changed
 
