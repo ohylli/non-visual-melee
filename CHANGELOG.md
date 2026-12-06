@@ -34,6 +34,15 @@ What changed in each release of Non-Visual Melee, newest first.
   an earlier version keeps its old value, 80: set Opponent's position cue
   side distance and Items side distance to 100 to match.
 
+### Fixed
+
+- **Coins can be collected.** (a fix from the Melee-PC project, by forkyfoo)
+  In Coin matches and the Spare Change event, most coins could not be picked
+  up, and some went straight back to the player who was hit. Online, a Coin
+  match now needs both players on a version with this fix: against Melee-PC
+  v0.4.2 or an earlier Non-Visual Melee, the two games fall out of step once
+  a coin is touched.
+
 ## 0.2.0 (2026-12-01)
 
 Plays online with Melee-PC v0.4.2.
