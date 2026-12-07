@@ -26,6 +26,14 @@ inline std::uint32_t time_hundredths(std::uint32_t frames) {
     return static_cast<std::uint32_t>(99.0f * static_cast<float>(frames % 60) / 59.0f);
 }
 
+/* Minutes, seconds and hundredths, "41:05.23", the minutes wrapping at 60:
+ * a time with no hours. */
+inline std::string clock_words(std::uint32_t frames) {
+    std::uint32_t seconds = frames / 60;
+    return time_two_digits(seconds / 60 % 60) + ":" + time_two_digits(seconds % 60) + "." +
+           time_two_digits(time_hundredths(frames));
+}
+
 /* A time as character select's record panel draws it (gm_801636D8 and
  * drawTimeText in mncharsel.c), and the frozen timer of a Multi-Man run:
  * "00:41.23"; from an hour the hours before them, "1:02:03.45"; from 100
@@ -38,8 +46,7 @@ inline std::string record_time_words(std::uint32_t frames) {
     if (hours >= 100) {
         return "99:59:59.99";
     }
-    std::string clock = time_two_digits(seconds / 60 % 60) + ":" + time_two_digits(seconds % 60) +
-                        "." + time_two_digits(time_hundredths(frames));
+    std::string clock = clock_words(frames);
     return hours == 0 ? clock : std::to_string(hours) + ":" + clock;
 }
 

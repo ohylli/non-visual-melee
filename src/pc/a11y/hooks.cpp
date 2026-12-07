@@ -83,7 +83,7 @@ std::unique_ptr<a11y::MatchAnnouncementSettings> s_match_settings;
 /* The Home-Run Contest's distance and result, beside the match
  * announcements, under their values. */
 std::unique_ptr<a11y::HomeRunSpeech> s_home_run;
-/* A Multi-Man Melee run's result. */
+/* A Multi-Man Melee run's KO counter and result. */
 std::unique_ptr<a11y::StadiumRunSpeech> s_stadium_run;
 /* The single-player modes' pause screen. */
 std::unique_ptr<a11y::PauseSpeech> s_pause;
@@ -253,7 +253,7 @@ void announce_scene(int previous_scene, int css_exit, int scene_kind) {
      * goes back, is still an arrival. */
     s_menu_speech->forget();
     s_css->forget();
-    if (s_stadium_run->result_last()) {
+    if (s_stadium_run != nullptr && s_stadium_run->result_last()) {
         /* Back from a Multi-Man run, whose result is the last thing said:
          * character select's opening waits behind it. */
         s_css->opening_waits();

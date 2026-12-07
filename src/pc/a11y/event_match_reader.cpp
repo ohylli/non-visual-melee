@@ -32,11 +32,9 @@ std::string event_record_words(bool timed, std::uint32_t record) {
         /* Drawn with "%d" (mnEvent_8024D5B0). */
         return std::to_string(static_cast<std::int32_t>(record));
     }
-    /* Frames, 60 a second, in time_words.hpp's form, but with no hours:
-     * mnEvent_8024D5B0 draws the minutes' last two digits (mn_8022EA78),
-     * which wrap at 60. */
-    return time_two_digits(record / 60 / 60 % 60) + ":" + time_two_digits(record / 60 % 60) + "." +
-           time_two_digits(time_hundredths(record));
+    /* Frames, 60 a second, with no hours: mnEvent_8024D5B0 draws the
+     * minutes' last two digits (mn_8022EA78), which wrap at 60. */
+    return clock_words(record);
 }
 
 std::string EventMatchReader::opening(const A11yMenuState& state) {

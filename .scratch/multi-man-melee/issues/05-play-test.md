@@ -17,3 +17,14 @@ Spec: `.scratch/multi-man-melee/spec.md`. The maintainer plays the six modes wit
 ## Done when
 
 Each point above is answered in a comment here, and what needs a change is filed as an issue of its own.
+
+## Comments
+
+### 2026-12-07, code review (agent)
+
+The review of issues 01 to 04 (`914a54e9..HEAD`) left these for the play test or the maintainer:
+
+- **The KO counter interrupts every screen reader line, not only its own last one.** In 3-Minute Melee a KO settling while "1 minute left" or "30 seconds left" is being said cuts the time off (`StadiumRunSpeech::count`, `Mode::interrupt`). Options: keep interrupting; queue a counter line when the last announcement was not a counter line (as `result_last` tracks Speech's count). Recommendation: listen for it in 3-Minute first.
+- **A 10-Man or 100-Man failure changes the number's frame at the end.** The counter counts down ("3 left"), then the result says the KOs ("7 KOs."), the panel's form, as the spec chose. Judge by ear whether two different numbers about one run, seconds apart, confuse.
+- **"Clearing 100-Man brings its challenger" in `CHANGELOG.md`** is not yet seen in this fork (issue 01): it rests on the cleared flag the base port's fix for its issue 4 showed bringing Falco. Recommendation: keep it, and confirm here if a 100-Man clear comes.
+- **The "Stadium" names** (`StadiumRunSpeech`, `A11yStadiumRun`, `a11y_game_stadium_run`) cover Multi-Man Melee alone today, chosen so Target Test can join (spec, "Out of scope"); `CONTEXT.md` has no "Stadium" entry. Rename to Multi-Man names if Target Test is to get a reader of its own.

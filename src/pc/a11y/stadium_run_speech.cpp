@@ -4,8 +4,29 @@
 #include "sentences.hpp"
 #include "time_words.hpp"
 #include <algorithm>
+#include <optional>
+#include <string_view>
 
 namespace a11y {
+namespace {
+
+/* After the enemies left, which the HUD's counter shows with no word. */
+constexpr std::string_view kLeft = "left";
+
+/* The wireframes a mode sets you against, in the two modes that count them
+ * down; none in the others, which count KOs up. */
+std::optional<int> enemy_count(A11yStadiumMode mode) {
+    switch (mode) {
+    case A11Y_STADIUM_10_MAN:
+        return 10;
+    case A11Y_STADIUM_100_MAN:
+        return 100;
+    default:
+        return std::nullopt;
+    }
+}
+
+}  // namespace
 
 void StadiumRunSpeech::scene_entered() {
     m_done = false;
@@ -63,23 +84,18 @@ void StadiumRunSpeech::count(
 std::string StadiumRunSpeech::counter(A11yStadiumMode mode, int kos) {
     /* As the HUD's counter (fn_80181E18): what is left in the two modes with
      * a set number of enemies, the KOs in the others. */
-    switch (mode) {
-    case A11Y_STADIUM_10_MAN:
-        return std::to_string(std::max(10 - kos, 0)) + " left";
-    case A11Y_STADIUM_100_MAN:
-        return std::to_string(std::max(100 - kos, 0)) + " left";
-    default:
-        return kos_words(kos);
+    if (std::optional<int> enemies = enemy_count(mode)) {
+        return std::to_string(std::max(*enemies - kos, 0)) + " " + std::string(kLeft);
     }
+    return kos_words(kos);
 }
 
 std::string StadiumRunSpeech::result(const A11yStadiumRun& run) {
-    bool timed = run.mode == A11Y_STADIUM_10_MAN || run.mode == A11Y_STADIUM_100_MAN;
-    /* The frozen timer of a clear is its clear time, which the record panel
-     * shows from then on; a failed run's panel row, and the other modes'
-     * counters, are the KOs. */
-    std::string text =
-        timed && run.cleared ? record_time_words(run.clear_frames) : kos_words(run.kos);
+    /* The frozen timer of a 10-Man or 100-Man clear is its clear time, which
+     * the record panel shows from then on; a failed run's panel row, and the
+     * other modes' counters, are the KOs. */
+    bool clear_time = enemy_count(run.mode).has_value() && run.cleared;
+    std::string text = clear_time ? record_time_words(run.clear_frames) : kos_words(run.kos);
     end_sentence(text);
     return text;
 }

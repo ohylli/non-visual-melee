@@ -137,9 +137,9 @@ public:
     /* The most recent announcement, spoken or not. For a later "repeat last"
      * key. */
     const Announcement& last() const { return m_last; }
-    /* How many announcements have been made, spoken or not: a reader keeps
-     * the count after its own to tell later whether it is still the last
-     * thing said. */
+    /* How many announcements have been made, spoken or not, voice lines
+     * left out as in last(): a reader keeps the count after its own to tell
+     * later whether it is still the last thing said. */
     std::uint64_t announcements() const { return m_announcements; }
     /* Whether speech is on: off, nothing is spoken, and features that take
      * keys for speech leave them alone. */

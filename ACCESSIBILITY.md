@@ -67,8 +67,8 @@ With the features below, these modes are accessible:
   screen's opening adds the total high score of all the characters. In
   Multi-Man Melee a high score is a count of KOs, or in 10-Man and 100-Man
   Melee, once that character has cleared the mode, the clear time: minutes,
-  seconds and hundredths, "00:41.23". Their total time comes once every
-  character has cleared the mode.
+  seconds and hundredths, "00:41.23". There the total, all the clear times
+  added up, comes once every character has cleared the mode.
 - **Character select and stage select.** On these screens the game has you move
   a free cursor around the screen rather than step through a list. Here the
   D-pad steps the cursor from one thing on the screen to the next, saying where
@@ -112,11 +112,10 @@ voice about everyone else, teammates included.
   many enemies are left ("9 left"), in the others how many you have knocked
   out ("12 KOs"). A quick run of knockouts is said once, where it stops. KO
   counter, in Match announcement settings, turns it off. As a run ends, your
-  screen reader says the number it ended on, as the frozen display shows it: the clear time when you clear
-  10-Man or 100-Man Melee ("00:41.23"), otherwise how many enemies you
-  knocked out ("3 KOs"). The game's announcer says how it ended, and "New
-  record" when it beats your high score. Character select, back a few
-  seconds later, waits for it to finish.
+  screen reader says the number it ended on, as the frozen display shows it:
+  the clear time when you clear 10-Man or 100-Man Melee ("00:41.23"),
+  otherwise how many enemies you knocked out ("3 KOs"). Character select,
+  back a few seconds later, waits for it to finish.
 - **The voices.** Windows' own OneCore voices, the ones Narrator uses, Zira
   for you and Mark for the opponents by default.
 - **The settings.** In the accessibility settings you can pick any OneCore
