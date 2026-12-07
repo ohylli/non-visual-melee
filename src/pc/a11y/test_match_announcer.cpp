@@ -785,7 +785,7 @@ void stocks_not_in_a_timed_match() {
 }
 
 /* Multi-Man Melee: one stock each, as gm_181A.c spawns the wireframes. */
-void multi_man(Fixture& f) {
+void as_multi_man(Fixture& f) {
     f.hud.multi_man = true;
     f.hud.players[0].stocks = 1;
     f.hud.players[1].stocks = 1;
@@ -796,7 +796,7 @@ void multi_man(Fixture& f) {
  * the newcomer's own damage is said as it comes. */
 void multi_man_a_wireframe_replaced_on_the_ko_tick() {
     Fixture f;
-    multi_man(f);
+    as_multi_man(f);
     assert(f.go().empty());
     f.hud.players[1].damage = 40;
     assert((f.settle() == Lines{"opponents 1 40"}));
@@ -815,7 +815,7 @@ void multi_man_a_wireframe_replaced_on_the_ko_tick() {
  * newcomer: its 0 is said. */
 void multi_man_a_heal_to_0_is_said() {
     Fixture f;
-    multi_man(f);
+    as_multi_man(f);
     f.go();
     f.hud.players[1].damage = 6;
     assert((f.settle() == Lines{"opponents 1 6"}));
@@ -827,14 +827,16 @@ void multi_man_a_heal_to_0_is_said() {
 }
 
 /* A wireframe knocked out with none to replace it yet: its stock goes to 0,
- * unsaid; the next one in its slot later brings one stock, unsaid too. */
+ * unsaid, its damage shown through a star KO's flight; the next one in its
+ * slot later brings one stock, unsaid too. */
 void multi_man_a_wireframe_replaced_later() {
     Fixture f;
-    multi_man(f);
+    as_multi_man(f);
     f.go();
     f.hud.players[1].damage = 25;
     assert((f.settle() == Lines{"opponents 1 25"}));
     f.hud.players[1].out = true;
+    assert(f.ticks().empty());
     f.hud.players[1].damage = 0;
     f.hud.players[1].stocks = 0;
     assert(f.settle().empty());

@@ -27,9 +27,9 @@
  * calls the elimination.
  *
  * In Multi-Man Melee a wireframe knocked out gives its slot to the next one,
- * which is followed afresh as a new player: its 0% and its one stock are
- * never said, and a wireframe's stocks never are, as its KO is the KO
- * counter's (StadiumRunSpeech).
+ * which is followed afresh as a new player: its 0% and its one stock go
+ * unsaid (save the one case newcomer() names), and a wireframe's stocks
+ * never are said, as its KO is the KO counter's (StadiumRunSpeech).
  *
  * The time left goes to the screen reader, queued: "2 minutes left", "1
  * minute left" at each whole minute of a countdown and "30 seconds left", on

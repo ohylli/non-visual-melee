@@ -148,12 +148,14 @@ bool MatchAnnouncer::newcomer(const A11yMatchHud& hud, int slot) const {
     /* Multi-Man Melee's next wireframe in a knocked-out one's slot: on the
      * KO's tick its 0% with the slot never seen out, or later its one stock
      * after the 0 the KO left. Neither is a change to the player followed:
-     * the newcomer is followed afresh, as a panel that comes back is. A heal
-     * (Chansey's egg: Poké Balls are on, the other healing items off) takes
-     * a point a tick, so it reaches 0 from 1; a wireframe knocked out at 1%
-     * is the one newcomer taken for a heal, its 0 said. */
+     * the newcomer is followed afresh, as a panel that comes back is, and a
+     * figure the old one had still settling is dropped with it. A heal
+     * (Multi-Man leaves only Chansey's egg) takes a point a tick, so it
+     * reaches 0 from 1; a wireframe knocked out at 1% is the one newcomer
+     * taken for a heal, its 0 said. */
+    constexpr int kHealPerTick = 1;
     return hud.multi_man && !player.yours &&
-           ((seen.damage == 0 && player.shown > 1) || seen.stocks > player.stocks);
+           ((seen.damage == 0 && player.shown > kHealPerTick) || seen.stocks > player.stocks);
 }
 
 std::string MatchAnnouncer::label(const A11yMatchHud& hud, int slot) {
