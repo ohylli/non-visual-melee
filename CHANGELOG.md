@@ -15,6 +15,10 @@ What changed in each release of Non-Visual Melee, newest first.
 - **Multi-Man Melee results.** As a Multi-Man Melee run ends, your screen
   reader says its clear time in 10-Man and 100-Man Melee, or else how many
   enemies you knocked out; character select then waits for it to finish.
+- **Multi-Man Melee's KO counter.** During a Multi-Man Melee run, your screen
+  reader says how many enemies are left in 10-Man and 100-Man Melee, or how
+  many you have knocked out in the others, each time it changes. KO counter,
+  a new switch in Match announcement settings, turns it off.
 - **Linux.** (contributed by devinprater) Non-Visual Melee can be built and
   played on Linux (x86-64), community-maintained.
   The menus speak through Orca or Speech Dispatcher, and the match

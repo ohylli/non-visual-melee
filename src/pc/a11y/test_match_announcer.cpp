@@ -1219,7 +1219,7 @@ void the_rows() {
     assert(interval != nullptr && interval->shown && interval->kind == a11y::ValueKind::number);
     assert(yours->label == "Your damage" && theirs->label == "Opponents' damage");
     assert(interval->label == "Damage interval");
-    assert(model.shown().size() == 12 && model.shown()[3].value == yours &&
+    assert(model.shown().size() == 13 && model.shown()[3].value == yours &&
            model.shown()[4].value == theirs && model.shown()[5].value == interval);
     const a11y::ChoiceOptions modes = a11y::choice_options(*yours);
     assert(modes.size() == 3 && modes[0].shown() == "Off" && modes[1].shown() == "Every change" &&
@@ -1258,13 +1258,15 @@ void the_rows() {
     assert(read.values().opponents_damage == a11y::DamageMode::thresholds);
     assert(read.values().damage_interval == 70);
 
-    /* The stocks rows and Teammates after the interval: switches, on by
-     * default, each read live; the settle time stays last in the file. */
+    /* The stocks rows, KO counter and Teammates after the interval:
+     * switches, on by default, each read live; the settle time stays last in
+     * the file. */
     const char* const keys[] = {a11y::MatchAnnouncementSettings::kYourStocksKey,
         a11y::MatchAnnouncementSettings::kOpponentsStocksKey,
+        a11y::MatchAnnouncementSettings::kKoCounterKey,
         a11y::MatchAnnouncementSettings::kTeammatesKey};
-    const char* const labels[] = {"Your stocks", "Opponents' stocks", "Teammates"};
-    for (int i = 0; i < 3; i++) {
+    const char* const labels[] = {"Your stocks", "Opponents' stocks", "KO counter", "Teammates"};
+    for (int i = 0; i < 4; i++) {
         const a11y::NamedValue* row = model.find(keys[i]);
         assert(row != nullptr && row->shown && row->kind == a11y::ValueKind::toggle);
         assert(row->label == labels[i] && row->default_value == 1.0f);
@@ -1272,12 +1274,14 @@ void the_rows() {
     }
     assert(text.find("match_announcements.teammates = ") < text.find("damage_settle = "));
     assert(settings.values().your_stocks && settings.values().opponents_stocks &&
-           settings.values().teammates);
+           settings.values().ko_counter && settings.values().teammates);
     model.set(*model.find(keys[0]), 0.0f);
     assert(!settings.values().your_stocks && settings.values().opponents_stocks);
     model.set(*model.find(keys[1]), 0.0f);
-    assert(!settings.values().opponents_stocks && settings.values().teammates);
+    assert(!settings.values().opponents_stocks && settings.values().ko_counter);
     model.set(*model.find(keys[2]), 0.0f);
+    assert(!settings.values().ko_counter && settings.values().teammates);
+    model.set(*model.find(keys[3]), 0.0f);
     assert(!settings.values().teammates);
 
     /* Time left, a switch on by default, read live, before the settle
@@ -1285,7 +1289,7 @@ void the_rows() {
     const a11y::NamedValue* time_left = model.find(a11y::MatchAnnouncementSettings::kTimeLeftKey);
     assert(time_left != nullptr && time_left->shown && time_left->kind == a11y::ValueKind::toggle);
     assert(time_left->label == "Time left" && time_left->default_value == 1.0f);
-    assert(model.shown()[9].value == time_left);
+    assert(model.shown()[10].value == time_left);
     assert(text.find("match_announcements.teammates = ") <
                text.find("match_announcements.time_left = ") &&
            text.find("match_announcements.time_left = ") < text.find("damage_settle = "));
@@ -1299,7 +1303,7 @@ void the_rows() {
     assert(appearances != nullptr && appearances->shown &&
            appearances->kind == a11y::ValueKind::toggle);
     assert(appearances->label == "Item appearances" && appearances->default_value == 1.0f);
-    assert(model.shown()[10].value == appearances);
+    assert(model.shown()[11].value == appearances);
     assert(text.find("match_announcements.time_left = ") <
                text.find("match_announcements.item_appearances = ") &&
            text.find("match_announcements.item_appearances = ") < text.find("damage_settle = "));
@@ -1311,7 +1315,7 @@ void the_rows() {
     const a11y::NamedValue* pickups = model.find(a11y::MatchAnnouncementSettings::kItemPickupsKey);
     assert(pickups != nullptr && pickups->shown && pickups->kind == a11y::ValueKind::toggle);
     assert(pickups->label == "Item pickups" && pickups->default_value == 1.0f);
-    assert(model.shown()[11].value == pickups && model.shown().size() == 12);
+    assert(model.shown()[12].value == pickups && model.shown().size() == 13);
     assert(text.find("match_announcements.item_appearances = ") <
                text.find("match_announcements.item_pickups = ") &&
            text.find("match_announcements.item_pickups = ") < text.find("damage_settle = "));

@@ -332,6 +332,10 @@ _Avoid_: Attempt (that is the Home-Run Contest's), game, round
 The number a run ends on, as its frozen HUD shows it under the end graphic: the clear time of a 10-Man or 100-Man clear, otherwise the count of KOs. The end graphic's word ("Complete!", "Failure", "Game!") and "New record" are the announcer's.
 _Avoid_: Score, final score, outcome (the decomp's word for how a match ended)
 
+**KO counter**:
+The HUD's count during a run, beside a Smash Ball icon: the wireframes left in 10-Man and 100-Man, the KOs in the other modes. Also the announcement that says it, and its switch.
+_Avoid_: Score, enemy counter, stock counter
+
 ### Items
 
 **Item**:

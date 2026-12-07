@@ -95,7 +95,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "css_home_run": ["--card="], "home_run_result": ["--card="],
         "home_run_no_distance": ["--card="], "home_run_pause": ["--card="],
         # Multi-Man records are saved too: the first clear is the first record.
-        "ten_man_clear": ["--card="], "css_multi_man": ["--card="]}
+        "ten_man_clear": ["--card="], "css_multi_man": ["--card="], "ten_man_ko_counter": ["--card="]}
 # A run that takes the save another script's run makes, corrupted as it is
 # copied in (drive.py --corrupt): that script runs first, in the same cache
 # slot, with a transcript of its own (<run>.<script>.log, so a set that also
@@ -283,10 +283,28 @@ def no_card_save(lines, out):
     return [f">> FAILED: a save was written: {path}" for path in saves]
 
 
+def no_count_after_result(lines, out):
+    """Failure lines for a Multi-Man KO counter line ("9 left", "12 KOs")
+    said after a run's result ("00:12.52.", "3 KOs.") and before character
+    select's opening comes back: the result says the last count."""
+    failures, ended = [], False
+    for line in lines:
+        if re.search(r'\[a11y\] speak \w+[^:]*: "(\d\d:\d\d\.\d\d|\d+ KOs)\."$', line):
+            ended = True
+        elif re.search(r'\[a11y\] speak \w+[^:]*: "[^"]*Melee character select\. ', line):
+            ended = False
+        elif ended and re.search(r'\[a11y\] speak \w+[^:]*: "\d+ (left|KOs)"$', line):
+            failures.append(f">> FAILED: the KO counter after the run's result: {line}")
+    return failures
+
+
 # Checks of a transcript, each giving its failure lines: Thresholds says a
 # figure only once it has crossed a multiple of the interval; No and OK on
-# the memory card prompts write no save.
-CHECK = {"match_thresholds": threshold_crossings, "memcard_no": no_card_save}
+# the memory card prompts write no save; the KO counter is silent after a
+# Multi-Man run's result.
+CHECK = {"match_thresholds": threshold_crossings, "memcard_no": no_card_save,
+         "ten_man_clear": no_count_after_result, "css_multi_man": no_count_after_result,
+         "ten_man_ko_counter": no_count_after_result}
 NET = [("css_net-delay0", ["--delay", "0"]), ("css_net-delay10", ["--delay", "10"]),
        ("css_net-slow", ["--sim-delay-ms", "100"])]
 # Direct Connect's two-copy runs meet over the internet through the router's

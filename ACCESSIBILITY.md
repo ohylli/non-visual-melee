@@ -107,8 +107,12 @@ voice about everyone else, teammates included.
   each whole minute and at 30 seconds.
 - **Home-Run Contest.** Your screen reader says Sandbag's distance as it
   flies, and the result. The Home-Run Contest section below has the rest.
-- **Multi-Man Melee.** As a run ends, your screen reader says the number it
-  ended on, as the frozen display shows it: the clear time when you clear
+- **Multi-Man Melee.** During a run, your screen reader says the counter at
+  the top of the screen each time it changes: in 10-Man and 100-Man Melee how
+  many enemies are left ("9 left"), in the others how many you have knocked
+  out ("12 KOs"). A quick run of knockouts is said once, where it stops. KO
+  counter, in Match announcement settings, turns it off. As a run ends, your
+  screen reader says the number it ended on, as the frozen display shows it: the clear time when you clear
   10-Man or 100-Man Melee ("00:41.23"), otherwise how many enemies you
   knocked out ("3 KOs"). The game's announcer says how it ended, and "New
   record" when it beats your high score. Character select, back a few
@@ -201,8 +205,7 @@ These parts of the game are not accessible yet:
     between them, such as the match intros, the results and the continue
     screen, are not read.
   - **Adventure.**
-  - **Stadium:** Target Test, and in Multi-Man Melee the count of enemies
-    left or knocked out during a run.
+  - **Stadium:** Target Test.
 - **VS. Mode:** Tournament.
 - **Online:** Ranked and Unranked matchmaking, and the Profile screen.
 - **Trophies:** everything under the Trophies menu.

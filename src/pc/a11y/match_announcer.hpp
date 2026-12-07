@@ -84,6 +84,9 @@ struct MatchAnnouncementValues {
     bool item_appearances = true;
     /* Off, the items players take are not said. */
     bool item_pickups = true;
+    /* Off, Multi-Man Melee's KO counter is not said during a run
+     * (StadiumRunSpeech, stadium_run_speech.hpp); the run's result still is. */
+    bool ko_counter = true;
     /* How long a figure must hold still before it is said. */
     Clock::duration settle = std::chrono::milliseconds(600);
     /* Off, the Home-Run Contest's distance announcements are not said

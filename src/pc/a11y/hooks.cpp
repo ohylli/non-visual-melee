@@ -726,12 +726,12 @@ extern "C" void pc_a11y_match_tick(uint64_t held_mask) {
         a11y_game_home_run(&contest);
         s_home_run->tick(contest, s_match_settings->values(), a11y::Clock::now());
     }
-    if (s_stadium_run != nullptr) {
+    if (s_stadium_run != nullptr && s_match_settings != nullptr) {
         /* In every scene too: outside a Multi-Man run's match the snapshot
          * says so. */
         A11yStadiumRun run;
         a11y_game_stadium_run(&run);
-        s_stadium_run->tick(run);
+        s_stadium_run->tick(run, s_match_settings->values(), a11y::Clock::now());
     }
     if (s_cue_system != nullptr) {
         s_cue_system->tick(local_port, pc_net_active(), held_mask);

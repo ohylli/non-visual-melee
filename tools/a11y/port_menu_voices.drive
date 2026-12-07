@@ -130,6 +130,8 @@ wait '"Your stocks, On, Left and right to change\. '
 key Down
 wait "\"Opponents' stocks, On, Left and right to change\. "
 key Down
+wait '"KO counter, On, Left and right to change\. '
+key Down
 wait '"Teammates, On, Left and right to change\. '
 key Down
 wait '"Time left, On, Left and right to change\. '

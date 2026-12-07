@@ -1,0 +1,62 @@
+# The KO counter in a 10-Man Melee run with Link, who spins in place: his up
+# special (Up+B) held a little, pressed again and again, as in
+# ten_man_clear.drive. On the run's own empty card (drive.py --card):
+#   python tools/a11y/drive.py --card tools/a11y/ten_man_ko_counter.drive
+# or run_level.py ten_man_ko_counter. About 40 seconds.
+#
+# The presses go on until the counter says the enemies left once the KOs
+# have settled (speak interrupt (off): "9 left", or fewer when a spin takes
+# several at once). Then the KO counter switch goes off by the run's
+# a11y.ini, and the presses go on to the run's result, with no counter line
+# on the way. A knockout before the clear ("<n> KOs.") fails the script at
+# once, as in ten_man_clear.drive; so does the result before any counter
+# line. run_level.py also fails it on a counter line after the result.
+
+wait 'Create Game Data\? Yes\.'
+press A
+wait 'Game Data has been created\.'
+press A
+wait '"Opening movie\. Press Start to skip\."$' 60
+press Start until '"Title screen\. Press Start\."' 10
+sleep 1
+press Start until '"Main Menu\. 1-P Mode\.' 10
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Up
+wait '"Multi-Man Melee\. '
+sleep 1
+press A
+wait '"Multi-Man Melee\. 10-Man Melee\. '
+sleep 0.5
+press A
+wait ': "10-Man Melee character select\. Player 1, no character\.'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox'
+search ': "Link\. High score 0 KOs"$' DRight*8
+wait 'glide to "Link" ended after \d+ frames: arrived'
+press A
+wait ': "Ready to fight\. Press Start\."$'
+
+# The counter, once the first KOs settle; the result before it fails.
+press Start
+wait 'cue your position start' 30
+press Up+B 400 until 'speak interrupt[^:]*: "(\d+ left|\d\d:\d\d\.\d\d\.|\d+ KOs\.)"$' 300 0.7
+absent 'speak interrupt[^:]*: "(\d\d:\d\d\.\d\d|\d+ KOs)\."$'
+
+# The switch off: the rest of the run says no count, only its result.
+set match_announcements.ko_counter off
+press Up+B 400 until 'speak interrupt[^:]*: "(\d\d:\d\d\.\d\d|\d+ KOs)\."$' 300 0.7
+absent 'speak interrupt[^:]*: "\d+ KOs\."$'
+absent 'speak interrupt[^:]*: "\d+ left"$'
+wait 'speak queue[^:]*: "10-Man Melee character select\. Player 1, Link\. High score \d\d:\d\d\.\d\d\."$' 15
+wait ': "Ready to fight\. Press Start\."$'

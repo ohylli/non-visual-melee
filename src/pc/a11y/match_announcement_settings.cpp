@@ -64,6 +64,11 @@ MatchAnnouncementSettings::MatchAnnouncementSettings(ValueModel& model)
               .add_switch(SwitchSpec{"opponents_stocks", "Opponents' stocks",
                   "Says everyone else's stocks left each time they change, teammates included.",
                   true, true})),
+      m_ko_counter(group(model, &m_menu)
+              .add_switch(SwitchSpec{"ko_counter", "KO counter",
+                  "Says Multi-Man Melee's counter each time it changes, on the screen reader: "
+                  "the enemies left in 10-Man and 100-Man Melee, your KOs in the others.",
+                  true, true})),
       m_teammates(group(model, &m_menu)
               .add_switch(SwitchSpec{"teammates", "Teammates",
                   "Says your teammates' damage, stocks and pickups in a team match, as the "
@@ -105,6 +110,7 @@ MatchAnnouncementValues MatchAnnouncementSettings::values() const {
     values.damage_interval = static_cast<int>(std::lround(m_interval.value()));
     values.your_stocks = m_your_stocks.on();
     values.opponents_stocks = m_opponents_stocks.on();
+    values.ko_counter = m_ko_counter.on();
     values.teammates = m_teammates.on();
     values.time_left = m_time_left.on();
     values.item_appearances = m_item_appearances.on();

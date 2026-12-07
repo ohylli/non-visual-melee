@@ -502,7 +502,9 @@ A 64-bit build once wrote the cleared flag and the clear time through `lbl_80472
 
 ### The KO counter
 
-`fn_80181E18` also draws the HUD's counter each tick (`ifStock_802FA2D0(n)`): "× n" beside a Smash Ball icon at the top left. In 10-Man and 100-Man n is the wireframes left, 10 or 100 less the KOs; in the other four it is the KOs.
+`fn_80181E18` also draws the HUD's counter each tick (`ifStock_802FA2D0(n)`): "× n" beside a Smash Ball icon at the top left. In 10-Man and 100-Man n is the wireframes left, 10 or 100 less the KOs; in the other four it is the KOs. The KOs the getter gives are the same count, written by the same proc, so the counter is read from them.
+
+The KOs are reset as the match is set up (`gm_80182554`), but a tick or two of a new run can be read before the proc first writes them, so a reader starts each run from no KOs rather than from the first count it reads. The last wireframe's KO in 10-Man or 100-Man sets cleared on that tick, which may come a tick or two before the end graphic; cleared, like the end, says the run is decided.
 
 ### The run's end
 
@@ -514,7 +516,7 @@ At the match's end `fn_80182B5C` compares the run with the character's high scor
 
 ### How the fork reads it
 
-`a11y_game_stadium_run` (`game_access.c`) fills `A11yStadiumRun` from the tick hook: the mode while its match is on (one of the six game modes and a fighter on the live list, since character select is the same game mode), the pause word, the end (`gmVs_GetSceneState()->unk_0`), and the three getters. Everything it reads is public, so the run needs no line of the fork's in a decomp file. `StadiumRunSpeech` (`stadium_run_speech.cpp`) says the run's result once, as the end graphic comes up: the clear time of a 10-Man or 100-Man clear, else the KOs, in the record panel's form. It keeps Speech's count of announcements after the result, so as character select comes back the reader can tell whether the result is still the last thing said, and character select's opening is queued behind it rather than cutting it off.
+`a11y_game_stadium_run` (`game_access.c`) fills `A11yStadiumRun` from the tick hook: the mode while its match is on (one of the six game modes and a fighter on the live list, since character select is the same game mode), the pause word, the end (`gmVs_GetSceneState()->unk_0`), and the three getters. Everything it reads is public, so the run needs no line of the fork's in a decomp file. `StadiumRunSpeech` (`stadium_run_speech.cpp`) says the run's result once, as the end graphic comes up: the clear time of a 10-Man or 100-Man clear, else the KOs, in the record panel's form. During the run it also says the KO counter as the HUD shows it, once a count has held still for the match announcements' settle time, silent while paused and from the moment the run is decided, so the result alone says the last count. It keeps Speech's count of announcements after the result, so as character select comes back the reader can tell whether the result is still the last thing said, and character select's opening is queued behind it rather than cutting it off.
 
 ## Sizes measured
 
