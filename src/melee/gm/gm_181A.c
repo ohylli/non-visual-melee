@@ -331,10 +331,15 @@ void fn_80181E18(void)
             continue;
         }
 
-        switch (data->x8) {
+        /* PORT: 64-bit host fix: the original reads the mode and writes the
+         * clear time at lbl_80472ED8+0x6BC (record[0].x8 and .x4), which on
+         * GameCube is lbl_80473594; on 64-bit that offset falls past the
+         * struct, so a 10-Man or 100-Man clear was saved without its time.
+         * Use lbl_80473594 directly, as gm_80182554 does. */
+        switch (lbl_80473594.x8) {
         case 0x21:
         case 0x22:
-            data->x4 = gm_GetFrameCount();
+            lbl_80473594.x4 = gm_GetFrameCount();
             break;
         }
 
@@ -380,7 +385,10 @@ void fn_80181E18(void)
 
         if (next == 0x3E7) {
             if (fn_80181BFC(NULL) == 0) {
-                data->record[0].x0 = 1;
+                /* PORT: 64-bit host fix: record[0] lies past lbl_80472ED8 on
+                 * 64-bit, so the cleared flag never reached lbl_80473594 and
+                 * a 10-Man or 100-Man clear was saved as a failed run. */
+                lbl_80473594.x0 = 1;
                 gm_8016B33C(7);
                 gm_8016B328();
             }

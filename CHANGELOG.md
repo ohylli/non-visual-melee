@@ -64,6 +64,10 @@ What changed in each release of Non-Visual Melee, newest first.
   match now needs both players on a version with this fix: against Melee-PC
   v0.4.2 or an earlier Non-Visual Melee, the two games fall out of step once
   a coin is touched.
+- **Multi-Man Melee clears are saved.** Clearing 10-Man or 100-Man Melee is
+  saved with its time again: character select shows your clear time as that
+  character's high score, not the KOs, and clearing 100-Man brings its
+  challenger.
 
 ## 0.2.0 (2026-12-01)
 
