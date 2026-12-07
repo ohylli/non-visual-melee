@@ -843,6 +843,30 @@ void ready_to_fight_after_the_opening_waits_behind_it() {
                             {"Ready to fight. Press Start.", false}}));
 }
 
+void the_opening_waits_behind_a_runs_result() {
+    /* Back from a Multi-Man run whose result is the last thing said: the
+     * opening is queued behind it, Ready to fight behind the opening. */
+    A11yCssState state = vs_screen();
+    choose(state, kFoxPortrait);
+    Fixture f;
+    f.css.forget();
+    f.css.opening_waits();
+    f.frame(state);
+    state.ready = true;
+    f.frame(state);
+    assert((f.said() == std::vector<Output>{{"Character select. Player 1, Fox.", false},
+                            {"Ready to fight. Press Start.", false}}));
+    /* Once only: the next arrival interrupts, and forget drops the wait. */
+    f.css.forget();
+    f.frame(state);
+    assert((f.said() == std::vector<Output>{{"Character select. Player 1, Fox.", true}}));
+    f.css.forget();
+    f.css.opening_waits();
+    f.css.forget();
+    f.frame(state);
+    assert((f.said() == std::vector<Output>{{"Character select. Player 1, Fox.", true}}));
+}
+
 void ready_to_fight_follows_the_local_hands_doing() {
     A11yCssState state = vs_screen();
     choose(state, kFoxPortrait);
@@ -1639,6 +1663,7 @@ int main() {
     team_match_teams_button_and_team_button();
     ready_to_fight_appears_and_disappears();
     ready_to_fight_after_the_opening_waits_behind_it();
+    the_opening_waits_behind_a_runs_result();
     ready_to_fight_follows_the_local_hands_doing();
     another_player_offline_says_nothing();
     another_player_online_is_queued();

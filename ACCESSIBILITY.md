@@ -107,6 +107,12 @@ voice about everyone else, teammates included.
   each whole minute and at 30 seconds.
 - **Home-Run Contest.** Your screen reader says Sandbag's distance as it
   flies, and the result. The Home-Run Contest section below has the rest.
+- **Multi-Man Melee.** As a run ends, your screen reader says the number it
+  ended on, as the frozen display shows it: the clear time when you clear
+  10-Man or 100-Man Melee ("00:41.23"), otherwise how many enemies you
+  knocked out ("3 KOs"). The game's announcer says how it ended, and "New
+  record" when it beats your high score. Character select, back a few
+  seconds later, waits for it to finish.
 - **The voices.** Windows' own OneCore voices, the ones Narrator uses, Zira
   for you and Mark for the opponents by default.
 - **The settings.** In the accessibility settings you can pick any OneCore
@@ -195,8 +201,8 @@ These parts of the game are not accessible yet:
     between them, such as the match intros, the results and the continue
     screen, are not read.
   - **Adventure.**
-  - **Stadium:** Target Test. Multi-Man Melee and the Home-Run Contest are
-    accessible though multi-man results are not yet read.
+  - **Stadium:** Target Test, and in Multi-Man Melee the count of enemies
+    left or knocked out during a run.
 - **VS. Mode:** Tournament.
 - **Online:** Ranked and Unranked matchmaking, and the Profile screen.
 - **Trophies:** everything under the Trophies menu.

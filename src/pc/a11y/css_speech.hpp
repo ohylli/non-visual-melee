@@ -9,10 +9,12 @@
  * rules header with the rules it shows), a slider says being grabbed, its
  * value and being let go, and a player slot or team the hand changes says
  * its new state. Ready to Fight appearing is said, queued behind the opening
- * when it shows as the screen opens. Where the mode shows a record panel (the
- * Home-Run Contest's high scores, .scratch/home-run-contest/spec.md), each
- * portrait said adds its character's row, and the opening the row of the
- * character chosen and the total.
+ * when it shows as the screen opens; the opening itself waits behind a
+ * Multi-Man run's result when that is the last thing said. Where the mode
+ * shows a record panel (the Home-Run Contest's high scores,
+ * .scratch/home-run-contest/spec.md), each portrait said adds its
+ * character's row, and the opening the row of the character chosen and the
+ * total.
  * In single-player modes, a free hand on an arrow says its row's value and
  * way, and A says the new value, or the same at the end of the range.
  * A choice is silent: the game's announcer names the character. Online,
@@ -47,7 +49,13 @@ public:
         m_drop_said = false;
         m_pickup_said = false;
         m_opening_last = false;
+        m_opening_waits = false;
     }
+
+    /* After forget: the next opening is queued behind what is being said
+     * rather than cutting it off, as a Multi-Man run's result is as
+     * character select comes back (stadium_run_speech.hpp). */
+    void opening_waits() { m_opening_waits = true; }
 
     /* The screen's state this frame, and the glide's. Speaks what changed
      * since the last one: the local hand's doings interrupting, other
@@ -119,6 +127,8 @@ private:
     bool m_pickup_said = false;
     /* The opening is the last thing said. */
     bool m_opening_last = false;
+    /* The next opening is queued. */
+    bool m_opening_waits = false;
     A11yCssState m_last{};
     LogOnce m_log_once;
 };

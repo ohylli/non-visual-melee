@@ -190,8 +190,7 @@ std::string record_value(const A11yCssRecordPanel& panel, const A11yCssRecord& r
     case A11Y_CSS_DISTANCE_RECORD:
         return distance_words(tenths_from_centimetres(record.value, panel.unit), panel.unit);
     case A11Y_CSS_KOS_RECORD:
-        /* Drawn "%d KOs" whatever the number, "1 KOs" too. */
-        return std::to_string(static_cast<std::int32_t>(record.value)) + " " + std::string(kKOs);
+        return kos_words(static_cast<std::int32_t>(record.value));
     case A11Y_CSS_TIME_RECORD:
         return record_time_words(record.value);
     case A11Y_CSS_NO_RECORD:
@@ -234,7 +233,8 @@ void CssSpeech::frame(const A11yCssState& state, const GlideStatus& glide) {
     m_last = state;
     if (arrived) {
         m_pickup_pending = false;
-        m_speech.announce(opening(state), Mode::interrupt);
+        m_speech.announce(opening(state), m_opening_waits ? Mode::queue : Mode::interrupt);
+        m_opening_waits = false;
         m_opening_last = true;
         return;
     }

@@ -8,6 +8,7 @@
 #pragma once
 #include "character_kinds.h"
 #include "css_kinds.h"
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -112,6 +113,12 @@ inline constexpr std::string_view kHighScore = "High score";
 inline constexpr std::string_view kTotalHighScore = "Total high score";
 /* After a count of KOs, as the panel draws it ("%d KOs"). */
 inline constexpr std::string_view kKOs = "KOs";
+/* A count of KOs as the record panel draws it, "%d KOs" whatever the number,
+ * "1 KOs" too: its rows, and a Multi-Man run's result
+ * (stadium_run_speech.hpp), which says the number in the panel's form. */
+inline std::string kos_words(std::int32_t kos) {
+    return std::to_string(kos) + " " + std::string(kKOs);
+}
 /* A single-player mode started from another controller: steering reaches
  * only controller 1's pad. */
 inline constexpr std::string_view kSteeringNeedsPort1 = "Steering needs controller 1.";

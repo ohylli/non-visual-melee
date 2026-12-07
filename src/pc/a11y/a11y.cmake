@@ -148,6 +148,7 @@ target_sources(melee PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}/item_takes.cpp
         ${CMAKE_CURRENT_LIST_DIR}/match_announcement_settings.cpp
         ${CMAKE_CURRENT_LIST_DIR}/home_run_speech.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/stadium_run_speech.cpp
         ${CMAKE_CURRENT_LIST_DIR}/pause_speech.cpp
         ${CMAKE_CURRENT_LIST_DIR}/results_speech.cpp
         ${CMAKE_CURRENT_LIST_DIR}/results_names.cpp
@@ -568,6 +569,18 @@ if (TARGET unit_tests)
     add_test(NAME home_run_speech COMMAND home_run_speech_test)
     set_tests_properties(home_run_speech PROPERTIES LABELS melee)
     add_dependencies(unit_tests home_run_speech_test)
+
+    # A Multi-Man Melee run's result against hand-written snapshots of the
+    # run; a fake bridge and its own pc_log_line.
+    add_executable(stadium_run_speech_test EXCLUDE_FROM_ALL
+            ${CMAKE_CURRENT_LIST_DIR}/test_stadium_run_speech.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/stadium_run_speech.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/speech.cpp)
+    target_include_directories(stadium_run_speech_test PRIVATE ${PROJECT_SOURCE_DIR}/src ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_options(stadium_run_speech_test PRIVATE -UNDEBUG)
+    add_test(NAME stadium_run_speech COMMAND stadium_run_speech_test)
+    set_tests_properties(stadium_run_speech PROPERTIES LABELS melee)
+    add_dependencies(unit_tests stadium_run_speech_test)
 
     # The pause screen's words against the hint bits; a fake bridge and its
     # own pc_log_line.

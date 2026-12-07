@@ -5,8 +5,11 @@
 # has cleared the mode; the coin jumping into the hand says Fox's high score
 # in KOs. Back out by holding B, Right to Endless Melee, whose opening says
 # the total alone, no character being chosen; one Endless run with Fox, who
-# walks off the stage and is knocked out at once, and the return's opening
-# with both rows, Fox's high score and the total, at 0 KOs.
+# walks off the stage and is knocked out at once: the run's result, "0 KOs.",
+# as the end graphic comes up, then the return's opening queued behind it,
+# with both rows, Fox's high score and the total, at 0 KOs. Back out again,
+# Left to 10-Man Melee, where Fox stays chosen, and one 10-Man run likewise,
+# its result and the return's opening, queued.
 #   python tools/a11y/drive.py tools/a11y/css_multi_man.drive --card
 # The rows in time, and the 10-Man total, are css_multi_man_records.drive's.
 
@@ -41,7 +44,6 @@ sleep 1.5
 press DUp
 wait ': "Holding your coin\. Fox\. High score 0 KOs"$'
 wait 'glide to "Fox" ended after \d+ frames: arrived'
-
 # Back to the Multi-Man Melee menu: B held, which drops the coin first.
 press B 1500
 wait '"Multi-Man Melee\. 10-Man Melee\. '
@@ -63,11 +65,38 @@ wait 'glide to "Fox" ended after \d+ frames: arrived'
 press A
 wait ': "Ready to fight\. Press Start\."$'
 
-# The run: Fox walks off the stage's left end and falls, his one stock
-# gone before an enemy reaches him.
+# The Endless run: Fox walks off the stage's left end and falls, his one
+# stock gone before an enemy reaches him. The run's result interrupts as
+# "Game!" comes up; character select's opening is queued behind it.
 press Start
 wait 'cue your position start' 30
 press Left 4000
-wait 'cue your position stop' 30
-wait ': "Endless Melee character select\. Player 1, Fox\. High score 0 KOs\. Total high score 0 KOs\."$' 15
+wait 'speak interrupt[^:]*: "0 KOs\."$' 30
+wait 'speak queue[^:]*: "Endless Melee character select\. Player 1, Fox\. High score 0 KOs\. Total high score 0 KOs\."$' 15
+wait ': "Ready to fight\. Press Start\."$'
+sleep 1
+
+# Back to the menu and Left to 10-Man Melee, where Fox stays chosen.
+press B 1500
+wait '"Multi-Man Melee\. Endless Melee\. '
+sleep 0.5
+press Left
+wait '"15-Minute Melee\. '
+press Left
+wait '"3-Minute Melee\. '
+press Left
+wait '"100-Man Melee\. '
+press Left
+wait '"10-Man Melee\. '
+press A
+wait ': "10-Man Melee character select\. Player 1, Fox\. High score 0 KOs\."$'
+wait ': "Ready to fight\. Press Start\."$'
+sleep 1
+
+# The 10-Man run likewise, ending on "Failure".
+press Start
+wait 'cue your position start' 30
+press Left 4000
+wait 'speak interrupt[^:]*: "0 KOs\."$' 30
+wait 'speak queue[^:]*: "10-Man Melee character select\. Player 1, Fox\. High score 0 KOs\."$' 15
 wait ': "Ready to fight\. Press Start\."$'

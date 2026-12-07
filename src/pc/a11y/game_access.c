@@ -1793,6 +1793,49 @@ void a11y_game_home_run(A11yHomeRun* out) {
     out->new_record = (state & A11Y_HOME_RUN_NEW_RECORD) != 0;
 }
 
+/* The Stadium mode of a game mode, or none. */
+static A11yStadiumMode stadium_mode(int game_mode) {
+    switch (game_mode) {
+    case GM_10MAN_VS:
+        return A11Y_STADIUM_10_MAN;
+    case GM_100MAN_VS:
+        return A11Y_STADIUM_100_MAN;
+    case GM_3MIN_VS:
+        return A11Y_STADIUM_3_MINUTE;
+    case GM_15MIN_VS:
+        return A11Y_STADIUM_15_MINUTE;
+    case GM_ENDLESS_VS:
+        return A11Y_STADIUM_ENDLESS;
+    case GM_CRUEL_VS:
+        return A11Y_STADIUM_CRUEL;
+    default:
+        return A11Y_STADIUM_NONE;
+    }
+}
+
+void a11y_game_stadium_run(A11yStadiumRun* out) {
+    memset(out, 0, sizeof(*out));
+    A11yStadiumMode mode = stadium_mode(gm_GetCurrentGameMode());
+    if (mode == A11Y_STADIUM_NONE) {
+        return;
+    }
+    /* Character select is the same game mode: the match is on while a
+     * fighter is. */
+    bool match = false;
+    for (int slot = 0; slot < Gm_Player_NumMax && !match; slot++) {
+        match = match_fighter(slot) != NULL;
+    }
+    if (!match) {
+        return;
+    }
+    out->mode = mode;
+    out->paused = gm_801A4624() != 0;
+    out->ended = gmVs_GetSceneState()->unk_0 != 0;
+    out->kos = (int)gm_80181A24();
+    out->cleared = gm_80181A14() != 0;
+    out->clear_frames = (uint32_t)gm_80181A34();
+}
+
 bool a11y_game_single_player_mode(void) {
     return gm_IsCurrently1PMode_inline();
 }

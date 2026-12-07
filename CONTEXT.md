@@ -322,6 +322,16 @@ _Avoid_: Score, final distance (when "No Distance" is included), outcome (the de
 A match announcement of the distance while Sandbag is still flying, each replacing the one before, until the contest result interrupts the last.
 _Avoid_: Live distance, distance callout, flight announcement
 
+### Multi-Man Melee
+
+**Run**:
+One match of a Multi-Man Melee mode, you against wireframes until the mode's end: a clear, time-up, or your knockout. A retry from the pause starts a new run.
+_Avoid_: Attempt (that is the Home-Run Contest's), game, round
+
+**Run's result**:
+The number a run ends on, as its frozen HUD shows it under the end graphic: the clear time of a 10-Man or 100-Man clear, otherwise the count of KOs. The end graphic's word ("Complete!", "Failure", "Game!") and "New record" are the announcer's.
+_Avoid_: Score, final score, outcome (the decomp's word for how a match ended)
+
 ### Items
 
 **Item**:

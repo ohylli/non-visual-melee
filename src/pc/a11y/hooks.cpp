@@ -30,6 +30,7 @@
 #include "settings_page.hpp"
 #include "speech.hpp"
 #include "sss_reader.hpp"
+#include "stadium_run_speech.hpp"
 #include "switches.hpp"
 #include "training_speech.hpp"
 #include "unlock_speech.hpp"
@@ -82,6 +83,8 @@ std::unique_ptr<a11y::MatchAnnouncementSettings> s_match_settings;
 /* The Home-Run Contest's distance and result, beside the match
  * announcements, under their values. */
 std::unique_ptr<a11y::HomeRunSpeech> s_home_run;
+/* A Multi-Man Melee run's result. */
+std::unique_ptr<a11y::StadiumRunSpeech> s_stadium_run;
 /* The single-player modes' pause screen. */
 std::unique_ptr<a11y::PauseSpeech> s_pause;
 /* The launcher's master volume with mute applied, kept from before the
@@ -250,6 +253,11 @@ void announce_scene(int previous_scene, int css_exit, int scene_kind) {
      * goes back, is still an arrival. */
     s_menu_speech->forget();
     s_css->forget();
+    if (s_stadium_run->result_last()) {
+        /* Back from a Multi-Man run, whose result is the last thing said:
+         * character select's opening waits behind it. */
+        s_css->opening_waits();
+    }
     s_sss->forget();
     if (scene_kind == static_cast<int>(a11y::SceneKind::GS_ONLINE_LOBBY)) {
         /* LAN play's lobby and Direct Connect speak their own openings on
@@ -309,6 +317,7 @@ extern "C" void pc_a11y_init(void) {
     s_match_announcer = std::make_unique<a11y::MatchAnnouncer>(*s_speech);
     s_appearances = std::make_unique<a11y::AppearanceAnnouncement>(*s_speech);
     s_home_run = std::make_unique<a11y::HomeRunSpeech>(*s_speech);
+    s_stadium_run = std::make_unique<a11y::StadiumRunSpeech>(*s_speech);
     s_pause = std::make_unique<a11y::PauseSpeech>(*s_speech);
     s_settings = std::make_unique<a11y::AccessibilitySettings>(
         *s_speech, settings_file_path(config), config.log);
@@ -386,6 +395,7 @@ extern "C" void pc_a11y_shutdown(void) {
     s_match_announcer.reset();
     s_appearances.reset();
     s_home_run.reset();
+    s_stadium_run.reset();
     s_pause.reset();
     s_results.reset();
     s_memcard.reset();
@@ -492,6 +502,10 @@ extern "C" void pc_a11y_scene_entered(int mode_kind, int scene_kind) {
     if (s_home_run != nullptr) {
         /* Each attempt, a retry's included. */
         s_home_run->scene_entered();
+    }
+    if (s_stadium_run != nullptr) {
+        /* Each run, a retry's included. */
+        s_stadium_run->scene_entered();
     }
     if (s_results != nullptr && scene_kind == static_cast<int>(a11y::SceneKind::GS_RESULTS)) {
         /* Silent on entry: the reader speaks once the announcer has named
@@ -711,6 +725,13 @@ extern "C" void pc_a11y_match_tick(uint64_t held_mask) {
         A11yHomeRun contest;
         a11y_game_home_run(&contest);
         s_home_run->tick(contest, s_match_settings->values(), a11y::Clock::now());
+    }
+    if (s_stadium_run != nullptr) {
+        /* In every scene too: outside a Multi-Man run's match the snapshot
+         * says so. */
+        A11yStadiumRun run;
+        a11y_game_stadium_run(&run);
+        s_stadium_run->tick(run);
     }
     if (s_cue_system != nullptr) {
         s_cue_system->tick(local_port, pc_net_active(), held_mask);

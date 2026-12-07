@@ -172,6 +172,7 @@ void Speech::announce(std::string_view text, Mode mode) {
         return;
     }
     m_last = Announcement{std::string(text), mode};
+    m_announcements++;
     if (!m_on) {
         log("speak %s (off): \"%.*s\"", mode_name(mode), text_length(text), text.data());
         return;

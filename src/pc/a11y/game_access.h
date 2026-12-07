@@ -1274,6 +1274,53 @@ typedef struct A11yHomeRun {
  * scene. Reads only. */
 void a11y_game_home_run(A11yHomeRun* out);
 
+/* The Stadium mode a run is played in: the six Multi-Man modes, whose run
+ * state is gm_181A.c's; Target Test can join with its own. */
+typedef enum A11yStadiumMode {
+    A11Y_STADIUM_NONE,
+    A11Y_STADIUM_10_MAN,
+    A11Y_STADIUM_100_MAN,
+    A11Y_STADIUM_3_MINUTE,
+    A11Y_STADIUM_15_MINUTE,
+    A11Y_STADIUM_ENDLESS,
+    A11Y_STADIUM_CRUEL,
+} A11yStadiumMode;
+
+/* A Multi-Man Melee run's match, read once a tick by its reader
+ * (.scratch/multi-man-melee/spec.md, "The run's state" and "The run's end";
+ * primer docs/a11y/gameplay-state.md, "Multi-Man Melee"): the run's state
+ * (lbl_80473594, through gm_181A.c's public getters), which the match's
+ * per-tick proc fn_80181E18 keeps, and the scene controller's end. */
+typedef struct A11yStadiumRun {
+    /* The mode, while its match is on: one of the six game modes and a
+     * fighter on the live fighter list. A11Y_STADIUM_NONE otherwise,
+     * character select included, and nothing below is filled. */
+    A11yStadiumMode mode;
+    /* The pause word, as A11yMatchState.paused: set by the pause screen,
+     * and by the freeze under the end graphic too. */
+    bool paused;
+    /* The match has ended and its end graphic is up (the scene controller's
+     * state, VsSceneState.unk_0, set on the tick ifStatus_802F7034 shows
+     * it): "Complete!", "Failure" or "Game!". A retry from the pause leaves
+     * the match without it. */
+    bool ended;
+    /* The run's KOs (gm_80181A24): the enemies knocked out so far. The HUD's
+     * counter shows them in the four timed and endless modes, and the
+     * enemies left (10 or 100 less them) in 10-Man and 100-Man. */
+    int kos;
+    /* The run is cleared (gm_80181A14): 10-Man or 100-Man beaten, or 3-Minute
+     * or 15-Minute survived. */
+    bool cleared;
+    /* The clear time in frames (gm_80181A34), 10-Man and 100-Man alone:
+     * the match's frame count, written each tick until the end, which the
+     * frozen timer shows. */
+    uint32_t clear_frames;
+} A11yStadiumRun;
+
+/* Fills the snapshot after a simulated tick (pc_a11y_match_tick), in any
+ * scene. Reads only. */
+void a11y_game_stadium_run(A11yStadiumRun* out);
+
 /* The game mode is a single-player mode, by the game's own check
  * (gm_IsCurrently1PMode_inline): Classic, Adventure, All-Star, Target Test,
  * Training, the Home-Run Contest, the six Multi-Man modes and Event Match,

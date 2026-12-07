@@ -12,6 +12,9 @@ What changed in each release of Non-Visual Melee, newest first.
 - **Multi-Man Melee high scores.** Character select in Multi-Man Melee names
   each character with its high score, the KOs or the clear time, and its
   opening adds the total high score, as in the Home-Run Contest.
+- **Multi-Man Melee results.** As a Multi-Man Melee run ends, your screen
+  reader says its clear time in 10-Man and 100-Man Melee, or else how many
+  enemies you knocked out; character select then waits for it to finish.
 - **Linux.** (contributed by devinprater) Non-Visual Melee can be built and
   played on Linux (x86-64), community-maintained.
   The menus speak through Orca or Speech Dispatcher, and the match

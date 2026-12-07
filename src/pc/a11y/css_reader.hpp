@@ -26,6 +26,9 @@ public:
 
     /* A scene was entered. */
     void forget();
+    /* After forget: the screen's opening is queued behind what is being
+     * said. */
+    void opening_waits() { m_speech.opening_waits(); }
     /* The frame hook: the screen this frame, the port the local player
      * drives, and whether the session is online. */
     void frame(const A11yCssScreen& screen, int local_port, bool online);

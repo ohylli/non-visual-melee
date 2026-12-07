@@ -486,6 +486,36 @@ On the tick the result is final and not "No Distance", the meter's proc compares
 
 `a11y_game_home_run` (`game_access.c`) fills `A11yHomeRun` from the tick hook: whether the contest's match is on (the game mode and a fighter on the live list, since the contest state keeps the last attempt's afterwards, on character select too), the pause word, the meter's tenths and unit computed from `gm_80180AE4()` as the meter computes them, and the three bits. The bits are file-static, so `gm_180A.c` holds one line of the fork's, `gm_a11y_HomeRunState`, marked `a11y`, which packs them. `HomeRunSpeech` (`home_run_speech.cpp`) says the distance announcements and the result.
 
+## Multi-Man Melee
+
+Multi-Man Melee's six modes (`GM_10MAN_VS` to `GM_CRUEL_VS`: 10-Man, 100-Man, 3-Minute, 15-Minute, Endless and Cruel) are each two states, character select and one match, a run: you alone, with one stock, against wireframes the mode spawns in waves. There is no stage select and no results scene; a few seconds after the run ends, character select is back. A retry from the pause (Z) starts a new run at once, a scene of its own, without the run's end. `gm_181A.c` runs the run, its per-tick proc being `fn_80181E18`.
+
+### The run's state
+
+`lbl_80473594` (`RegClearRecordState`), set up as the match starts (`gm_80182554`) with the character and the mode, and read through public getters:
+
+- **The KOs**, `gm_80181A24()`: the wireframes knocked out so far, written by `fn_80181E18` each tick in every mode.
+- **Cleared**, `gm_80181A14()`: 10-Man or 100-Man beaten, on the last wireframe's KO, or 3-Minute or 15-Minute survived, when the timer reaches 0:00.
+- **The clear time**, `gm_80181A34()`: the match's frame count (`gm_GetFrameCount`), written each tick in 10-Man and 100-Man until the match ends, so it is the frozen timer's time and the time a clear saves as the high score.
+
+A 64-bit build once wrote the cleared flag and the clear time through `lbl_80472ED8`'s GameCube layout, past its end; `fn_80181E18` now writes them to `lbl_80473594` directly (`PORT:` comments there).
+
+### The KO counter
+
+`fn_80181E18` also draws the HUD's counter each tick (`ifStock_802FA2D0(n)`): "× n" beside a Smash Ball icon at the top left. In 10-Man and 100-Man n is the wireframes left, 10 or 100 less the KOs; in the other four it is the KOs.
+
+### The run's end
+
+The run ends with the match: the mode's own proc asks for an end graphic (`gm_8016B33C`) and ends the match (`gm_8016B328`) on a clear, at 3-Minute's or 15-Minute's time-up and on a fall in Endless and Cruel; a knockout in 10-Man or 100-Man ends it as any stock match ends. On the tick the scene controller sees the end (`fn_8016CFE0`), it shows the end graphic (`ifStatus_802F7034`) and sets its state (`VsSceneState.unk_0`) to 1: "Complete!" on a clear, "Failure" on a 10-Man knockout, "Game!" on an Endless one, each said by the announcer. The HUD stays frozen under it: the timer, stopped at the clear time on a clear, and the counter. A retry or a quit from the pause leaves the match without the end graphic, the state still 0.
+
+### The new-record decision
+
+At the match's end `fn_80182B5C` compares the run with the character's high score: a 10-Man or 100-Man clear faster than the saved time, a 3-Minute or 15-Minute survival with more KOs, or an Endless or Cruel run with more KOs. A new record queues sound 0x9C40, believed to be the announcer's "New record!", and a jingle. The same sound marks a new record in Target Test and Event Match. The fork says nothing of it, leaving it to the announcer.
+
+### How the fork reads it
+
+`a11y_game_stadium_run` (`game_access.c`) fills `A11yStadiumRun` from the tick hook: the mode while its match is on (one of the six game modes and a fighter on the live list, since character select is the same game mode), the pause word, the end (`gmVs_GetSceneState()->unk_0`), and the three getters. Everything it reads is public, so the run needs no line of the fork's in a decomp file. `StadiumRunSpeech` (`stadium_run_speech.cpp`) says the run's result once, as the end graphic comes up: the clear time of a 10-Man or 100-Man clear, else the KOs, in the record panel's form. It keeps Speech's count of announcements after the result, so as character select comes back the reader can tell whether the result is still the last thing said, and character select's opening is queued behind it rather than cutting it off.
+
 ## Sizes measured
 
 From the probe, in world units.

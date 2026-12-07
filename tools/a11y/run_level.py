@@ -71,7 +71,7 @@ MENUS = ["rules_switches", "tree_walk", "css_rules", "css_setup", "rules_screens
          "unlock_notices", "challenger", "language", "erase_data", "rumble",
          "rumble_names", "css_home_run", "home_run_result", "home_run_no_distance",
          "home_run_pause", "event_match", "event_match_records", "css_multi_man",
-         "css_multi_man_records"]
+         "css_multi_man_records", "ten_man_clear"]
 # drive.py options a script needs: the launcher's scripts open the launcher,
 # with accessibility on but muted, since its line reading needs the switch on,
 # as the port menu's does.
