@@ -64,11 +64,7 @@ With the features below, these modes are accessible:
   your high score and the game's description of the event.
 - **High scores on character select.** In the Home-Run Contest and Multi-Man
   Melee, each character you reach is named with its high score, and the
-  screen's opening adds the total high score of all the characters. In
-  Multi-Man Melee a high score is a count of KOs, or in 10-Man and 100-Man
-  Melee, once that character has cleared the mode, the clear time: minutes,
-  seconds and hundredths, "00:41.23". There the total, all the clear times
-  added up, comes once every character has cleared the mode.
+  screen's opening adds the total high score of all the characters.
 - **Character select and stage select.** On these screens the game has you move
   a free cursor around the screen rather than step through a list. Here the
   D-pad steps the cursor from one thing on the screen to the next, saying where
@@ -80,10 +76,7 @@ With the features below, these modes are accessible:
   speed, items, the number of CPU opponents, what they do and their damage.
 - **The pause screen in 1P Mode.** When you pause a match of a 1P mode other
   than Training, your screen reader says "Paused" and the buttons the screen
-  shows: "Z, retry" where the mode lets you start again, as the Home-Run
-  Contest, Target Test, Multi-Man Melee and Event Match do, and
-  "L+R+A+Start, reset", which leaves the match. Start goes back to the match.
-   A pause in VS. Mode is not read yet.
+  shows. A pause in VS. Mode is not read yet.
 - **Results.** After a match, the results screen says the winner and each
   player by place with a short summary. The D-pad then lets you explore the
   game's detailed statistics: Up and Down read the rows of a page, and Left and
@@ -107,15 +100,12 @@ voice about everyone else, teammates included.
   each whole minute and at 30 seconds.
 - **Home-Run Contest.** Your screen reader says Sandbag's distance as it
   flies, and the result. The Home-Run Contest section below has the rest.
-- **Multi-Man Melee.** During a run, your screen reader says the counter at
-  the top of the screen each time it changes: in 10-Man and 100-Man Melee how
-  many enemies are left ("9 left"), in the others how many you have knocked
-  out ("12 KOs"). A quick run of knockouts is said once, where it stops. KO
-  counter, in Match announcement settings, turns it off. As a run ends, your
-  screen reader says the number it ended on, as the frozen display shows it:
-  the clear time when you clear 10-Man or 100-Man Melee ("00:41.23"),
-  otherwise how many enemies you knocked out ("3 KOs"). Character select,
-  back a few seconds later, waits for it to finish.
+- **Multi-Man Melee.** During a run, your screen reader says the counter at the
+  top of the screen each time it changes: in 10-Man and 100-Man Melee how many
+  enemies are left ("9 left"), in the others how many you have knocked out ("12
+  KOs"). KO counter, in Match announcement settings, turns it off. As a run
+  ends, your screen reader says the number it ended on, as the frozen display
+  shows it.
 - **The voices.** Windows' own OneCore voices, the ones Narrator uses, Zira
   for you and Mark for the opponents by default.
 - **The settings.** In the accessibility settings you can pick any OneCore
