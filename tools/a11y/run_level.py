@@ -90,7 +90,9 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "memcard_create": ["--card="], "memcard_no": ["--card="], "memcard_no_card": ["--scene", ""],
         # High scores are saved: a fresh card's, all 0.
         "css_home_run": ["--card="], "home_run_result": ["--card="],
-        "home_run_no_distance": ["--card="], "home_run_pause": ["--card="]}
+        "home_run_no_distance": ["--card="], "home_run_pause": ["--card="],
+        # Multi-Man records are saved too: the first clear is the first record.
+        "ten_man_clear": ["--card="]}
 # A run that takes the save another script's run makes, corrupted as it is
 # copied in (drive.py --corrupt): that script runs first, in the same cache
 # slot, with a transcript of its own (<run>.<script>.log, so a set that also

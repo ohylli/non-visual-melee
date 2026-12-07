@@ -1,0 +1,68 @@
+# Two 10-Man Melee runs with Link, each cleared by spinning in place: his
+# up special (Up+B) held a little, which charges the spin, again and again
+# until the run ends. On the run's own empty card (drive.py --card), so the
+# first clear is the first record:
+#   python tools/a11y/drive.py --card tools/a11y/ten_man_clear.drive
+# or run_level.py ten_man_clear. About 50 seconds.
+#
+# Each run ends where your position cue stops, which on a clear is the run's
+# end, then character select comes back with Link chosen. A run in which Link
+# is knocked out ends there too: the script cannot tell the two apart yet, so
+# a check reads the record panel from a screenshot (a `shot PATH` step after
+# each return, in a copy of the script): "HIGH SCORE" a time ("00:12 52"),
+# not "<n> KOs", after the first run, and after the second the faster of the
+# two runs' times, each of which the frozen timer shows at the run's end (a
+# `shot` a moment after each stop). Every one of thirteen runs cleared on
+# 2026-12-07, in 11 to 19 seconds, a second run faster than the first and
+# one slower each seen. Unheld presses cleared one run in three, Link knocked off at
+# about 90%, and a spin held twice as long ran out of presses once.
+
+wait 'Create Game Data\? Yes\.'
+press A
+wait 'Game Data has been created\.'
+press A
+wait '"Opening movie\. Press Start to skip\."$' 60
+press Start until '"Title screen\. Press Start\."' 10
+sleep 1
+press Start until '"Main Menu\. 1-P Mode\.' 10
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Up
+wait '"Multi-Man Melee\. '
+sleep 1
+press A
+wait '"Multi-Man Melee\. 10-Man Melee\. '
+sleep 0.5
+press A
+wait ': "10-Man Melee character select\. Player 1, no character\.'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox'
+search ': "Link"$' DRight*8
+wait 'glide to "Link" ended after \d+ frames: arrived'
+press A
+wait ': "Ready to fight\. Press Start\."$'
+
+# The first run.
+press Start
+wait 'cue your position start' 30
+press Up+B 400 until 'cue your position stop' 300 0.7
+wait ': "10-Man Melee character select\. Player 1, Link\.' 15
+wait ': "Ready to fight\. Press Start\."$'
+sleep 1
+
+# The second run, from character select's Ready to fight.
+press Start
+wait 'cue your position start' 30
+press Up+B 400 until 'cue your position stop' 300 0.7
+wait ': "10-Man Melee character select\. Player 1, Link\.' 15
+wait ': "Ready to fight\. Press Start\."$'
