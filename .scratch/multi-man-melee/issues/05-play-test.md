@@ -1,6 +1,6 @@
 # 05 Play test
 
-Status: ready-for-human
+Status: resolved (2026-12-07)
 Type: task
 Blocked by: 02, 03, 04
 
@@ -28,3 +28,11 @@ The review of issues 01 to 04 (`914a54e9..HEAD`) left these for the play test or
 - **A 10-Man or 100-Man failure changes the number's frame at the end.** The counter counts down ("3 left"), then the result says the KOs ("7 KOs."), the panel's form, as the spec chose. Judge by ear whether two different numbers about one run, seconds apart, confuse.
 - **"Clearing 100-Man brings its challenger" in `CHANGELOG.md`** is not yet seen in this fork (issue 01): it rests on the cleared flag the base port's fix for its issue 4 showed bringing Falco. Recommendation: keep it, and confirm here if a 100-Man clear comes.
 - **The "Stadium" names** (`StadiumRunSpeech`, `A11yStadiumRun`, `a11y_game_stadium_run`) cover Multi-Man Melee alone today, chosen so Target Test can join (spec, "Out of scope"); `CONTEXT.md` has no "Stadium" entry. Rename to Multi-Man names if Target Test is to get a reader of its own.
+
+### 2026-12-07, play test (maintainer, NVDA)
+
+- **The record panel**: each character's high score and the total are said correctly on character select.
+- **The run's result**: works; the announcer does say "New record", so the fork adds nothing. The opening waiting behind the result raised no complaint.
+- **The KO counter**: "9 left" and "12 KOs" work well during a run. No clash with the time left was heard; the review's first point needs no change.
+- **The wireframes' damage lines** (Opponents' damage) are quite verbose in these modes, but a player can turn Opponents' damage off: no change.
+- **Not reached**: 3-Minute Melee's end (not survived), 15-Minute Melee and 100-Man Melee, so the 100-Man challenger is unseen. They share the reader and the fix checked in the other modes; trusted unless a player reports otherwise. No issue filed.

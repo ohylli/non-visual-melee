@@ -512,7 +512,7 @@ The run ends with the match: the mode's own proc asks for an end graphic (`gm_80
 
 ### The new-record decision
 
-At the match's end `fn_80182B5C` compares the run with the character's high score: a 10-Man or 100-Man clear faster than the saved time, a 3-Minute or 15-Minute survival with more KOs, or an Endless or Cruel run with more KOs. A new record queues sound 0x9C40, believed to be the announcer's "New record!", and a jingle. The same sound marks a new record in Target Test and Event Match. The fork says nothing of it, leaving it to the announcer.
+At the match's end `fn_80182B5C` compares the run with the character's high score: a 10-Man or 100-Man clear faster than the saved time, a 3-Minute or 15-Minute survival with more KOs, or an Endless or Cruel run with more KOs. A new record queues sound 0x9C40 and a jingle; the announcer says "New record!" (heard in the play test). The same sound marks a new record in Target Test and Event Match. The fork says nothing of it, leaving it to the announcer.
 
 ### How the fork reads it
 
