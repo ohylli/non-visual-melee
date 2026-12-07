@@ -24,3 +24,7 @@ Two points from the review in `04-play-test.md`, left for when this is taken up:
 
 - **"Record panel" against `CONTEXT.md`.** The code names the panel the record panel (`A11yCssRecordPanel`, `css_records`), while `CONTEXT.md`'s High score entry lists "Record" under Avoid. Recommendation: a "Record panel" entry in `CONTEXT.md`, since the panel holds more than high scores once this lands.
 - **The record rows' shape.** `A11yCssRecord` (`game_access.h`) carries `unit` on every row though one answer serves the screen, and a `centimetres` value this issue's counts and times will not fit. Recommendation: reshape it here, once the rows are known.
+
+### 2026-12-07, Multi-Man split off (agent)
+
+Multi-Man Melee's records, its run's result and its KO counter have their own spec, `.scratch/multi-man-melee/spec.md`, agreed with the maintainer; its issue 02 takes the record panel's Multi-Man rows and both points above. This issue is left with Target Test's records and its end, which can follow the same shape: Target Test marks a new record with the same signal (`fn_8016C7F0`, `gmvs.c`), and the run's result reader (`.scratch/multi-man-melee/issues/03-run-result.md`) is to be built so Target Test can join it.
