@@ -26,6 +26,11 @@
  * one, "P2, 2 stocks" after a label. At 0 nothing: the game's announcer
  * calls the elimination.
  *
+ * In Multi-Man Melee a wireframe knocked out gives its slot to the next one,
+ * which is followed afresh as a new player: its 0% and its one stock are
+ * never said, and a wireframe's stocks never are, as its KO is the KO
+ * counter's (StadiumRunSpeech).
+ *
  * The time left goes to the screen reader, queued: "2 minutes left", "1
  * minute left" at each whole minute of a countdown and "30 seconds left", on
  * the tick the HUD shows that time. The starting minute is not said (the
@@ -150,6 +155,9 @@ private:
     /* Starts following a player whose panel shows: the figure shown taken
      * as said. */
     void follow(const A11yMatchHud& hud, int slot, Clock::time_point now);
+    /* The slot holds a new fighter, to be followed afresh: Multi-Man
+     * Melee's next wireframe (A11yMatchHud.multi_man). */
+    bool newcomer(const A11yMatchHud& hud, int slot) const;
     /* The player's label in the opponents' voice, decided at GO: empty for
      * one opponent and nobody else. */
     std::string label(const A11yMatchHud& hud, int slot);

@@ -78,6 +78,9 @@ What changed in each release of Non-Visual Melee, newest first.
   saved with its time again: character select shows your clear time as that
   character's high score, not the KOs, and clearing 100-Man brings its
   challenger.
+- **Multi-Man Melee's wireframes.** The opponents' voice no longer says
+  "last stock" or 0% when a new wireframe takes the place of one you knocked
+  out.
 
 ## 0.2.0 (2026-12-01)
 

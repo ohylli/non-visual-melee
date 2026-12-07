@@ -1754,6 +1754,7 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
     out->decided = scene->unk_0 != 0;
     out->teams = gm_8016B168();
     out->shows_stocks = gm_8016B094() || gm_8016B0E8();
+    out->multi_man = gm_IsMultimanSmashMode();
     /* The timer advances before the procs run (fn_8016CD98), only while
      * hud_enabled, and stands still while paused; the HUD draws it in a proc
      * (ifTime_UpdateTimers), so this tick's figures are the ones it shows.

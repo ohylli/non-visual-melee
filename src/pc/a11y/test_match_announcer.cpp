@@ -784,6 +784,80 @@ void stocks_not_in_a_timed_match() {
     assert(f.settle().empty());
 }
 
+/* Multi-Man Melee: one stock each, as gm_181A.c spawns the wireframes. */
+void multi_man(Fixture& f) {
+    f.hud.multi_man = true;
+    f.hud.players[0].stocks = 1;
+    f.hud.players[1].stocks = 1;
+}
+
+/* A wireframe knocked out gives its slot to the next on the KO's tick: the
+ * slot is never seen out, its damage drops to the newcomer's 0, unsaid, and
+ * the newcomer's own damage is said as it comes. */
+void multi_man_a_wireframe_replaced_on_the_ko_tick() {
+    Fixture f;
+    multi_man(f);
+    assert(f.go().empty());
+    f.hud.players[1].damage = 40;
+    assert((f.settle() == Lines{"opponents 1 40"}));
+    f.hud.players[1].damage = 0;
+    assert(f.settle().empty());
+    f.hud.players[1].damage = 12;
+    assert((f.settle() == Lines{"opponents 1 12"}));
+    /* Your own drop to 0 is no newcomer: you are never replaced. */
+    f.hud.players[0].damage = 30;
+    assert((f.settle() == Lines{"yours 0 30"}));
+    f.hud.players[0].damage = 0;
+    assert((f.settle() == Lines{"yours 0 0"}));
+}
+
+/* A wireframe healed to 0 by Chansey's egg, a point a tick, is no
+ * newcomer: its 0 is said. */
+void multi_man_a_heal_to_0_is_said() {
+    Fixture f;
+    multi_man(f);
+    f.go();
+    f.hud.players[1].damage = 6;
+    assert((f.settle() == Lines{"opponents 1 6"}));
+    for (int damage = 5; damage >= 0; damage--) {
+        f.hud.players[1].damage = damage;
+        assert(f.ticks().empty());
+    }
+    assert((f.settle() == Lines{"opponents 1 0"}));
+}
+
+/* A wireframe knocked out with none to replace it yet: its stock goes to 0,
+ * unsaid; the next one in its slot later brings one stock, unsaid too. */
+void multi_man_a_wireframe_replaced_later() {
+    Fixture f;
+    multi_man(f);
+    f.go();
+    f.hud.players[1].damage = 25;
+    assert((f.settle() == Lines{"opponents 1 25"}));
+    f.hud.players[1].out = true;
+    f.hud.players[1].damage = 0;
+    f.hud.players[1].stocks = 0;
+    assert(f.settle().empty());
+    f.hud.players[1].out = false;
+    f.hud.players[1].stocks = 1;
+    assert(f.settle().empty());
+    f.hud.players[1].damage = 9;
+    assert((f.settle() == Lines{"opponents 1 9"}));
+}
+
+/* Outside Multi-Man Melee a stock rising from 0 is a steal, said. */
+void a_rise_from_no_stocks_outside_multi_man() {
+    Fixture f;
+    f.hud.players[1].stocks = 1;
+    f.go();
+    f.hud.players[1].out = true;
+    f.hud.players[1].stocks = 0;
+    assert(f.settle().empty());
+    f.hud.players[1].out = false;
+    f.hud.players[1].stocks = 1;
+    assert((f.ticks() == Lines{"opponents 1 last stock"}));
+}
+
 /* The Teammates switch: off, a teammate's damage and stocks are not said,
  * and on again only later changes are; an opponent's go on. */
 void the_teammates_switch() {
@@ -1378,6 +1452,10 @@ int main() {
     stocks_a_steal();
     stocks_switches();
     stocks_not_in_a_timed_match();
+    multi_man_a_wireframe_replaced_on_the_ko_tick();
+    multi_man_a_wireframe_replaced_later();
+    multi_man_a_heal_to_0_is_said();
+    a_rise_from_no_stocks_outside_multi_man();
     the_teammates_switch();
     a_stock_line_replaces_a_waiting_damage_line();
     time_left_each_minute();

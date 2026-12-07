@@ -1217,6 +1217,14 @@ typedef struct A11yMatchHud {
      * the panels' stock icons (ifStatus_802F6508) and the stock loss at a
      * KO (ftCo_800D34E0) decide. */
     bool shows_stocks;
+    /* Multi-Man Melee, one of its six modes (gm_IsMultimanSmashMode): every
+     * slot but yours holds a wireframe with one stock, and a wireframe
+     * knocked out gives its slot to the next (fn_80181C80), often on the
+     * tick of the KO, so the slot is never seen out and its damage drops
+     * straight to the newcomer's 0, or else later, its stocks rising from 0
+     * to 1. Items are on but the healing ones off (gm_801B69C0), save
+     * Chansey's egg from a Poké Ball, which heals a point a tick. */
+    bool multi_man;
     /* The match has a timer (StartMeleeRules.timer_enabled), and it counts
      * up (Multi-Man, All-Star) rather than down. */
     bool timer;
