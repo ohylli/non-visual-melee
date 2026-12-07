@@ -171,19 +171,34 @@ inline A11yCssState classic_screen() {
     return state;
 }
 
-/* The Home-Run Contest: no arrows, and the record panel with every high
- * score 0, in feet, as on a new save. */
-inline A11yCssState home_run_screen() {
+/* A Stadium mode with the record panel: no arrows, and every row of the
+ * kind given, at 0; the total row of the kind given for it. */
+inline A11yCssState record_panel_screen(
+    A11yCssMatchType match_type, A11yCssRecordKind rows, A11yCssRecordKind total) {
     A11yCssState state = classic_screen();
-    state.match_type = A11Y_STADIUM_HOMERUN;
+    state.match_type = match_type;
     state.arrows.difficulty.shown = false;
     state.arrows.stocks.shown = false;
-    state.records.kind = A11Y_CSS_HOME_RUN_PANEL;
+    state.records.kind = A11Y_CSS_HIGH_SCORE_PANEL;
+    state.records.unit = A11Y_FEET;
     for (A11yCssRecord& record : state.records.portraits) {
-        record = A11yCssRecord{A11Y_CSS_DISTANCE_RECORD, 0, A11Y_FEET};
+        record = A11yCssRecord{rows, 0};
     }
-    state.records.total = A11yCssRecord{A11Y_CSS_DISTANCE_RECORD, 0, A11Y_FEET};
+    state.records.total = A11yCssRecord{total, 0};
     return state;
+}
+
+/* The Home-Run Contest with every high score 0, in feet, as on a new
+ * save. */
+inline A11yCssState home_run_screen() {
+    return record_panel_screen(
+        A11Y_STADIUM_HOMERUN, A11Y_CSS_DISTANCE_RECORD, A11Y_CSS_DISTANCE_RECORD);
+}
+
+/* 10-Man Melee as on a new save: every character's high score 0 KOs, no
+ * character having cleared it, so the total row is blank. */
+inline A11yCssState ten_man_screen() {
+    return record_panel_screen(A11Y_STADIUM_MULTIMAN_10, A11Y_CSS_KOS_RECORD, A11Y_CSS_NO_RECORD);
 }
 
 /* Training: no arrows, and the CPU's slot second, its coin resting on Dr.

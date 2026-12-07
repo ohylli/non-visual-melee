@@ -1,0 +1,73 @@
+# Multi-Man Melee's character select and its record panel, on a card of the
+# run's own (drive.py --card), as on a fresh install: the memory card prompt
+# creates the save, so no character has cleared 10-Man and every record is
+# 0 KOs. 10-Man's opening says no total, its row blank until every character
+# has cleared the mode; the coin jumping into the hand says Fox's high score
+# in KOs. Back out by holding B, Right to Endless Melee, whose opening says
+# the total alone, no character being chosen; one Endless run with Fox, who
+# walks off the stage and is knocked out at once, and the return's opening
+# with both rows, Fox's high score and the total, at 0 KOs.
+#   python tools/a11y/drive.py tools/a11y/css_multi_man.drive --card
+# The rows in time, and the 10-Man total, are css_multi_man_records.drive's.
+
+wait 'Create Game Data\? Yes\.'
+press A
+wait 'Game Data has been created\.'
+press A
+wait '"Opening movie\. Press Start to skip\."$' 60
+press Start until '"Title screen\. Press Start\."' 10
+sleep 1
+press Start until '"Main Menu\. 1-P Mode\.' 10
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Up
+wait '"Multi-Man Melee\. '
+sleep 1
+press A
+wait '"Multi-Man Melee\. 10-Man Melee\. '
+sleep 0.5
+press A
+wait ': "10-Man Melee character select\. Player 1, no character\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 0 KOs"$'
+wait 'glide to "Fox" ended after \d+ frames: arrived'
+
+# Back to the Multi-Man Melee menu: B held, which drops the coin first.
+press B 1500
+wait '"Multi-Man Melee\. 10-Man Melee\. '
+sleep 0.5
+press Right
+wait '"100-Man Melee\. '
+press Right
+wait '"3-Minute Melee\. '
+press Right
+wait '"15-Minute Melee\. '
+press Right
+wait '"Endless Melee\. '
+press A
+wait ': "Endless Melee character select\. Player 1, no character\. Total high score 0 KOs\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 0 KOs"$'
+wait 'glide to "Fox" ended after \d+ frames: arrived'
+press A
+wait ': "Ready to fight\. Press Start\."$'
+
+# The run: Fox walks off the stage's left end and falls, his one stock
+# gone before an enemy reaches him.
+press Start
+wait 'cue your position start' 30
+press Left 4000
+wait 'cue your position stop' 30
+wait ': "Endless Melee character select\. Player 1, Fox\. High score 0 KOs\. Total high score 0 KOs\."$' 15
+wait ': "Ready to fight\. Press Start\."$'

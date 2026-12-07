@@ -1,0 +1,50 @@
+# Multi-Man Melee's record panel in time, on a save with 10-Man and 100-Man
+# cleared with every character (make_save.py multiman), so each row shows a
+# clear time and the total row the times added up: 10-Man's opening with
+# the total, Fox's clear time as the coin jumps into the hand, then, backed
+# out by holding B, 100-Man's opening with a total over an hour, said with
+# its hours as the panel draws it, and Fox's time there. The save is made
+# first:
+#   python tools/a11y/make_save.py multiman
+#   python tools/a11y/drive.py tools/a11y/css_multi_man_records.drive --card=build/drive/multiman.gci
+# The rows in KOs on a fresh card are css_multi_man.drive's.
+
+wait '"Opening movie\. Press Start to skip\."' 60
+press Start until '"Title screen\. Press Start\."' 20 1
+sleep 1
+press Start until '"Main Menu\. ' 20 1
+# The menu ignores input for its first 20 frames.
+sleep 1.5
+press A
+wait '"1-P Mode\. Regular Match\. '
+sleep 0.3
+press Down
+wait '"Event Match\. '
+press Down
+wait '"Stadium\. '
+press A
+wait '"Stadium\. Target Test\. '
+sleep 0.3
+press Up
+wait '"Multi-Man Melee\. '
+sleep 1
+press A
+wait '"Multi-Man Melee\. 10-Man Melee\. '
+sleep 0.5
+press A
+wait ': "10-Man Melee character select\. Player 1, no character\. Total high score 09:21\.25\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 00:12\.45"$'
+wait 'glide to "Fox" ended after \d+ frames: arrived'
+
+press B 1500
+wait '"Multi-Man Melee\. 10-Man Melee\. '
+sleep 0.5
+press Right
+wait '"100-Man Melee\. '
+press A
+wait ': "100-Man Melee character select\. Player 1, no character\. Total high score 1:20:11\.25\."$'
+sleep 1.5
+press DUp
+wait ': "Holding your coin\. Fox\. High score 03:02\.45"$'

@@ -8,6 +8,7 @@
 #include "distance_words.hpp"
 #include "speech.hpp"
 #include "test_css_screen.hpp"
+#include "time_words.hpp"
 #include <algorithm>
 #include <cassert>
 #include <cstdarg>
@@ -1365,9 +1366,9 @@ void a_slider_glide_ending_on_another_value_says_it() {
  * ft, where the two rows say 10.4 and 100.0. */
 A11yCssState home_run_with_scores() {
     A11yCssState state = home_run_screen();
-    state.records.portraits[kFoxPortrait].centimetres = 320;
-    state.records.portraits[kMarthPortrait].centimetres = 3048;
-    state.records.total.centimetres = 3368;
+    state.records.portraits[kFoxPortrait].value = 320;
+    state.records.portraits[kMarthPortrait].value = 3048;
+    state.records.total.value = 3368;
     return state;
 }
 
@@ -1407,10 +1408,7 @@ void home_run_opening_says_the_characters_high_score_and_the_total() {
 void home_run_opening_in_metres() {
     Fixture f;
     A11yCssState state = home_run_with_scores();
-    for (A11yCssRecord& record : state.records.portraits) {
-        record.unit = A11Y_METRES;
-    }
-    state.records.total.unit = A11Y_METRES;
+    state.records.unit = A11Y_METRES;
     choose(state, kFoxPortrait);
     f.frame(state);
     assert((f.spoken() == Texts{"Home-Run Contest character select. Player 1, Fox. High score "
@@ -1482,6 +1480,101 @@ void the_glide_log_names_a_portrait_alone() {
     A11yCssState state = home_run_with_scores();
     Fixture f(state);
     assert(f.css.target_words(state, portrait(kFoxPortrait)) == "Fox");
+}
+
+/* 41 seconds and 14 frames, drawn "00:41 23". */
+constexpr std::uint32_t kFortyOneSeconds = 41 * 60 + 14;
+
+void record_times_follow_the_panel() {
+    using a11y::record_time_words;
+    assert(record_time_words(0) == "00:00.00");
+    assert(record_time_words(59) == "00:00.99");
+    assert(record_time_words(kFortyOneSeconds) == "00:41.23");
+    /* Under an hour, minutes and seconds; from an hour, the hours before
+     * them, not wrapped as Event Match's list wraps its minutes. */
+    assert(record_time_words(60 * 60 * 60 - 1) == "59:59.99");
+    assert(record_time_words(60 * 60 * 60) == "1:00:00.00");
+    assert(record_time_words(((60 + 2) * 60 + 3) * 60 + 27) == "1:02:03.45");
+    assert(record_time_words(100u * 60 * 60 * 60 - 1) == "99:59:59.99");
+    /* From 100 hours, the panel's cap. */
+    assert(record_time_words(100u * 60 * 60 * 60 + 60 * 60 * 60 + 61) == "99:59:59.99");
+}
+
+void ten_man_opening_on_a_new_save_leaves_the_blank_total_out() {
+    Fixture f;
+    f.frame(ten_man_screen());
+    assert((f.spoken() == Texts{"10-Man Melee character select. Player 1, no character."}));
+}
+
+void ten_man_portraits_say_kos_until_cleared_then_the_time() {
+    A11yCssState state = ten_man_screen();
+    state.records.portraits[kMarthPortrait] = A11yCssRecord{A11Y_CSS_TIME_RECORD, kFortyOneSeconds};
+    state.records.portraits[kYoshiPortrait].value = 7;
+    Fixture f(state);
+    state.hand.y = 1.0f;
+    pick_up(state, 0);
+    f.frame(state);
+    carry_over(state, 0, kFoxPortrait);
+    f.frame(state);
+    carry_over(state, 0, kMarthPortrait);
+    f.frame(state);
+    carry_over(state, 0, kYoshiPortrait);
+    f.frame(state);
+    assert((f.spoken() == Texts{"Holding your coin. Fox. High score 0 KOs",
+                              "Marth. High score 00:41.23", "Yoshi. High score 7 KOs"}));
+}
+
+void ten_man_opening_with_every_character_cleared_says_the_total() {
+    A11yCssState state = ten_man_screen();
+    for (A11yCssRecord& record : state.records.portraits) {
+        record = A11yCssRecord{A11Y_CSS_TIME_RECORD, kFortyOneSeconds};
+    }
+    /* 25 such times, 1030 seconds and 50 frames. */
+    state.records.total = A11yCssRecord{A11Y_CSS_TIME_RECORD, 25 * kFortyOneSeconds};
+    choose(state, kFoxPortrait);
+    Fixture f;
+    f.frame(state);
+    assert((f.spoken() == Texts{"10-Man Melee character select. Player 1, Fox. High score "
+                                "00:41.23. Total high score 17:10.83."}));
+}
+
+void hundred_man_total_in_hours() {
+    A11yCssState state = ten_man_screen();
+    state.match_type = A11Y_STADIUM_MULTIMAN_100;
+    state.records.portraits[kFoxPortrait] = A11yCssRecord{A11Y_CSS_TIME_RECORD, 182 * 60 + 27};
+    state.records.total = A11yCssRecord{A11Y_CSS_TIME_RECORD, 4811 * 60 + 15};
+    choose(state, kFoxPortrait);
+    Fixture f;
+    f.frame(state);
+    assert((f.spoken() == Texts{"100-Man Melee character select. Player 1, Fox. High score "
+                                "03:02.45. Total high score 1:20:11.25."}));
+}
+
+void kos_modes_say_both_rows_in_kos() {
+    /* 3-Minute, 15-Minute, Endless and Cruel: KOs in both rows, "1 KOs" as
+     * drawn. */
+    const std::pair<A11yCssMatchType, const char*> modes[] = {
+        {A11Y_STADIUM_3_MIN_MELEE, "3-Minute Melee"},
+        {A11Y_STADIUM_15_MIN_MELEE, "15-Minute Melee"},
+        {A11Y_STADIUM_ENDLESS_MELEE, "Endless Melee"},
+        {A11Y_STADIUM_CRUEL_MELEE, "Cruel Melee"},
+    };
+    for (const auto& [mode, name] : modes) {
+        A11yCssState state = record_panel_screen(mode, A11Y_CSS_KOS_RECORD, A11Y_CSS_KOS_RECORD);
+        state.records.portraits[kFoxPortrait].value = 1;
+        state.records.total.value = 12;
+        Fixture none;
+        none.frame(state);
+        assert((none.spoken() ==
+                Texts{std::string(name) + " character select. Player 1, no character. Total high "
+                                          "score 12 KOs."}));
+        choose(state, kFoxPortrait);
+        Fixture fox;
+        fox.frame(state);
+        assert((fox.spoken() == Texts{std::string(name) +
+                                      " character select. Player 1, Fox. High score 1 KOs. Total "
+                                      "high score 12 KOs."}));
+    }
 }
 
 }  // namespace
@@ -1575,6 +1668,22 @@ int main() {
     a_drop_after_a_step_that_did_not_leave_the_portraits_is_said();
     slider_steps_say_the_value_at_the_press_only();
     a_slider_glide_ending_on_another_value_says_it();
+    distances_are_truncated_to_tenths();
+    home_run_opening_without_a_character_says_the_total();
+    home_run_opening_says_the_characters_high_score_and_the_total();
+    home_run_opening_in_metres();
+    home_run_opening_with_another_controller_ends_with_steering();
+    home_run_portraits_say_their_high_score();
+    a_step_to_a_resting_coin_says_the_high_score_after_it();
+    a_glide_ending_on_another_portrait_says_its_high_score();
+    high_scores_only_where_the_panel_shows_them();
+    the_glide_log_names_a_portrait_alone();
+    record_times_follow_the_panel();
+    ten_man_opening_on_a_new_save_leaves_the_blank_total_out();
+    ten_man_portraits_say_kos_until_cleared_then_the_time();
+    ten_man_opening_with_every_character_cleared_says_the_total();
+    hundred_man_total_in_hours();
+    kos_modes_say_both_rows_in_kos();
     std::cout << "css_speech: all tests passed\n";
     return 0;
 }

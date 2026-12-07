@@ -4,7 +4,9 @@
 #include "distance_words.hpp"
 #include "sentences.hpp"
 #include "speech.hpp"
+#include "time_words.hpp"
 #include <cctype>
+#include <cstdint>
 #include <initializer_list>
 #include <optional>
 #include <string_view>
@@ -173,7 +175,7 @@ struct RecordLabels {
 
 std::optional<RecordLabels> record_labels(A11yCssRecordPanelKind panel) {
     switch (panel) {
-    case A11Y_CSS_HOME_RUN_PANEL:
+    case A11Y_CSS_HIGH_SCORE_PANEL:
         return RecordLabels{kHighScore, kTotalHighScore};
     case A11Y_CSS_NO_RECORD_PANEL:
         break;
@@ -181,21 +183,27 @@ std::optional<RecordLabels> record_labels(A11yCssRecordPanelKind panel) {
     return std::nullopt;
 }
 
-/* A record as its row shows it ("10.4 Ft."), or empty for none. */
-std::string record_value(const A11yCssRecord& record) {
+/* A record as its row shows it, "10.4 Ft.", "10 KOs" or "00:41.23", or
+ * empty for a blank row. */
+std::string record_value(const A11yCssRecordPanel& panel, const A11yCssRecord& record) {
     switch (record.kind) {
     case A11Y_CSS_DISTANCE_RECORD:
-        return distance_words(
-            tenths_from_centimetres(record.centimetres, record.unit), record.unit);
+        return distance_words(tenths_from_centimetres(record.value, panel.unit), panel.unit);
+    case A11Y_CSS_KOS_RECORD:
+        /* Drawn "%d KOs" whatever the number, "1 KOs" too. */
+        return std::to_string(static_cast<std::int32_t>(record.value)) + " " + std::string(kKOs);
+    case A11Y_CSS_TIME_RECORD:
+        return record_time_words(record.value);
     case A11Y_CSS_NO_RECORD:
         break;
     }
     return "";
 }
 
-/* A row with its label: "High score 10.4 Ft."; empty without a value. */
-std::string record_row(std::string_view label, const A11yCssRecord& record) {
-    std::string value = record_value(record);
+/* A row with its label: "High score 10.4 Ft."; empty for a blank row. */
+std::string record_row(
+    std::string_view label, const A11yCssRecordPanel& panel, const A11yCssRecord& record) {
+    std::string value = record_value(panel, record);
     return value.empty() ? "" : std::string(label) + " " + value;
 }
 
@@ -206,13 +214,13 @@ std::string character_record(const A11yCssState& state, int portrait) {
     if (!labels || portrait < 0 || portrait >= A11Y_CSS_PORTRAITS) {
         return "";
     }
-    return record_row(labels->character, state.records.portraits[portrait]);
+    return record_row(labels->character, state.records, state.records.portraits[portrait]);
 }
 
 /* The panel's total row, or empty. */
 std::string total_record(const A11yCssState& state) {
     std::optional<RecordLabels> labels = record_labels(state.records.kind);
-    return labels ? record_row(labels->total, state.records.total) : "";
+    return labels ? record_row(labels->total, state.records, state.records.total) : "";
 }
 
 }  // namespace

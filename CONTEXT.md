@@ -248,6 +248,14 @@ _Avoid_: Rules button, rules banner, header
 One of the four panels along the bottom of character select, with its HMN/CPU tab and name box.
 _Avoid_: Door (the decomp's word), port, panel
 
+**Record panel**:
+The panel at the bottom right of character select in some single-player modes, with two rows: the record of the character the coin is on and one for all the characters together. In the Home-Run Contest and Multi-Man Melee its rows are the high score and the total high score.
+_Avoid_: Score panel, records display, high score panel (other modes' rows are other records)
+
+**High score**:
+A character's best in a Stadium mode, which the record panel shows for the character the coin is on: a distance in the Home-Run Contest; in Multi-Man Melee a count of KOs, or in 10-Man and 100-Man, once the character has cleared the mode, the clear time. The **total high score** beside it is the sum over all characters, which 10-Man and 100-Man show only once every character has cleared them.
+_Avoid_: Record (the game's word only in its "New record" tag), best, personal best
+
 ### Stage select
 
 **Stage cursor**:
@@ -313,10 +321,6 @@ _Avoid_: Score, final distance (when "No Distance" is included), outcome (the de
 **Distance announcement**:
 A match announcement of the distance while Sandbag is still flying, each replacing the one before, until the contest result interrupts the last.
 _Avoid_: Live distance, distance callout, flight announcement
-
-**High score**:
-A character's best distance, which Home-Run Contest character select shows for the character the coin is on; the **total high score** beside it is the sum over all characters.
-_Avoid_: Record (the game's word only in its "New record" tag), best, personal best
 
 ### Items
 

@@ -20,8 +20,10 @@ times.json beside the transcripts:
           match announcements' scripts run by name. memcard_corrupted runs memcard_create.drive first
           and takes the save it makes, corrupted; challenger runs
           make_save.py first for a save that brings Jigglypuff,
-          rumble_names for a save with ten names, and
-          event_match_records for a save with events cleared
+          rumble_names for a save with ten names,
+          event_match_records for a save with events cleared, and
+          css_multi_man_records for a save with 10-Man and 100-Man
+          cleared
   online  css_net.drive at delay 0, delay 10 and over a 100 ms slow link,
           results_net.drive, match_net.drive and match_items_net.drive
           (--muted), lan_lobby.drive
@@ -68,7 +70,8 @@ MENUS = ["rules_switches", "tree_walk", "css_rules", "css_setup", "rules_screens
          "port_menu_voices", "direct_hub", "memcard_no", "memcard_no_card", "memcard_corrupted",
          "unlock_notices", "challenger", "language", "erase_data", "rumble",
          "rumble_names", "css_home_run", "home_run_result", "home_run_no_distance",
-         "home_run_pause", "event_match", "event_match_records"]
+         "home_run_pause", "event_match", "event_match_records", "css_multi_man",
+         "css_multi_man_records"]
 # drive.py options a script needs: the launcher's scripts open the launcher,
 # with accessibility on but muted, since its line reading needs the switch on,
 # as the port menu's does.
@@ -92,7 +95,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "css_home_run": ["--card="], "home_run_result": ["--card="],
         "home_run_no_distance": ["--card="], "home_run_pause": ["--card="],
         # Multi-Man records are saved too: the first clear is the first record.
-        "ten_man_clear": ["--card="]}
+        "ten_man_clear": ["--card="], "css_multi_man": ["--card="]}
 # A run that takes the save another script's run makes, corrupted as it is
 # copied in (drive.py --corrupt): that script runs first, in the same cache
 # slot, with a transcript of its own (<run>.<script>.log, so a set that also
@@ -103,7 +106,7 @@ CORRUPTED_SAVE_FROM = {"memcard_corrupted": "memcard_create"}
 # slot (which also makes the fresh save it edits, the first time) and
 # written beside the transcript (<run>.gci).
 SAVE_EDIT = {"challenger": ["challenger", "jigglypuff"], "rumble_names": ["names"],
-             "event_match_records": ["events"]}
+             "event_match_records": ["events"], "css_multi_man_records": ["multiman"]}
 US_SAVE = os.path.join("USA", "Card A", "01-GALE-SuperSmashBros0110290334.gci")
 # Settings a script needs from the environment. The Accessibility
 # category's scripts leave Steering and Cues to the run's a11y.ini, so their

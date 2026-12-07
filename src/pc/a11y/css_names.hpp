@@ -105,10 +105,13 @@ inline constexpr std::string_view kCouldNotReach = "Could not reach";
  * to a hand that carries one ("Back, not available while holding a coin"). */
 inline constexpr std::string_view kNotAvailableWhileHoldingACoin =
     "not available while holding a coin";
-/* The record panel's rows in the Home-Run Contest, as drawn ("HIGH SCORE",
- * "TOTAL HIGH SCORE"), each before its distance: "High score 10.4 Ft.". */
+/* The record panel's rows in the Home-Run Contest and Multi-Man Melee, as
+ * drawn ("HIGH SCORE", "TOTAL HIGH SCORE"), each before its value: "High
+ * score 10.4 Ft.", "Total high score 12 KOs". */
 inline constexpr std::string_view kHighScore = "High score";
 inline constexpr std::string_view kTotalHighScore = "Total high score";
+/* After a count of KOs, as the panel draws it ("%d KOs"). */
+inline constexpr std::string_view kKOs = "KOs";
 /* A single-player mode started from another controller: steering reaches
  * only controller 1's pad. */
 inline constexpr std::string_view kSteeringNeedsPort1 = "Steering needs controller 1.";

@@ -554,23 +554,104 @@ static A11yCssArrows css_arrows(const CSSData* css, bool vs, const struct CSSDoo
     return arrows;
 }
 
+static const A11yCssRecord css_no_record = {A11Y_CSS_NO_RECORD, 0};
+
+static A11yCssRecord css_kos(int kos) {
+    return (A11yCssRecord){A11Y_CSS_KOS_RECORD, (uint32_t)kos};
+}
+
+static A11yCssRecord css_time(uint32_t frames) {
+    return (A11yCssRecord){A11Y_CSS_TIME_RECORD, frames};
+}
+
+/* 10-Man's or 100-Man's clear times added up, as gm_80163838 and
+ * gm_80163B9C add them for the total row. */
+static uint32_t css_total_frames(s32* (*clear_time)(u8)) {
+    uint32_t frames = 0;
+    for (u8 i = 0; i < A11Y_CSS_PORTRAITS; i++) {
+        frames += (uint32_t)*clear_time(i);
+    }
+    return frames;
+}
+
+/* A character's row: in 10-Man and 100-Man the KOs until the character has
+ * cleared the mode, then the clear time, both kept in one word of the save
+ * (gm_8016365C, gm_80163690 and gm_801636D8; their 100-Man twins). */
+static A11yCssRecord css_character_record(u8 match_type, u8 hud) {
+    switch (match_type) {
+    case STADIUM_HOMERUN:
+        return (A11yCssRecord){A11Y_CSS_DISTANCE_RECORD, gm_801631CC(hud)};
+    case STADIUM_MULTIMAN_10:
+        return gm_8016365C(hud) ? css_kos(gm_80163690(hud)) :
+                                  css_time((uint32_t)*gmMainLib_8015D6A4(hud));
+    case STADIUM_MULTIMAN_100:
+        return gm_801639C0(hud) ? css_kos(gm_801639F4(hud)) :
+                                  css_time((uint32_t)*gmMainLib_8015D6F8(hud));
+    case STADIUM_3_MIN_MELEE:
+        return css_kos(gm_Get3MinMultimanHighscore(hud));
+    case STADIUM_15_MIN_MELEE:
+        return css_kos(gm_Get15MinMultimanHighscore(hud));
+    case STADIUM_ENDLESS_MELEE:
+        return css_kos(gm_GetEndlessHighscore(hud));
+    case STADIUM_CRUEL_MELEE:
+        return css_kos(gm_GetCruelHighscore(hud));
+    default:
+        return css_no_record;
+    }
+}
+
+/* The total row: in 10-Man and 100-Man blank until every character has
+ * cleared the mode. */
+static A11yCssRecord css_total_record(u8 match_type) {
+    switch (match_type) {
+    case STADIUM_HOMERUN:
+        return (A11yCssRecord){A11Y_CSS_DISTANCE_RECORD, gm_801631F0()};
+    case STADIUM_MULTIMAN_10:
+        return gm_80163838(NULL, NULL, NULL, NULL) ?
+                   css_time(css_total_frames(gmMainLib_8015D6A4)) :
+                   css_no_record;
+    case STADIUM_MULTIMAN_100:
+        return gm_80163B9C(NULL, NULL, NULL, NULL) ?
+                   css_time(css_total_frames(gmMainLib_8015D6F8)) :
+                   css_no_record;
+    case STADIUM_3_MIN_MELEE:
+        return css_kos(gm_Get3MinMultimanTotalHighscore());
+    case STADIUM_15_MIN_MELEE:
+        return css_kos(gm_Get15MinMultimanTotalHighscore());
+    case STADIUM_ENDLESS_MELEE:
+        return css_kos(gm_GetEndlessTotalHighscore());
+    case STADIUM_CRUEL_MELEE:
+        return css_kos(gm_GetCruelTotalHighscore());
+    default:
+        return css_no_record;
+    }
+}
+
 /* The record panel's rows as mnCharSel_8025C020 fills them, by the mode,
  * for every portrait's character (the icon's ft_hudindex, as the panel looks
- * it up); the screen asks whether the saved language is Japanese for its
- * unit. */
+ * it up); the screen asks whether the saved language is Japanese for a
+ * distance's unit. */
 static A11yCssRecordPanel css_records(const CSSData* css, const CSSIcon* icons) {
     A11yCssRecordPanel panel;
     memset(&panel, 0, sizeof(panel));
-    if (css->match_type != STADIUM_HOMERUN) {
+    switch (css->match_type) {
+    case STADIUM_HOMERUN:
+    case STADIUM_MULTIMAN_10:
+    case STADIUM_MULTIMAN_100:
+    case STADIUM_3_MIN_MELEE:
+    case STADIUM_15_MIN_MELEE:
+    case STADIUM_ENDLESS_MELEE:
+    case STADIUM_CRUEL_MELEE:
+        break;
+    default:
         return panel;
     }
-    A11yDistanceUnit unit = lbLang_IsSavedLanguageJP() ? A11Y_METRES : A11Y_FEET;
-    panel.kind = A11Y_CSS_HOME_RUN_PANEL;
+    panel.kind = A11Y_CSS_HIGH_SCORE_PANEL;
+    panel.unit = lbLang_IsSavedLanguageJP() ? A11Y_METRES : A11Y_FEET;
     for (int i = 0; i < A11Y_CSS_PORTRAITS; i++) {
-        panel.portraits[i] =
-            (A11yCssRecord){A11Y_CSS_DISTANCE_RECORD, gm_801631CC(icons[i].ft_hudindex), unit};
+        panel.portraits[i] = css_character_record(css->match_type, icons[i].ft_hudindex);
     }
-    panel.total = (A11yCssRecord){A11Y_CSS_DISTANCE_RECORD, gm_801631F0(), unit};
+    panel.total = css_total_record(css->match_type);
     return panel;
 }
 

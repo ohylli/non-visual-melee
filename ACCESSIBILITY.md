@@ -62,6 +62,13 @@ With the features below, these modes are accessible:
   each event you move to: its level and name, whether you have cleared it,
   the fighter the event gives you or "Select character" where you choose,
   your high score and the game's description of the event.
+- **High scores on character select.** In the Home-Run Contest and Multi-Man
+  Melee, each character you reach is named with its high score, and the
+  screen's opening adds the total high score of all the characters. In
+  Multi-Man Melee a high score is a count of KOs, or in 10-Man and 100-Man
+  Melee, once that character has cleared the mode, the clear time: minutes,
+  seconds and hundredths, "00:41.23". Their total time comes once every
+  character has cleared the mode.
 - **Character select and stage select.** On these screens the game has you move
   a free cursor around the screen rather than step through a list. Here the
   D-pad steps the cursor from one thing on the screen to the next, saying where

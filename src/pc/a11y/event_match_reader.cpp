@@ -2,6 +2,7 @@
 #include "event_match_reader.hpp"
 #include "css_names.hpp"
 #include "sentences.hpp"
+#include "time_words.hpp"
 #include <optional>
 #include <string_view>
 
@@ -24,14 +25,6 @@ std::string where(const A11yMenuState& state) {
            std::to_string(state.event.position);
 }
 
-/* n as two digits, its last two, as mn_8022EA78 draws it. */
-std::string two_digits(std::uint32_t n) {
-    std::string out(2, '0');
-    out[0] = static_cast<char>('0' + n / 10 % 10);
-    out[1] = static_cast<char>('0' + n % 10);
-    return out;
-}
-
 }  // namespace
 
 std::string event_record_words(bool timed, std::uint32_t record) {
@@ -39,14 +32,11 @@ std::string event_record_words(bool timed, std::uint32_t record) {
         /* Drawn with "%d" (mnEvent_8024D5B0). */
         return std::to_string(static_cast<std::int32_t>(record));
     }
-    /* Frames, 60 a second; the hundredths stretched from the frame within
-     * the second, as mnEvent_8024D5B0 computes them. */
-    std::uint32_t hundredths =
-        static_cast<std::uint32_t>(99.0f * static_cast<float>(record % 60) / 59.0f);
-    /* The screen sets the hundredths apart with a space, which by ear sounds
-     * like a number of its own: a decimal point says they are the seconds'. */
-    return two_digits(record / 60 / 60 % 60) + ":" + two_digits(record / 60 % 60) + "." +
-           two_digits(hundredths);
+    /* Frames, 60 a second, in time_words.hpp's form, but with no hours:
+     * mnEvent_8024D5B0 draws the minutes' last two digits (mn_8022EA78),
+     * which wrap at 60. */
+    return time_two_digits(record / 60 / 60 % 60) + ":" + time_two_digits(record / 60 % 60) + "." +
+           time_two_digits(time_hundredths(record));
 }
 
 std::string EventMatchReader::opening(const A11yMenuState& state) {

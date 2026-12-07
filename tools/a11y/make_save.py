@@ -11,6 +11,8 @@ drive.py --card loads, or starts the maintainer's own game on it.
   python tools/a11y/make_save.py names --play [--dry-run]
   python tools/a11y/make_save.py events [--uncleared LV[,LV...]] [--out GCI]
   python tools/a11y/make_save.py events --play [--dry-run]
+  python tools/a11y/make_save.py multiman [--out GCI]
+  python tools/a11y/make_save.py multiman --play [--dry-run]
   python tools/a11y/make_save.py show GCI
 
 Edits:
@@ -39,6 +41,15 @@ Edits:
                     NNNN (Lv. 11 1111). --uncleared names the events to leave
                     uncleared instead, by Lv. number, comma-separated; with
                     two or more the list is shorter (show says how far).
+  multiman          10-Man and 100-Man Melee cleared with every character,
+                    so character select's record panel shows a total time
+                    in both. Each clear time names its character by its
+                    place in the game's character order (Captain Falcon 0,
+                    Fox 2, Link 6, Ganondorf 24): 10-Man 00:NN 45 with NN
+                    10 more than the place (Fox 00:12 45), totalling
+                    09:21 25; 100-Man 03:NN 45 with NN the place (Fox
+                    03:02 45), totalling 1:20:11 25, which the panel draws
+                    with its hours.
 
 show prints what the edits touch in a save, each copy of it.
 
@@ -49,7 +60,7 @@ silent and in the background, in the shader cache slot --cache-slot names.
 Delete it to have it made again, after a base merge that changes the save.
 
 --out names the edited save (default build/drive/<edit>.gci, challenger.gci,
-names.gci or events.gci, overwritten each time). For a drive run:
+names.gci, events.gci or multiman.gci, overwritten each time). For a drive run:
 
   python tools/a11y/make_save.py challenger jigglypuff
   python tools/a11y/drive.py tools/a11y/challenger.drive --card=build/drive/challenger.gci
@@ -451,6 +462,63 @@ def event_levels(text):
     return frozenset(lv - 1 for lv in levels)
 
 
+# FighterData's Multi-Man fields (struct FighterData_x7C, src/melee/gm/types.h):
+# the flag word's bits 1 and 2, 10-Man and 100-Man cleared with that character
+# (gmMainLib_8015D6BC, gmMainLib_8015D710), and a word for each, its KOs until
+# the clear and then the clear time in frames (gmMainLib_8015D6A4,
+# gmMainLib_8015D6F8).
+TEN_MAN_CLEARED = 1 << 1
+HUNDRED_MAN_CLEARED = 1 << 2
+TEN_MAN_RECORD = 0x98  # s32
+HUNDRED_MAN_RECORD = 0x9C  # s32
+
+
+def multiman_records(fighter):
+    """The multiman edit's clear times, in frames, for the character at
+    fighter in the game's order (SelectableCharacterKind): 10-Man 00:NN 45
+    with NN = 10 + fighter, 100-Man 03:NN 45 with NN = fighter."""
+    return (10 + fighter) * 60 + 27, (180 + fighter) * 60 + 27
+
+
+def panel_time(frames):
+    """A time as character select's record panel draws it (gm_801636D8 and
+    drawTimeText in mncharsel.c): minutes and seconds, hours before them
+    from an hour, then the hundredths."""
+    seconds = frames // 60
+    hundredths = 99 * (frames % 60) // 59
+    hours = seconds // 3600 % 256
+    if hours >= 100:
+        return "99:59:59 99"
+    clock = f"{seconds // 60 % 60:02}:{seconds % 60:02}"
+    return f"{hours}:{clock} {hundredths:02}" if hours else f"{clock} {hundredths:02}"
+
+
+def multiman_edit(save):
+    """Clears 10-Man and 100-Man with every character, each with
+    multiman_records' times."""
+    for f in range(FIGHTER_COUNT):
+        base = FIGHTERS + f * FIGHTER_SIZE
+        flags, = struct.unpack_from("<H", save, base + FIGHTER_FLAGS)
+        struct.pack_into("<H", save, base + FIGHTER_FLAGS, flags | TEN_MAN_CLEARED | HUNDRED_MAN_CLEARED)
+        ten, hundred = multiman_records(f)
+        struct.pack_into("<i", save, base + TEN_MAN_RECORD, ten)
+        struct.pack_into("<i", save, base + HUNDRED_MAN_RECORD, hundred)
+
+
+def describe_multiman(save):
+    rows = []
+    for name, bit, offset in (("10-Man", TEN_MAN_CLEARED, TEN_MAN_RECORD),
+                              ("100-Man", HUNDRED_MAN_CLEARED, HUNDRED_MAN_RECORD)):
+        cleared = [struct.unpack_from("<i", save, FIGHTERS + f * FIGHTER_SIZE + offset)[0]
+                   for f in range(FIGHTER_COUNT)
+                   if struct.unpack_from("<H", save, FIGHTERS + f * FIGHTER_SIZE + FIGHTER_FLAGS)[0] & bit]
+        text = f"{name} cleared with {len(cleared)} of {FIGHTER_COUNT}"
+        if len(cleared) == FIGHTER_COUNT:
+            text += f", total {panel_time(sum(cleared))}"
+        rows.append(text)
+    return "; ".join(rows)
+
+
 def describe_events(save):
     cleared, = struct.unpack_from("<Q", save, EVENTS_CLEARED)
     records = struct.unpack_from(f"<{EVENT_COUNT}I", save, EVENT_RECORDS)
@@ -521,6 +589,7 @@ def show(path):
         save = plain[PAYLOAD:PAYLOAD + SAVE_SIZE]
         print(f"sector {sector}: {describe(save)}")
         print("  " + describe_events(save).replace("\n", "\n  "))
+        print("  " + describe_multiman(save))
     print(describe_names(data))
 
 
@@ -594,8 +663,9 @@ def main():
     events = sub.add_parser("events", help="every event but Lv. 2 cleared, each with a record")
     events.add_argument("--uncleared", default="2", metavar="LV[,LV...]",
                         help="the events left uncleared, by Lv. number (default 2)")
+    multiman = sub.add_parser("multiman", help="10-Man and 100-Man cleared with every character")
     # The options every edit takes.
-    for p in (chal, names, events):
+    for p in (chal, names, events, multiman):
         p.add_argument("--out", help="the edited save (default build/drive/<edit>.gci)")
         p.add_argument("--fresh", help="the save to edit (default the fresh save, made if missing)")
         p.add_argument("--cache-slot", default="1",
@@ -627,6 +697,8 @@ def main():
             data, copies = edit_save(read(fresh), challenger_edit(name))
         elif args.what == "events":
             data, copies = edit_save(read(fresh), events_edit(uncleared))
+        elif args.what == "multiman":
+            data, copies = edit_save(read(fresh), multiman_edit)
         else:
             data, copies = edit_names(read(fresh))
     except (OSError, ValueError) as e:
@@ -638,6 +710,9 @@ def main():
     elif args.what == "events":
         copy = next(save_copies(data))[1]
         print(f"{describe_events(copy[PAYLOAD:PAYLOAD + SAVE_SIZE])}\n({copies} copies edited)")
+    elif args.what == "multiman":
+        copy = next(save_copies(data))[1]
+        print(f"{describe_multiman(copy[PAYLOAD:PAYLOAD + SAVE_SIZE])} ({copies} copies edited)")
     else:
         print(f"{describe_names(data)} ({copies} blocks edited)")
     if args.play:

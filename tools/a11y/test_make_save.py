@@ -240,9 +240,31 @@ def test_events_edit():
             pass
 
 
+def test_multiman_edit():
+    save = bytearray(save_payload(0x7FF, 0, 0))
+    fox = make_save.FIGHTERS + 2 * make_save.FIGHTER_SIZE
+    struct.pack_into("<H", save, fox + make_save.FIGHTER_FLAGS, 0x8001)
+    struct.pack_into("<i", save, fox + make_save.TEN_MAN_RECORD + 8, 0x5A5A)
+    make_save.multiman_edit(save)
+    flags, = struct.unpack_from("<H", save, fox + make_save.FIGHTER_FLAGS)
+    check(flags == 0x8001 | make_save.TEN_MAN_CLEARED | make_save.HUNDRED_MAN_CLEARED,
+          f"Fox's flags {flags:#x}")
+    ten, hundred = struct.unpack_from("<ii", save, fox + make_save.TEN_MAN_RECORD)
+    check(make_save.panel_time(ten) == "00:12 45", f"Fox's 10-Man time draws as {make_save.panel_time(ten)}")
+    check(make_save.panel_time(hundred) == "03:02 45",
+          f"Fox's 100-Man time draws as {make_save.panel_time(hundred)}")
+    check(struct.unpack_from("<i", save, fox + make_save.TEN_MAN_RECORD + 8)[0] == 0x5A5A
+          and save[0x100] == 0x5A, "the save around the records changed")
+    text = make_save.describe_multiman(save)
+    check(text == "10-Man cleared with 25 of 25, total 09:21 25; 100-Man cleared with 25 of 25, "
+          "total 1:20:11 25", f"described as {text!r}")
+    check(make_save.panel_time(100 * 60 * 60 * 60) == "99:59:59 99", "100 hours not capped")
+
+
 def main():
     for test in (test_cipher, test_checksum_neighbours, test_challenger_edit, test_mewtwo_and_names,
-                 test_refusals, test_name_tag_bytes, test_names_edit, test_names_refusals, test_events_edit):
+                 test_refusals, test_name_tag_bytes, test_names_edit, test_names_refusals, test_events_edit,
+                 test_multiman_edit):
         test()
     for failure in failures:
         print(f"test_make_save: {failure}")

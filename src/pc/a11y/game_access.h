@@ -395,29 +395,39 @@ typedef enum A11yDistanceUnit {
 
 /* What a row of the record panel shows. */
 typedef enum A11yCssRecordKind {
+    /* A blank row. */
     A11Y_CSS_NO_RECORD,
-    /* A distance, saved in centimetres. */
+    /* A distance in centimetres, shown in the panel's unit. */
     A11Y_CSS_DISTANCE_RECORD,
+    /* A count of KOs, drawn "%d KOs". */
+    A11Y_CSS_KOS_RECORD,
+    /* A time in frames, 60 a second, drawn as drawTimeText does. */
+    A11Y_CSS_TIME_RECORD,
 } A11yCssRecordKind;
 
 typedef struct A11yCssRecord {
     A11yCssRecordKind kind;
-    uint32_t centimetres;
-    A11yDistanceUnit unit;
+    /* Centimetres, KOs or frames, by the kind. */
+    uint32_t value;
 } A11yCssRecord;
 
 /* Which record panel the mode shows, which names its rows. */
 typedef enum A11yCssRecordPanelKind {
     A11Y_CSS_NO_RECORD_PANEL,
-    /* HIGH SCORE and TOTAL HIGH SCORE. */
-    A11Y_CSS_HOME_RUN_PANEL,
+    /* HIGH SCORE and TOTAL HIGH SCORE: the Home-Run Contest and the six
+     * Multi-Man Melee modes. */
+    A11Y_CSS_HIGH_SCORE_PANEL,
 } A11yCssRecordPanelKind;
 
 /* The record panel at the bottom right of some single-player modes' screens
  * (mnCharSel_8025C020): a row for the character under the coin, blank on no
- * character, and a row for all the characters together. */
+ * character, and a row for all the characters together, which some modes
+ * leave blank until every character has a record. */
 typedef struct A11yCssRecordPanel {
     A11yCssRecordPanelKind kind;
+    /* The unit of the panel's distances: the screen asks whether the saved
+     * language is Japanese. */
+    A11yDistanceUnit unit;
     /* The character row for each portrait's character, as the panel would
      * show it with the coin there. */
     A11yCssRecord portraits[A11Y_CSS_PORTRAITS];
