@@ -1365,6 +1365,7 @@ static void match_fighter_state(int slot, const Fighter* fp, A11yMatchFighter* o
     out->airborne = fp->ground_or_air == GA_Air;
     out->out = fp->motion_id >= ftCo_MS_DeadDown && fp->motion_id <= ftCo_MS_Sleep;
     out->can_move = !fp->input_disabled;
+    out->on_ledge = fp->motion_id == ftCo_MS_CliffCatch || fp->motion_id == ftCo_MS_CliffWait;
     out->team = Player_GetTeam(slot);
 }
 
@@ -1453,6 +1454,7 @@ static void match_floor_below(
     const Fighter* fp, float edge_offset, float bottom, A11yFloorBelow* out) {
     out->found = false;
     out->line = -1;
+    out->platform = false;
     int line_count = mpLib_8004D164()->line_count;
     if (fp->ground_or_air == GA_Ground) {
         int line = fp->coll_data.floor.index;
@@ -1474,8 +1476,172 @@ static void match_floor_below(
             fp->cur_pos.x, top, bottom, fp->coll_data.floor_skip, &out->line, &out->y);
     }
     if (out->found) {
+        out->platform = (mpLineGetFlags(out->line) & LINE_FLAG_PLATFORM) != 0;
         match_floor_end(out->line, false, edge_offset, bottom, &out->left);
         match_floor_end(out->line, true, edge_offset, bottom, &out->right);
+    }
+}
+
+/* How far under a floor found above a fighter the next downward cast
+ * starts: clear of the floor just found, whose cast reaches a little past
+ * its line, and closer than any two floors stacked over each other. */
+static const float A11Y_CAST_STEP = 0.5F;
+
+/* At most this many floors are passed on the way down to the nearest floor
+ * above a fighter: more than any stage stacks over one point within a
+ * cue's range. */
+enum { A11Y_FLOORS_ABOVE = 8 };
+
+/* How far inside the collision box's bottom and top the wall casts run:
+ * clear of the floor under the feet and of a ceiling touched. */
+static const float A11Y_WALL_INSET = 2.0F;
+
+/* The nearest floor above a point (A11yMatchState.above): the game's floor
+ * cast meets only floors crossed from above, so cast down from top towards
+ * bottom, and again from just under each hit until none is left; the last
+ * hit is the nearest. No line is skipped: the platform a fighter is
+ * dropping through is above it once found here. */
+static bool match_floor_above(float x, float top, float bottom, int* line_out, float* y_out) {
+    bool found = false;
+    for (int i = 0; i < A11Y_FLOORS_ABOVE; i++) {
+        int line;
+        float y;
+        if (!match_cast_floor(x, top, bottom, -1, &line, &y)) {
+            break;
+        }
+        if (found && y >= top) {
+            /* The floor just found, met again past its end: no nearer one. */
+            break;
+        }
+        found = true;
+        *line_out = line;
+        *y_out = y;
+        top = y - A11Y_CAST_STEP;
+    }
+    return found;
+}
+
+/* The solid stage nearest straight above (x, bottom), up to top: the first
+ * ceiling the game's ceiling cast meets, or the first wall its wall casts
+ * meet on the way up, which only a wall leaning out over the point gives:
+ * the stage's side under a ledge, slanting in as it goes down, where no
+ * ceiling lies between the point and the floor on top. A vertical wall is
+ * never met by a vertical cast (mpLineIntersectionV). Each cast is safe
+ * between ticks as the floor cast is (match_cast_floor, ADR-0006): it marks
+ * and clears the joints the same way. */
+static bool match_cast_solid_above(float x, float bottom, float top, int* line_out, float* y_out) {
+    if (top <= bottom) {
+        return false;
+    }
+    int line_count = mpLib_8004D164()->line_count;
+    bool found = false;
+    for (int i = 0; i < 3; i++) {
+        Vec3 hit;
+        int line = -1;
+        u32 flags;
+        Vec3 normal;
+        bool met =
+            i == 0 ? mpCheckCeiling(x, bottom, x, top, &hit, &line, &flags, &normal, -1, -1) :
+            i == 1 ? mpCheckLeftWall(x, bottom, x, top, &hit, &line, &flags, &normal, -1, -1) :
+                     mpCheckRightWall(x, bottom, x, top, &hit, &line, &flags, &normal, -1, -1);
+        if (!met || line < 0 || line >= line_count) {
+            continue;
+        }
+        if (!found || hit.y < *y_out) {
+            found = true;
+            *line_out = line;
+            *y_out = hit.y;
+        }
+    }
+    return found;
+}
+
+/* The nearest thing straight above a fighter in play (A11yAbove), within
+ * height. */
+static void match_above(const Fighter* fp, float height, A11yAbove* out) {
+    out->kind = A11Y_ABOVE_NOTHING;
+    out->line = -1;
+    if (height <= 0.0F) {
+        return;
+    }
+    float x = fp->cur_pos.x;
+    float feet = fp->cur_pos.y;
+    float box_top = feet + fp->coll_data.ecb.top.y;
+    float box_bottom = feet + fp->coll_data.ecb.bottom.y;
+    int line;
+    float y;
+    /* From just under the box's top, so a ceiling it touches is met. */
+    if (match_cast_solid_above(x, box_top - A11Y_CAST_LIFT, box_top + height, &line, &y)) {
+        out->kind = A11Y_ABOVE_CEILING;
+        out->line = line;
+        out->y = y;
+        out->rise = y > box_top ? y - box_top : 0.0F;
+    }
+    /* Down to where the floor below is searched from (match_floor_below):
+     * in the air the feet can sink below a floor the box is still above,
+     * which is the floor below, not one above. A floor level with solid
+     * stage found is the top of that stage. */
+    float floor_bottom = box_bottom + A11Y_CAST_LIFT;
+    if (match_floor_above(x, feet + height, floor_bottom, &line, &y) &&
+        (out->kind == A11Y_ABOVE_NOTHING || y < out->y))
+    {
+        out->kind = A11Y_ABOVE_FLOOR;
+        out->line = line;
+        out->y = y;
+        out->rise = y > feet ? y - feet : 0.0F;
+        out->platform = (mpLineGetFlags(line) & LINE_FLAG_PLATFORM) != 0;
+    }
+}
+
+/* The nearest wall on one side of a fighter in play (A11yWall), within
+ * range of its collision box's side, cast from its centre at three heights
+ * of its box, the nearest hit kept. A wall on the left is a RightWall line,
+ * met by mpCheckRightWall cast leftwards; one on the right a LeftWall line,
+ * met by mpCheckLeftWall cast rightwards. Both are safe between ticks as
+ * the floor cast is (ADR-0006). */
+static void match_wall(const Fighter* fp, bool right, float range, A11yWall* out) {
+    out->found = false;
+    out->line = -1;
+    if (range <= 0.0F) {
+        return;
+    }
+    const ftECB* ecb = &fp->coll_data.ecb;
+    float x = fp->cur_pos.x;
+    float side = right ? x + ecb->right.x : x + ecb->left.x;
+    float end = right ? side + range : side - range;
+    float low = fp->cur_pos.y + ecb->bottom.y + A11Y_WALL_INSET;
+    float high = fp->cur_pos.y + ecb->top.y - A11Y_WALL_INSET;
+    if (high < low) {
+        high = low;
+    }
+    /* And between them, at the box's widest, so that a wall a few units
+     * tall beside the middle of the body is not missed between the two
+     * (Battlefield's sides under the ledges are 6 units tall). */
+    float middle = fp->cur_pos.y + (right ? ecb->right.y : ecb->left.y);
+    int line_count = mpLib_8004D164()->line_count;
+    const float heights[] = {low, middle, high};
+    for (int i = 0; i < 3; i++) {
+        float y = heights[i];
+        Vec3 hit;
+        int line = -1;
+        u32 flags;
+        Vec3 normal;
+        bool met = right ? mpCheckLeftWall(x, y, end, y, &hit, &line, &flags, &normal, -1, -1) :
+                           mpCheckRightWall(x, y, end, y, &hit, &line, &flags, &normal, -1, -1);
+        if (!met || line < 0 || line >= line_count) {
+            continue;
+        }
+        float distance = right ? hit.x - side : side - hit.x;
+        if (distance < 0.0F) {
+            distance = 0.0F;
+        }
+        if (!out->found || distance < out->distance) {
+            out->found = true;
+            out->line = line;
+            out->distance = distance;
+            out->x = hit.x;
+            out->y = hit.y;
+        }
     }
 }
 
@@ -1626,10 +1792,13 @@ enum {
     A11Y_HOME_RUN_OVER = 8,        /* b76, the primer's Watching: time-up or Sandbag's landing */
 };
 
-void a11y_game_match_state(
-    int local_port, bool online, uint64_t held_mask, float edge_offset, A11yMatchState* out) {
+void a11y_game_match_state(int local_port, bool online, uint64_t held_mask,
+    const A11yMatchSearch* search, A11yMatchState* out) {
     memset(out, 0, sizeof(*out));
     out->below.line = -1;
+    out->above.line = -1;
+    out->wall_left.line = -1;
+    out->wall_right.line = -1;
     int your_slot = match_your_slot(local_port, online);
     const Fighter* you = your_slot >= 0 ? match_fighter(your_slot) : NULL;
     if (you == NULL) {
@@ -1693,7 +1862,10 @@ void a11y_game_match_state(
     stage->camera_bottom = Stage_GetCamBoundsBottomOffset();
     stage->home_run = stage_info.grkind == Gr_Kind_Homerun;
     if (!out->you.out) {
-        match_floor_below(you, edge_offset, stage->blast_bottom, &out->below);
+        match_floor_below(you, search->edge_offset, stage->blast_bottom, &out->below);
+        match_above(you, search->above_height, &out->above);
+        match_wall(you, false, search->wall_range, &out->wall_left);
+        match_wall(you, true, search->wall_range, &out->wall_right);
     }
     match_items(your_slot, you, out);
 }

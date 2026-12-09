@@ -118,9 +118,11 @@ public:
      * when refused (its sound missing). */
     std::span<const int> item_position_voices() const { return m_item_position_voices; }
 
-    /* How far past each end of the floor below you the snapshot's deadly
-     * test casts (A11yFloorEnd), as the ledge warning's settings hold it. */
-    float edge_offset() const { return m_ledge.edge_offset.value(); }
+    /* How far the snapshot's casts search (a11y_game_match_state): past
+     * each end of the floor below you, as the ledge warning's settings hold
+     * it; above you and beside you, for now the provisional reaches in
+     * match_cues.cpp. */
+    A11yMatchSearch search() const;
     /* Position cues follow the camera, for positional sound effects on the
      * stage to pan as the position cues do. */
     bool pan_to_camera() const { return m_pan_to_camera.on(); }

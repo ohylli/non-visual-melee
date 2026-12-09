@@ -20,7 +20,7 @@ namespace a11y {
 constexpr float kLedgeInterval = 0.2f;
 
 /* How far past an end of the floor below you the snapshot's deadly test
- * casts by default (A11yFloorEnd, a11y_game_match_state's edge_offset):
+ * casts by default (A11yFloorEnd, A11yMatchSearch.edge_offset):
  * beyond the unit a floor reaches where another line joins it, and inside
  * the 10.8 units from a Battlefield side platform's end to the main
  * floor's. */

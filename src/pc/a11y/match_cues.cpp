@@ -23,6 +23,15 @@ constexpr std::string_view kLedgeId = "ledge_warning";
 constexpr std::string_view kAppearanceId = "item_appearance";
 constexpr std::string_view kItemPositionId = "item_position";
 
+/* How far above you and beside you the snapshot searches, until the cues
+ * that use the facts hand in their own ranges: the platform-above and
+ * ceiling cues the larger of theirs (issue 03 of
+ * .scratch/platform-wall-ceiling-cues/), the wall cue its own (issue 04).
+ * Reaching Battlefield's top platform from the main floor, 54.4 up, and
+ * Onett's Drugstore wall from player 1's start, 13 to the left. */
+constexpr float kProvisionalAboveHeight = 60.0f;
+constexpr float kProvisionalWallRange = 30.0f;
+
 /* A short click lifted under its volume to sit level with held tones. */
 constexpr float kYourBoost = 2.0f;
 /* The opponent's lower pulse more, as tuned by ear. */
@@ -510,6 +519,14 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
         m_item_position_voices[i] = m_engine.add_voice(std::move(spec));
     }
     m_preview_voices.item_position = m_engine.add_voice(preview_of(std::move(item)));
+}
+
+A11yMatchSearch MatchCues::search() const {
+    A11yMatchSearch search{};
+    search.edge_offset = m_ledge.edge_offset.value();
+    search.above_height = kProvisionalAboveHeight;
+    search.wall_range = kProvisionalWallRange;
+    return search;
 }
 
 void MatchCues::play(int voice, const std::optional<VoiceTargets>& targets) {

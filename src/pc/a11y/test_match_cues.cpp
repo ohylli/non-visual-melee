@@ -394,9 +394,14 @@ void the_ledge_warning_registers_after_the_gap_warning() {
     /* The snapshot's deadly test reads the offset from the settings. */
     const a11y::NamedValue* offset = f.model.find("ledge_warning.edge_offset");
     assert(offset->default_value == 5.0f && offset->unit == "units");
-    assert(f.match_cues.edge_offset() == 5.0f);
+    assert(f.match_cues.search().edge_offset == 5.0f);
     f.model.set(*offset, 8.0f);
-    assert(f.match_cues.edge_offset() == 8.0f);
+    assert(f.match_cues.search().edge_offset == 8.0f);
+    /* The casts above and beside you search somewhere: until their cues
+     * hand in their own ranges, Battlefield's top platform, 54.4 above the
+     * main floor, and Onett's wall, 13 beside the awning, are within. */
+    assert(f.match_cues.search().above_height > 54.4f);
+    assert(f.match_cues.search().wall_range > 13.0f);
 }
 
 /* You on Final Destination's main floor at x, both its ends deadly, the

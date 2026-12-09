@@ -977,6 +977,10 @@ typedef struct A11yMatchFighter {
     bool out;
     /* Its input is on: from GO, when the game enables every fighter's. */
     bool can_move;
+    /* Hanging on a ledge: grabbing it or hanging there (motion states 252
+     * CliffCatch and 253 CliffWait), not getting up from it (254 and up).
+     * The stage's side is beside it all the while. */
+    bool on_ledge;
     /* Its team in a team match, as the slot holds it. */
     int team;
 } A11yMatchFighter;
@@ -1027,7 +1031,72 @@ typedef struct A11yFloorBelow {
      * (the game lets a line reach a unit further where another joins it). */
     A11yFloorEnd left;
     A11yFloorEnd right;
+    /* The floor line has the platform flag (LINE_FLAG_PLATFORM): standing
+     * on it, a down press drops through. False when not found. Last, so the
+     * tests' snapshots written in order before it need no change. */
+    bool platform;
 } A11yFloorBelow;
+
+/* What is nearest straight above a fighter's centre. */
+typedef enum A11yAboveKind {
+    /* Nothing within the search height. */
+    A11Y_ABOVE_NOTHING,
+    /* The underside of solid stage, which stops a jump: a ceiling line, or
+     * a wall line leaning out over the fighter (the stage's side under a
+     * ledge, slanting in as it goes down), met before any ceiling. */
+    A11Y_ABOVE_CEILING,
+    /* A floor line, which a jump passes up through and lands on: a platform
+     * or a bare floor with no ceiling under it (Fourside's UFO). */
+    A11Y_ABOVE_FLOOR,
+} A11yAboveKind;
+
+/* The nearest thing straight above a fighter (A11yMatchState.above). */
+typedef struct A11yAbove {
+    A11yAboveKind kind;
+    /* Its line, a valid id whenever kind is not A11Y_ABOVE_NOTHING (for a
+     * ceiling a ceiling or a wall line); -1 otherwise. */
+    int line;
+    /* A floor's line has the platform flag (LINE_FLAG_PLATFORM): it can be
+     * dropped through once stood on. False for a ceiling or nothing. */
+    bool platform;
+    /* How far the fighter must rise to reach it, in units, never below 0:
+     * to a ceiling from the top of the collision box, to a floor's surface
+     * from the feet. At most the search height. 0 for nothing. */
+    float rise;
+    /* Its height straight above the fighter's centre. */
+    float y;
+} A11yAbove;
+
+/* The nearest wall on one side of a fighter (A11yMatchState.wall_left and
+ * wall_right). */
+typedef struct A11yWall {
+    bool found;
+    /* Its line, a valid id whenever found; -1 otherwise. The left side's
+     * is a RightWall line, facing right, and the right side's a LeftWall
+     * line (gameplay-state.md, "Lines"). */
+    int line;
+    /* How far it is from the collision box's widest point on that side,
+     * in units, never below 0 (0 is touching it), and at most the wall
+     * range. 0 when not found. */
+    float distance;
+    /* Where the cast met it. */
+    float x;
+    float y;
+} A11yWall;
+
+/* How far the snapshot's casts search, which the cues hand in
+ * (MatchCues::search). */
+typedef struct A11yMatchSearch {
+    /* How far past each end of the floor below you the deadly test casts
+     * (A11yFloorEnd). */
+    float edge_offset;
+    /* How far above you the search for the nearest thing above goes, as a
+     * rise (A11yAbove.rise). */
+    float above_height;
+    /* How far from your collision box's sides the wall search goes
+     * (A11yWall.distance). */
+    float wall_range;
+} A11yMatchSearch;
 
 /* Opponents the snapshot keeps: the nearest one for now. */
 enum { A11Y_MATCH_OPPONENTS = 1 };
@@ -1109,6 +1178,26 @@ typedef struct A11yMatchState {
      * unreadable floor). Not found while you are out. Its ends, deadly or
      * not, are the ledge warning's. */
     A11yFloorBelow below;
+    /* The nearest thing straight above your centre within the search
+     * height, while you are in play, on the ground or in the air: the
+     * nearer of the solid stage straight up from just under the top of
+     * your collision box (the first ceiling the game's ceiling cast,
+     * mpCheckCeiling, meets, or a wall leaning out over you that its wall
+     * casts meet) and the nearest floor above your feet, found by repeated
+     * downward floor casts from the search height (a floor level with solid
+     * stage is that stage's top). The platform you are dropping through
+     * counts, once it is above your collision box's bottom. Nothing while
+     * you are out. */
+    A11yAbove above;
+    /* The nearest wall on each side within the wall range, while you are in
+     * play, on the ground or in the air: the game's wall casts
+     * (mpCheckRightWall to the left, mpCheckLeftWall to the right) from
+     * your centre sideways at three heights of your collision box, a little
+     * above its bottom, at its widest and a little below its top, the
+     * nearest hit kept. Every wall line counts, those of the stage's
+     * underside too. None while you are out. */
+    A11yWall wall_left;
+    A11yWall wall_right;
     /* The nearest other slot's main fighter in play, not on your team in a
      * team match, by straight-line distance; none when nobody is in play. */
     int opponent_count;
@@ -1126,11 +1215,10 @@ typedef struct A11yMatchState {
 /* Fills the snapshot after a simulated tick (pc_a11y_match_tick), and from
  * nowhere else: its casts are only safe between ticks (ADR-0006).
  * local_port is the controller port the local player plays on; held_mask is
- * the tick's mask of GObj lists held still; edge_offset is how far past
- * each end of the floor below you the deadly test casts (A11yFloorEnd).
- * Reads only. */
-void a11y_game_match_state(
-    int local_port, bool online, uint64_t held_mask, float edge_offset, A11yMatchState* out);
+ * the tick's mask of GObj lists held still; search is how far the casts
+ * search. Reads only. */
+void a11y_game_match_state(int local_port, bool online, uint64_t held_mask,
+    const A11yMatchSearch* search, A11yMatchState* out);
 
 /* What the match's HUD shows of each player, and what each takes, read once
  * a tick by the match announcements (.scratch/match-announcements/spec.md;

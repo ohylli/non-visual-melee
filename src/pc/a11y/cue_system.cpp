@@ -231,7 +231,8 @@ void CueSystem::preview_frame(Clock::time_point now) {
 
 void CueSystem::tick(int local_port, bool online, uint64_t held_mask) {
     A11yMatchState match;
-    a11y_game_match_state(local_port, online, held_mask, m_match_cues->edge_offset(), &match);
+    const A11yMatchSearch search = m_match_cues->search();
+    a11y_game_match_state(local_port, online, held_mask, &search, &match);
     if (match.running) {
         if (!m_match_running && !m_settings.problem().empty() &&
             m_settings.problems_spoken() == m_problems_at_scene)
