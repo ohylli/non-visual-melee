@@ -184,6 +184,7 @@ target_sources(melee PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}/ledge_warning.cpp
         ${CMAKE_CURRENT_LIST_DIR}/platform_cue.cpp
         ${CMAKE_CURRENT_LIST_DIR}/above_cues.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/wall_cue.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_frame.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_appearance.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_position.cpp
@@ -901,6 +902,18 @@ if (TARGET unit_tests)
     set_tests_properties(above_cues PROPERTIES LABELS melee)
     add_dependencies(unit_tests above_cues_test)
 
+    # The wall cue's driver against hand-written match snapshots, on the
+    # ledge warning's mapping.
+    add_executable(wall_cue_test EXCLUDE_FROM_ALL
+            ${CMAKE_CURRENT_LIST_DIR}/test_wall_cue.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/wall_cue.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/ledge_warning.cpp)
+    target_include_directories(wall_cue_test PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_options(wall_cue_test PRIVATE -UNDEBUG)
+    add_test(NAME wall_cue COMMAND wall_cue_test)
+    set_tests_properties(wall_cue PROPERTIES LABELS melee)
+    add_dependencies(unit_tests wall_cue_test)
+
     # Items appearing against hand-written match snapshots: new items, the
     # announcement over a fake bridge, the appearance cue's driver, the item
     # cues' frame and the preview's moments; its own pc_log_line.
@@ -946,6 +959,7 @@ if (TARGET unit_tests)
             ${CMAKE_CURRENT_LIST_DIR}/ledge_warning.cpp
             ${CMAKE_CURRENT_LIST_DIR}/platform_cue.cpp
             ${CMAKE_CURRENT_LIST_DIR}/above_cues.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/wall_cue.cpp
             ${CMAKE_CURRENT_LIST_DIR}/cue_settings.cpp
             ${CMAKE_CURRENT_LIST_DIR}/value_model.cpp
             ${CMAKE_CURRENT_LIST_DIR}/cue_engine.cpp

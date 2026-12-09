@@ -11,20 +11,25 @@ namespace {
  * 1 right), or none beyond the warning distance. Past the end counts as at
  * it. */
 std::optional<VoiceTargets> ledge_side(float distance, int side, const LedgeMapping& mapping) {
-    if (distance > mapping.distance) {
-        return std::nullopt;
-    }
-    /* 0 at the edge, 1 at the warning distance. */
-    const float t =
-        mapping.distance > 0.0f ? std::clamp(distance / mapping.distance, 0.0f, 1.0f) : 0.0f;
-    VoiceTargets targets;
-    targets.pan = static_cast<float>(side) * (mapping.pan_floor + (1.0f - mapping.pan_floor) * t);
-    targets.gain = 1.0f - (1.0f - mapping.level_floor) * t;
-    targets.interval = kLedgeInterval;
-    return targets;
+    return beside_targets(
+        distance, side, mapping.distance, mapping.pan_floor, mapping.level_floor, kLedgeInterval);
 }
 
 }  // namespace
+
+std::optional<VoiceTargets> beside_targets(
+    float distance, int side, float range, float pan_floor, float level_floor, float interval) {
+    if (distance > range) {
+        return std::nullopt;
+    }
+    /* 0 at no distance, 1 at the range. */
+    const float t = range > 0.0f ? std::clamp(distance / range, 0.0f, 1.0f) : 0.0f;
+    VoiceTargets targets;
+    targets.pan = static_cast<float>(side) * (pan_floor + (1.0f - pan_floor) * t);
+    targets.gain = 1.0f - (1.0f - level_floor) * t;
+    targets.interval = interval;
+    return targets;
+}
 
 LedgeTargets ledge_warning(const A11yMatchState& match, const LedgeMapping& mapping) {
     const A11yFloorBelow& below = match.below;

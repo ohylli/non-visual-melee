@@ -18,6 +18,7 @@
 #include "ledge_warning.hpp"
 #include "platform_cue.hpp"
 #include "position_cue.hpp"
+#include "wall_cue.hpp"
 #include <array>
 #include <chrono>
 #include <optional>
@@ -67,6 +68,8 @@ public:
         int platform = -1;
         int platform_above = -1;
         int ceiling = -1;
+        int wall_left = -1;
+        int wall_right = -1;
         int item_position = -1;
     };
 
@@ -117,6 +120,8 @@ public:
     int platform_voice() const { return m_platform_voice; }
     int platform_above_voice() const { return m_platform_above_voice; }
     int ceiling_voice() const { return m_ceiling_voice; }
+    int wall_left_voice() const { return m_wall_left_voice; }
+    int wall_right_voice() const { return m_wall_right_voice; }
     /* The appearance cue's one-shots, and its preview's; empty when its
      * sound was missing. */
     std::span<const int> appearance_voices() const { return m_appearance_pool.voices(); }
@@ -130,8 +135,7 @@ public:
     /* How far the snapshot's casts search (a11y_game_match_state): past
      * each end of the floor below you, as the ledge warning's settings hold
      * it; above you, the farther of the platform-above and ceiling cues'
-     * ranges; beside you, for now the provisional reach in
-     * match_cues.cpp. */
+     * ranges; beside you, the wall cue's range. */
     A11yMatchSearch search() const;
     /* Position cues follow the camera, for positional sound effects on the
      * stage to pan as the position cues do. */
@@ -147,6 +151,7 @@ private:
         platform,
         platform_above,
         ceiling,
+        wall,
         appearance,
         item_position
     };
@@ -227,6 +232,14 @@ private:
 
         AboveCueMapping mapping() const;
     };
+    struct WallValues {
+        Number range;
+        Number pan_floor;
+        Number level_floor; /* % */
+        Number interval;
+
+        WallMapping mapping() const;
+    };
 
     static StageValues add_stage_values(ValueGroup group);
     static YourValues add_your_values(ValueGroup group);
@@ -238,6 +251,7 @@ private:
     static PlatformValues add_platform_values(ValueGroup group);
     static AboveCueValues add_above_values(
         ValueGroup group, const std::string& name, const AboveCueMapping& defaults);
+    static WallValues add_wall_values(ValueGroup group);
     /* Both above cues' values, with the hold they share. */
     AboveMapping above_mapping() const;
     /* The preview of the cue with this id, none for an unknown one. */
@@ -257,10 +271,11 @@ private:
      * in the menus: each cue registers its group and its values; the value
      * both position cues share after the opponent's position cue, so its
      * row sits beside theirs; the platform cue after the ledge warning,
-     * then the platform-above cue, the ceiling cue and the hold those two
-     * share, the cues of the stage around you together; the item's
-     * position cue after the item appearance cue, then the item cues'
-     * frame last, so Items relative to you follows both item cues' rows. */
+     * then the platform-above cue, the ceiling cue, the hold those two
+     * share and the wall cue, the cues of the stage around you together;
+     * the item's position cue after the item appearance cue, then the item
+     * cues' frame last, so Items relative to you follows both item cues'
+     * rows. */
     CueGroup m_your_cue;
     YourValues m_your;
     CueGroup m_opponent_cue;
@@ -280,6 +295,8 @@ private:
     AboveCueValues m_ceiling;
     Number m_above_hold;
     AboveCues m_above_cues;
+    CueGroup m_wall_cue;
+    WallValues m_wall;
     CueGroup m_appearance_cue;
     NewItems m_new_items;
     AppearanceCue m_appearance;
@@ -302,6 +319,8 @@ private:
     int m_platform_voice;
     int m_platform_above_voice;
     int m_ceiling_voice;
+    int m_wall_left_voice;
+    int m_wall_right_voice;
     int m_tick = 0;
     PreviewVoices m_preview_voices;
     Preview m_preview = Preview::none;

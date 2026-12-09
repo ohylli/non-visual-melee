@@ -13,6 +13,9 @@ What changed in each release of Non-Visual Melee, newest first.
   higher knock for a platform you could jump up onto, a dull thud for solid
   stage that would stop your jump, each louder the nearer it is. Their
   switches, volumes and previews follow the platform cue's.
+- **Wall cue.** A dry knock on the side of a wall beside you, on the ground
+  or in the air, louder and nearer the middle the closer the wall is. Its
+  switch, volume and preview follow the ceiling cue's.
 
 ## 0.3.0 (2026-12-07)
 

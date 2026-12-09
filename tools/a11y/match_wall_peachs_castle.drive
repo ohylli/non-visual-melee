@@ -1,0 +1,39 @@
+# The wall cue in the debug VS match on Princess Peach's Castle: Link
+# (player 1) against Mario (player 2), a human slot with no input. Link
+# starts on the left side platform; a walk right takes him off it onto the
+# castle's roof and towards the tower, whose first step rises 24 units
+# from the roof at x -20.7. The roof's floor ends at the step's wall, so
+# the ledge warning stays silent on the right and the right wall cue
+# speaks instead, louder as he nears it; a pause at the step shows it
+# near. run_level.py fails the run on any right ledge warning.
+# Run from Git Bash with the debug match switches (4 is Princess Peach's
+# Castle), cues on:
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=4 \
+#     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_wall_peachs_castle.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# At GO, on the left side platform.
+wait 'cue your position start ' 60
+wait 'cue platform start ' 5
+sleep 1
+
+# Right, off the platform onto the roof: the step's wall comes within
+# range ahead.
+press Right 150
+wait 'cue wall right start pan 0\.\d+ pitch 1\.00 gain 0\.\d+ interval 0\.300$' 5
+sleep 0.5
+
+# On to the foot of the step: a pause shows the wall near, and no ledge
+# warning on that side.
+press Right 150
+sleep 0.8
+press Start
+wait 'cue your position stop '
+wait 'cue wall right stop pan 0\.[0-3]\d pitch 1\.00 gain (0\.9\d|1\.00) interval 0\.300$' 2
+sleep 0.5
+press Start
+wait 'cue wall right start '
+sleep 1

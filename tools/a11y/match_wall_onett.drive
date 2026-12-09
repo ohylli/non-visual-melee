@@ -1,0 +1,52 @@
+# The wall cue in the debug VS match on Onett: Link (player 1) against
+# Mario (player 2), a human slot with no input. Player 1 starts on the
+# awning beside the Drugstore, whose right face rises 22 units above the
+# awning and 44 above the street, about 11 units to the left of Link's
+# collision box: at GO the left wall cue starts there. A Left press brings
+# him nearer, which a pause shows by a louder, more central stop. Down
+# drops him through the awning to the street, where the same wall rises
+# from the floor beside him: the cue sounds on without a break, which
+# run_level.py checks by its counts, and a pause on the street shows it.
+# The awning's left end runs into the Drugstore, and the ledge warning
+# takes it for deadly (nothing below it inside the building), so it sounds
+# beside the wall cue on the awning: the ledge warning's, left for its own
+# issue.
+# Run from Git Bash with the debug match switches (9 is Onett), cues on:
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=9 \
+#     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_wall_onett.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# At GO, on the awning: the wall on the left, a little over a third into
+# the range.
+wait 'cue your position start ' 60
+wait 'cue wall left start pan -0\.4\d pitch 1\.00 gain 0\.7\d interval 0\.300$' 5
+absent 'cue wall right'
+sleep 1
+
+# A Left press: nearer the wall, louder and nearer the centre.
+press Left 100
+sleep 0.8
+press Start
+wait 'cue your position stop pan -0\.\d+ pitch 0\.9\d '
+wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00) interval 0\.300$' 2
+sleep 0.5
+press Start
+wait 'cue wall left start '
+sleep 0.5
+
+# Down drops him through the awning to the street: the wall cue sounds
+# on as he falls, the wall now rising from the floor beside him; a pause
+# on the street, lower down, shows it still near.
+press Down 100
+wait 'cue platform stop ' 2
+sleep 1.5
+press Start
+wait 'cue your position stop pan -0\.\d+ pitch 0\.8\d '
+wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00) interval 0\.300$' 2
+sleep 0.5
+press Start
+wait 'cue wall left start '
+sleep 1

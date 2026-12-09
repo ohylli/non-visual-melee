@@ -59,6 +59,17 @@ Sound wood_sound(float hz);
  * on every run. */
 Sound thud_sound();
 
+/* A dry knock of noise, the wall cue's placeholder sound (primer
+ * docs/a11y/cues.md, "The wall cue"): a burst of noise band-passed broadly
+ * around 1.2 kHz, rising in a millisecond and dying away within a few
+ * hundredths of a second, so it is heard as a tap on something hard. Noise
+ * and no tone, it sets itself apart from every tonal cue whatever their
+ * pitch, the ledge warning's chord above all (a wall is safe, a ledge
+ * deadly), and from the ceiling cue's low, muffled thud by being bright and
+ * short; a broad band gives the pan clear onsets to place. 60 ms after
+ * kLeadInSeconds, peaking at 0.9 of full scale, the same on every run. */
+Sound knock_sound();
+
 /* A sound from a file, its path UTF-8: WAV, FLAC or MP3, any rate and
  * channel count, decoded by miniaudio to mono at kCueRate, with kLeadInSeconds
  * before it, as tools/a11y/prepare_sounds.py leaves files without. Empty when

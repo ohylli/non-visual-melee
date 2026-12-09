@@ -3,9 +3,9 @@
 # by Enter, every row read and round to the first, Cue volume a step down
 # and back, Up past its first row to Stage sounds, Items relative to you
 # and on to Preview item's position cue, played, on up to Preview item
-# appearance cue, Preview ceiling cue, Preview platform-above cue and
-# Preview platform cue, each played, and on up to Ledge warning distance,
-# a step up and back, Preview ledge warning played to its end, pressed
+# appearance cue, Preview wall cue, Preview ceiling cue, Preview
+# platform-above cue and Preview platform cue, each played, and on up to
+# Ledge warning distance, a step up and back, Preview ledge warning played to its end, pressed
 # again and stopped by Left, which goes back to the opening row; Match announcement settings
 # opened by Right, every row read and round, Your damage a step to
 # Thresholds and back; Voice settings inside it opened by Enter, every row
@@ -122,6 +122,12 @@ wait '"Ceiling cue volume, slider, 100%\. Left and right to adjust\. The loudnes
 key Down
 wait '"Preview ceiling cue: Play, button\. Plays a short sample of the ceiling cue, as it sounds in a match\."$'
 key Down
+wait '"Wall cue, On, Left and right to change\. A knock on the left or right while a wall is beside you, on the ground or in the air, louder and closer to the centre the nearer it is\."$'
+key Down
+wait '"Wall cue volume, slider, 100%\. Left and right to adjust\. The loudness of the wall cue, under the cue volume\."$'
+key Down
+wait '"Preview wall cue: Play, button\. Plays a short sample of the wall cue, as it sounds in a match\."$'
+key Down
 wait '"Item appearance cue, On, Left and right to change\. A sound where an item appears in a match: from you or, with Items relative to you off, on the stage\."$'
 key Down
 wait '"Item appearance cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item appearance cue, under the cue volume\."$'
@@ -185,6 +191,17 @@ wait '\[a11y\] cue preview: item_appearance$'
 wait '\[a11y\] cue item appearance preview 1 play pan -0\.\d+ pitch 1\.00 '
 wait '\[a11y\] cue item appearance preview 1 play pan 0\.\d+ pitch 1\.00 '
 wait '\[a11y\] cue item appearance preview 1 play pan 0\.00 pitch 1\.\d+ '
+
+# Up three more to Preview wall cue: played to its end, knocks nearing on
+# the left from its level floor to full, then on the right.
+key Up Up Up
+wait '"Preview wall cue: Play, button\. '
+key Return
+wait '\[a11y\] cue preview: wall_cue$'
+wait '\[a11y\] cue wall left preview start pan -1\.00 pitch 1\.00 gain 0\.30 interval 0\.300$'
+wait '\[a11y\] cue wall left preview stop '
+wait '\[a11y\] cue wall right preview start pan 1\.00 pitch 1\.00 gain 0\.30 interval 0\.300$'
+wait '\[a11y\] cue wall right preview stop pan 0\.10 pitch 1\.00 gain 1\.00 '
 
 # Up three more to Preview ceiling cue: played to its end, centred thuds at
 # its pace, rising from its level floor.

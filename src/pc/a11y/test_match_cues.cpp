@@ -14,9 +14,12 @@
  * register after it with the hold they share, their sounds short, the
  * search above you reaching the farther of their ranges, each sounding for
  * its own kind of thing above you, the one giving way to the other at once,
- * and their previews rising; the item appearance cue registers after the
- * ceiling cue, plays a one-shot where each new item comes in, a burst on
- * voices of its own, nothing for an item there at GO, held through a
+ * and their previews rising; the wall cue registers after their hold, its
+ * knock short, bright noise, the search beside you reaching its range,
+ * sounding on each side, the two sides' pulses alternating, silent while
+ * hanging on a ledge, and its preview nearing a wall on the left, then on
+ * the right; the item appearance cue registers after the wall cue, plays a one-shot where each new
+ * item comes in, a burst on voices of its own, nothing for an item there at GO, held through a
  * pause, and silent with its switch off; the item's position cue registers
  * after it and the item cues' frame last, and the item's position cue
  * follows the nearest loose item, moving to a nearer one without
@@ -188,7 +191,7 @@ void both_cues_register_and_fit() {
     Fixture f;
     assert(f.match_cues.your_voice() >= 0 && f.match_cues.opponent_voice() >= 0);
     const auto& groups = f.model.groups();
-    assert(groups.size() == 13);
+    assert(groups.size() == 14);
     assert(groups[1].id == "your_position" && groups[2].id == "opponent_position");
     assert(groups[2].title == "Opponent's position cue");
     /* After both, the value they share, one switch for both pans. */
@@ -324,6 +327,9 @@ void the_menus_rows_are_the_specs_rows() {
                         "ceiling_cue.on Ceiling cue",
                         "ceiling_cue.volume Ceiling cue volume",
                         "preview ceiling_cue Preview ceiling cue",
+                        "wall_cue.on Wall cue",
+                        "wall_cue.volume Wall cue volume",
+                        "preview wall_cue Preview wall cue",
                         "item_appearance.on Item appearance cue",
                         "item_appearance.volume Item appearance cue volume",
                         "preview item_appearance Preview item appearance cue",
@@ -423,9 +429,11 @@ void the_ledge_warning_registers_after_the_gap_warning() {
     assert(f.match_cues.search().above_height == 70.0f);
     f.model.set(*ceiling, 20.0f);
     assert(f.match_cues.search().above_height == 30.0f);
-    /* Beside you, until the wall cue hands in its own range, Onett's wall,
-     * 13 beside the awning, is within. */
-    assert(f.match_cues.search().wall_range > 13.0f);
+    /* Beside you, the wall cue's range, following its setting. */
+    const a11y::NamedValue* wall = f.model.find("wall_cue.range");
+    assert(f.match_cues.search().wall_range == wall->default_value);
+    f.model.set(*wall, 45.0f);
+    assert(f.match_cues.search().wall_range == 45.0f);
 }
 
 /* You on Final Destination's main floor at x, both its ends deadly, the
@@ -661,7 +669,7 @@ std::vector<float> preview_frames(
 void every_switch_off(Fixture& f) {
     for (const char* key : {"cues.on", "your_position.on", "opponent_position.on", "gap_warning.on",
              "ledge_warning.on", "platform_cue.on", "platform_above_cue.on", "ceiling_cue.on",
-             "item_appearance.on", "item_position.on"})
+             "wall_cue.on", "item_appearance.on", "item_position.on"})
     {
         f.model.set(*f.model.find(key), 0.0f);
     }
@@ -861,9 +869,9 @@ void the_item_cues_register_in_their_places() {
     const auto& groups = f.model.groups();
     /* The frame both item cues share, after both: its switch shown, its
      * distances tuning values starting at the opponent's. */
-    assert(groups[12].id == "item_cues" && groups[12].title == "Item cues");
+    assert(groups[13].id == "item_cues" && groups[13].title == "Item cues");
     std::vector<std::string> keys;
-    for (const a11y::NamedValue* named : groups[12].values) {
+    for (const a11y::NamedValue* named : groups[13].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"item_cues.relative", "item_cues.pitch_range",
@@ -882,11 +890,11 @@ void the_item_cues_register_in_their_places() {
         assert(ours->shown == (std::string(name) == "side_distance"));
         assert(ours->default_value == theirs->default_value);
     }
-    /* The item appearance cue after the above cues, its pool and its
+    /* The item appearance cue after the wall cue, its pool and its
      * preview's twins. */
-    assert(groups[10].id == "item_appearance" && groups[10].title == "Item appearance cue");
+    assert(groups[11].id == "item_appearance" && groups[11].title == "Item appearance cue");
     keys.clear();
-    for (const a11y::NamedValue* named : groups[10].values) {
+    for (const a11y::NamedValue* named : groups[11].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{
@@ -1065,9 +1073,9 @@ void the_appearance_preview_plays_left_right_and_above() {
 void the_item_position_cue_registers_after_the_appearance_cue() {
     Fixture f;
     const auto& groups = f.model.groups();
-    assert(groups[11].id == "item_position" && groups[11].title == "Item's position cue");
+    assert(groups[12].id == "item_position" && groups[12].title == "Item's position cue");
     std::vector<std::string> keys;
-    for (const a11y::NamedValue* named : groups[11].values) {
+    for (const a11y::NamedValue* named : groups[12].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"item_position.on", "item_position.volume",
@@ -1519,6 +1527,183 @@ void the_above_previews_rise_to_full() {
     }
 }
 
+void the_wall_cue_registers_after_the_above_cues_hold() {
+    Fixture f;
+    assert(f.match_cues.wall_left_voice() >= 0 && f.match_cues.wall_right_voice() >= 0);
+    assert(f.match_cues.preview_voices().wall_left >= 0);
+    assert(f.match_cues.preview_voices().wall_right >= 0);
+    const auto& groups = f.model.groups();
+    assert(groups[10].id == "wall_cue" && groups[10].title == "Wall cue");
+    std::vector<std::string> keys;
+    for (const a11y::NamedValue* named : groups[10].values) {
+        keys.push_back(named->key);
+    }
+    assert((keys == std::vector<std::string>{"wall_cue.on", "wall_cue.volume", "wall_cue.boost",
+                        "wall_cue.range", "wall_cue.pan_floor", "wall_cue.level_floor",
+                        "wall_cue.interval"}));
+    /* On by default; its range, pan floor, level floor and pace tuning
+     * values. */
+    assert(f.model.find("wall_cue.on")->default_value == 1.0f);
+    assert(f.model.find("wall_cue.on")->description.starts_with("A knock on the left or right"));
+    assert(f.model.find("wall_cue.boost")->default_value == 1.6f);
+    const a11y::WallMapping defaults;
+    const a11y::NamedValue* range = f.model.find("wall_cue.range");
+    assert(range->unit == "units" && range->default_value == defaults.range);
+    assert(f.model.find("wall_cue.pan_floor")->default_value == defaults.pan_floor);
+    const a11y::NamedValue* floor = f.model.find("wall_cue.level_floor");
+    assert(floor->unit == "%" && floor->default_value == std::round(defaults.level_floor * 100.0f));
+    const a11y::NamedValue* interval = f.model.find("wall_cue.interval");
+    assert(interval->unit == "s" && interval->default_value == defaults.interval);
+    assert(interval->min == a11y::kWallFastestInterval);
+    for (const char* name : {"boost", "range", "pan_floor", "level_floor", "interval"}) {
+        assert(!f.model.find(std::string("wall_cue.") + name)->shown);
+    }
+    /* Every voice found room in the engine, the wall's and their twins the
+     * last of it. */
+    a11y::CueEngine engine{a11y::CueEngineOptions{true, "", ""}};
+    a11y::ValueModel model;
+    a11y::CueSettings cues{model};
+    s_lines.clear();
+    a11y::MatchCues all{cues, engine, test_sounds()};
+    assert(count_logged_starting("[a11y] cue ") == 0);
+}
+
+/* The knock: the lead-in's silence, then a short burst peaking at 0.9 and
+ * ending in silence, inside the fastest pace, damped, noise rather than a
+ * tone, and the same on every call. */
+void the_wall_knock_is_short_damped_noise() {
+    const a11y::Sound knock = a11y::knock_sound();
+    const std::size_t lead = static_cast<std::size_t>(a11y::kLeadInSeconds * a11y::kCueRate);
+    assert(knock.seconds() < a11y::kWallFastestInterval);
+    assert(knock.samples.size() > lead);
+    assert(std::all_of(knock.samples.begin(),
+        knock.samples.begin() + static_cast<std::ptrdiff_t>(lead),
+        [](float sample) { return sample == 0.0f; }));
+    float loudest = 0.0f;
+    for (float sample : knock.samples) {
+        loudest = std::max(loudest, std::fabs(sample));
+    }
+    assert(std::fabs(loudest - 0.9f) < 1e-3f);
+    assert(std::fabs(knock.samples.back()) < 1e-3f);
+    const std::size_t middle = lead + (knock.samples.size() - lead) / 2;
+    double first = 0.0;
+    double second = 0.0;
+    for (std::size_t i = lead; i < knock.samples.size(); ++i) {
+        const double energy = static_cast<double>(knock.samples[i]) * knock.samples[i];
+        (i < middle ? first : second) += energy;
+    }
+    assert(first > second * 4.0);
+    /* Bright: more sign changes than the ledge chord's 880 Hz would make
+     * over its length. */
+    int crossings = 0;
+    for (std::size_t i = lead + 1; i < knock.samples.size(); ++i) {
+        crossings += (knock.samples[i - 1] < 0.0f) != (knock.samples[i] < 0.0f);
+    }
+    assert(crossings > static_cast<int>(2.0 * 880.0 * (knock.seconds() - a11y::kLeadInSeconds)));
+    assert(a11y::knock_sound().samples == knock.samples);
+}
+
+/* You on the main floor with a wall this far to your left and, unless
+ * negative, one this far to your right. */
+A11yMatchState between_walls(float left, float right) {
+    A11yMatchState match = match_with(1, 60.0f);
+    match.below = A11yFloorBelow{true, 1, 0.0f};
+    match.wall_left = A11yWall{true, 48, left, -left - 5.0f, 5.0f};
+    match.wall_right.line = -1;
+    if (right >= 0.0f) {
+        match.wall_right = A11yWall{true, 30, right, right + 5.0f, 5.0f};
+    }
+    return match;
+}
+
+void the_wall_cue_sounds_on_each_side_alternating() {
+    Fixture f;
+    f.model.set(*f.model.find("your_position.on"), 0.0f);
+    f.model.set(*f.model.find("opponent_position.on"), 0.0f);
+    f.cues.apply(f.engine);
+    const int left = f.match_cues.wall_left_voice();
+    const int right = f.match_cues.wall_right_voice();
+    /* Halfway into the range on the left. */
+    f.match_cues.tick(between_walls(15.0f, -1.0f));
+    assert(f.engine.playing(left) && !f.engine.playing(right));
+    assert(count_logged_starting(
+               "[a11y] cue wall left start pan -0.55 pitch 1.00 gain 0.65 interval 0.300") == 1);
+    /* Nearer: only its targets change. */
+    f.match_cues.tick(between_walls(5.0f, -1.0f));
+    assert(count_logged_starting("[a11y] cue wall left start") == 1);
+    /* Out of range: it stops. */
+    f.match_cues.tick(between_walls(40.0f, -1.0f));
+    assert(!f.engine.playing(left));
+    assert(count_logged_starting("[a11y] cue wall left stop") == 1);
+    render(f.engine, 0.1f);
+    /* Between two walls, both started on one tick: the right waits half
+     * an interval, so the knocks alternate, a side every 0.15 s. */
+    f.match_cues.tick(between_walls(0.0f, 0.0f));
+    assert(f.engine.playing(left) && f.engine.playing(right));
+    std::vector<float> out = render(f.engine, 1.0f);
+    std::vector<double> at = onsets(out);
+    assert(at.size() == 7);
+    for (std::size_t i = 1; i < at.size(); ++i) {
+        assert(std::fabs(at[i] - at[i - 1] - 0.15) < 0.002);
+    }
+    /* Each side's knock on its own side: the first on the left. */
+    double l = 0.0;
+    double r = 0.0;
+    const std::vector<float> first(out.begin(), out.begin() + a11y::kCueRate * 2 / 10);
+    energy(first, 0.0, l, r);
+    assert(l > r * 1.2);
+    /* Grabbing a ledge stops both. */
+    A11yMatchState hanging = between_walls(4.0f, -1.0f);
+    hanging.you.airborne = true;
+    hanging.you.on_ledge = true;
+    f.match_cues.tick(hanging);
+    assert(!f.engine.playing(left) && !f.engine.playing(right));
+    /* The port menu's silence stops them too; the next tick starts again. */
+    f.match_cues.tick(between_walls(4.0f, -1.0f));
+    assert(f.engine.playing(left));
+    f.match_cues.silence();
+    assert(!f.engine.playing(left));
+    f.match_cues.tick(between_walls(4.0f, -1.0f));
+    assert(f.engine.playing(left));
+}
+
+void the_wall_preview_nears_on_the_left_then_the_right() {
+    Fixture f;
+    every_switch_off(f);
+    a11y::Clock::time_point now{};
+    constexpr double kLead = 0.012;
+    assert(f.match_cues.preview("wall_cue", now));
+    assert(count_logged_starting("[a11y] cue wall left preview start pan -1.00 pitch 1.00 "
+                                 "gain 0.30 interval 0.300") == 1);
+    std::vector<float> out = preview_frames(f, now, 2.5);
+    /* Three knocks on the left, a pause, three on the right, each side's
+     * louder each time. */
+    const std::vector<double> expected = {
+        kLead, 0.3 + kLead, 0.6 + kLead, 1.2 + kLead, 1.5 + kLead, 1.8 + kLead};
+    assert(onsets_near(onsets(out), expected));
+    for (std::size_t side = 0; side < 2; ++side) {
+        double before = 0.0;
+        for (std::size_t i = 0; i < 3; ++i) {
+            const double at = expected[side * 3 + i];
+            const double peak = peak_of(out, at, at + 0.1);
+            assert(peak > before);
+            before = peak;
+        }
+    }
+    double left = 0.0;
+    double right = 0.0;
+    const std::vector<float> first(out.begin(), out.begin() + a11y::kCueRate * 2);
+    energy(first, 0.0, left, right);
+    assert(left > right * 1.2);
+    energy(out, 1.1, left, right);
+    assert(right > left * 1.2);
+    assert(!f.match_cues.previewing());
+    assert(count_logged_starting("[a11y] cue wall left preview stop") == 1);
+    assert(count_logged_starting("[a11y] cue wall right preview stop pan 0.10 pitch 1.00 "
+                                 "gain 1.00") == 1);
+    assert(count_logged_starting("[a11y] cue wall left start") == 0);
+}
+
 int main() {
     both_cues_register_and_fit();
     the_gap_warning_registers_after_the_position_cues();
@@ -1534,6 +1719,10 @@ int main() {
     the_ceiling_thud_is_short_low_and_damped();
     the_above_cues_sound_for_their_own_kind_and_give_way();
     the_above_previews_rise_to_full();
+    the_wall_cue_registers_after_the_above_cues_hold();
+    the_wall_knock_is_short_damped_noise();
+    the_wall_cue_sounds_on_each_side_alternating();
+    the_wall_preview_nears_on_the_left_then_the_right();
     the_item_cues_register_in_their_places();
     a_new_item_plays_where_it_came_in();
     a_burst_plays_on_voices_of_its_own();

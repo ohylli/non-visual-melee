@@ -40,6 +40,15 @@ struct LedgeMapping {
     float level_floor = 0.5f;
 };
 
+/* The ledge warning's mapping from a distance beside you, which the wall
+ * cue copies: a voice on one side (-1 left, 1 right) for something the
+ * given distance away, none beyond `range`. Pan fully to that side at the
+ * range, towards the centre down to `pan_floor` at no distance; gain from
+ * `level_floor` at the range to full at no distance; both linear. At the
+ * given pace and the cue's own pitch. */
+std::optional<VoiceTargets> beside_targets(
+    float distance, int side, float range, float pan_floor, float level_floor, float interval);
+
 /* The ledge warning's two voices this tick, each none while silent. */
 struct LedgeTargets {
     std::optional<VoiceTargets> left;

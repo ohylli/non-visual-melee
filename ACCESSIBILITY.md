@@ -152,6 +152,13 @@ settings.
   at the start on Yoshi's Island or the stage's underside as you recover
   from below it. Only the nearest thing above you counts, so you hear one
   of the two above cues at a time, never both.
+- **Wall cue.** A dry knock on the side of a wall beside you, on the ground
+  or in the air, louder and nearer the middle as you get closer to it, such
+  as the Drugstore's wall beside you at the start on Onett, a step of the
+  tower on Princess Peach's Castle, or the stage's side as you recover
+  below it. At a step up, where the floor meets a wall rising from it, you
+  hear the knock and no ledge warning. While you hang from a ledge it
+  stays silent.
 - **Item appearance cue.** A sound where each item appears, from you by
   default: panned to the side it is on and higher in pitch when it is
   above you. With Items relative to you off, it pans and pitches with

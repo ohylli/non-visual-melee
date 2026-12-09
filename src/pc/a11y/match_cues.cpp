@@ -23,13 +23,9 @@ constexpr std::string_view kLedgeId = "ledge_warning";
 constexpr std::string_view kPlatformId = "platform_cue";
 constexpr std::string_view kPlatformAboveId = "platform_above_cue";
 constexpr std::string_view kCeilingId = "ceiling_cue";
+constexpr std::string_view kWallId = "wall_cue";
 constexpr std::string_view kAppearanceId = "item_appearance";
 constexpr std::string_view kItemPositionId = "item_position";
-
-/* How far beside you the snapshot searches, until the wall cue hands in
- * its own range (issue 04 of .scratch/platform-wall-ceiling-cues/):
- * reaching Onett's Drugstore wall from player 1's start, 13 to the left. */
-constexpr float kProvisionalWallRange = 30.0f;
 
 /* A short click lifted under its volume to sit level with held tones. */
 constexpr float kYourBoost = 2.0f;
@@ -46,6 +42,10 @@ constexpr float kPlatformBoost = 1.0f;
  * the same level. Neither yet tuned by ear. */
 constexpr float kPlatformAboveBoost = 1.0f;
 constexpr float kCeilingBoost = 2.0f;
+/* The wall cue's knock, short noise with less energy than a held chord at
+ * the same peak, lifted as the ledge warning's chord is; not yet tuned by
+ * ear. */
+constexpr float kWallBoost = 1.6f;
 /* A prepared file peaks just under full scale (prepare_sounds.py): the
  * appearance sound lifted as tuned by ear beside the others, the item's
  * position cue not yet. */
@@ -228,6 +228,20 @@ VoiceSpec above_spec(const char* name, int cue, Sound sound) {
     return voice;
 }
 
+/* A wall cue voice, one a side, alternating as the ledge warning's do:
+ * between two walls both sound with the same knock at the same pace. */
+VoiceSpec wall_voice(const char* name, int cue, int alternates_with = -1) {
+    VoiceSpec voice;
+    voice.name = name;
+    voice.cue = cue;
+    voice.sound = knock_sound();
+    voice.mode = VoiceMode::pulsed;
+    voice.fastest_interval = kWallFastestInterval;
+    voice.lowest_pitch = 1.0f;
+    voice.alternates_with = alternates_with;
+    return voice;
+}
+
 /* The pitches the widest pitch range reaches, half of it down and half up:
  * the position cues and the item cues are held to them, and their sounds'
  * copies span them. */
@@ -332,6 +346,11 @@ PlatformMapping MatchCues::PlatformValues::mapping() const {
 
 AboveCueMapping MatchCues::AboveCueValues::mapping() const {
     return AboveCueMapping{range.value(), level_floor.value() / 100.0f, interval.value()};
+}
+
+WallMapping MatchCues::WallValues::mapping() const {
+    return WallMapping{
+        range.value(), pan_floor.value(), level_floor.value() / 100.0f, interval.value()};
 }
 
 AboveMapping MatchCues::above_mapping() const {
@@ -535,6 +554,27 @@ MatchCues::AboveCueValues MatchCues::add_above_values(
     };
 }
 
+MatchCues::WallValues MatchCues::add_wall_values(ValueGroup group) {
+    const WallMapping defaults;
+    return WallValues{
+        group.add_number(NumberSpec{"range", "Wall cue range",
+            "How far from your side a wall starts to sound, in stage units; also how far beside "
+            "you the search for walls goes. Onett's Drugstore wall is about 11 units from player "
+            "1's start.",
+            "units", defaults.range, 5.0f, 100.0f, 1.0f}),
+        group.add_number(NumberSpec{"pan_floor", "Pan floor",
+            "How far to the side the knock sounds with the wall touching you; at the range it is "
+            "fully to that side.",
+            "", defaults.pan_floor, 0.0f, 1.0f, 0.05f}),
+        group.add_number(NumberSpec{"level_floor", "Level floor",
+            "How loud the knock starts at the range; touching the wall it is full.", "%",
+            std::round(defaults.level_floor * 100.0f), 0.0f, 100.0f, 5.0f}),
+        group.add_number(NumberSpec{"interval", "Wall cue interval",
+            "Time between the knocks, the same at every distance.", "s", defaults.interval,
+            kWallFastestInterval, 3.0f, 0.05f}),
+    };
+}
+
 MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds sounds)
     : m_engine(engine),
       m_your_cue(settings.add_cue(std::string(kYourId), "Your position cue",
@@ -584,6 +624,11 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
                   "above you is gone, so it does not stutter under a platform's end. A tick is a "
                   "sixtieth of a second.",
                   "ticks", static_cast<float>(AboveMapping{}.hold_ticks), 0.0f, 60.0f, 1.0f})),
+      m_wall_cue(settings.add_cue(std::string(kWallId), "Wall cue",
+          "A knock on the left or right while a wall is beside you, on the ground or in the air, "
+          "louder and closer to the centre the nearer it is.",
+          kWallBoost)),
+      m_wall(add_wall_values(m_wall_cue.group)),
       m_appearance_cue(settings.add_cue(std::string(kAppearanceId), "Item appearance cue",
           "A sound where an item appears in a match: from you or, with Items relative to you "
           "off, on the stage.",
@@ -618,6 +663,10 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     m_platform_above_voice = m_engine.add_voice(platform_above);
     VoiceSpec ceiling = above_spec("ceiling", m_ceiling_cue.values.cue, thud_sound());
     m_ceiling_voice = m_engine.add_voice(ceiling);
+    VoiceSpec wall_left = wall_voice("wall left", m_wall_cue.values.cue);
+    m_wall_left_voice = m_engine.add_voice(wall_left);
+    VoiceSpec wall_right = wall_voice("wall right", m_wall_cue.values.cue, m_wall_left_voice);
+    m_wall_right_voice = m_engine.add_voice(wall_right);
     m_preview_voices.your = m_engine.add_voice(preview_of(std::move(your)));
     m_preview_voices.opponent = m_engine.add_voice(preview_of(std::move(opponent)));
     m_preview_voices.gap = m_engine.add_voice(preview_of(std::move(gap)));
@@ -626,6 +675,8 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     m_preview_voices.platform = m_engine.add_voice(preview_of(std::move(platform)));
     m_preview_voices.platform_above = m_engine.add_voice(preview_of(std::move(platform_above)));
     m_preview_voices.ceiling = m_engine.add_voice(preview_of(std::move(ceiling)));
+    m_preview_voices.wall_left = m_engine.add_voice(preview_of(std::move(wall_left)));
+    m_preview_voices.wall_right = m_engine.add_voice(preview_of(std::move(wall_right)));
     m_appearance_seconds = sounds.item_appearance.seconds();
     VoiceSpec appearance =
         appearance_voice(m_appearance_cue.values.cue, shifted_copies(sounds.item_appearance));
@@ -652,7 +703,7 @@ A11yMatchSearch MatchCues::search() const {
      * stage, which only reaches further. */
     const AboveMapping above = above_mapping();
     search.above_height = std::max(above.platform.range, above.ceiling.range);
-    search.wall_range = kProvisionalWallRange;
+    search.wall_range = m_wall.range.value();
     return search;
 }
 
@@ -670,7 +721,8 @@ void MatchCues::play(int voice, const std::optional<VoiceTargets>& targets) {
 void MatchCues::silence() {
     /* The match's voices alone: a preview plays on over a silent match. */
     for (int voice : {m_your_voice, m_opponent_voice, m_gap_voice, m_ledge_left_voice,
-             m_ledge_right_voice, m_platform_voice, m_platform_above_voice, m_ceiling_voice})
+             m_ledge_right_voice, m_platform_voice, m_platform_above_voice, m_ceiling_voice,
+             m_wall_left_voice, m_wall_right_voice})
     {
         play(voice, std::nullopt);
     }
@@ -733,6 +785,9 @@ MatchCues::Preview MatchCues::preview_named(std::string_view id) {
     if (id == kCeilingId) {
         return Preview::ceiling;
     }
+    if (id == kWallId) {
+        return Preview::wall;
+    }
     if (id == kAppearanceId) {
         return Preview::appearance;
     }
@@ -759,7 +814,7 @@ void MatchCues::stop_preview(Clock::time_point now) {
     const PreviewVoices& v = m_preview_voices;
     bool stopped = false;
     for (int voice : {v.your, v.opponent, v.gap, v.ledge_left, v.ledge_right, v.platform,
-             v.platform_above, v.ceiling, v.item_position})
+             v.platform_above, v.ceiling, v.wall_left, v.wall_right, v.item_position})
     {
         if (voice >= 0 && m_engine.playing(voice)) {
             m_engine.stop(voice);
@@ -836,6 +891,13 @@ void MatchCues::preview_frame(Clock::time_point now) {
             return;
         }
         break;
+    case Preview::wall:
+        if (std::optional<WallTargets> wall = wall_cue_preview(seconds, m_wall.mapping())) {
+            play(v.wall_left, wall->left);
+            play(v.wall_right, wall->right);
+            return;
+        }
+        break;
     case Preview::appearance:
         if (appearance_preview_frame(seconds, pan_to_camera)) {
             return;
@@ -898,6 +960,9 @@ void MatchCues::tick(const A11yMatchState& match) {
     const AboveTargets above = m_above_cues.tick(match, above_mapping());
     play(m_platform_above_voice, above.platform);
     play(m_ceiling_voice, above.ceiling);
+    const WallTargets wall = wall_cue(match, m_wall.mapping());
+    play(m_wall_left_voice, wall.left);
+    play(m_wall_right_voice, wall.right);
     if (match.running) {
         m_engine.trace_tick(m_tick++);
     }

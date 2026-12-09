@@ -1,0 +1,52 @@
+# The wall cue in a ledge hang, in the debug VS match on Battlefield: Link
+# (player 1) against Mario (player 2), a human slot with no input. Link
+# runs off the right edge, turns, jumps and drifts back under the ledge,
+# and grabs it as he falls (issue 01 of .scratch/platform-wall-ceiling-
+# cues/). Falling past the stage's side the left wall cue may sound for a
+# tick or two; hanging, the side is always beside him and the wall cue
+# stays silent while the gap warning sounds. Two pauses a second apart,
+# at the same place, show him hanging with the gap warning and no wall
+# cue; run_level.py fails the run on more than one wall cue start.
+# Run from Git Bash with the debug match switches (31 is Battlefield), cues
+# on:
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=31 \
+#     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_wall_ledge_hang.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+wait 'cue your position start pan 0\.00 pitch 0\.93 ' 60
+sleep 1
+
+# Off the right edge, a turn to face the stage, a jump and a drift back
+# under the ledge.
+press Right 700
+sleep 0.8
+press Left 50
+sleep 0.5
+press X 100
+press Right 200
+sleep 0.2
+press Left 120
+wait 'cue gap start ' 3
+sleep 1.5
+
+# Hanging: the gap warning stops at the pause, the wall cue was silent.
+press Start
+wait 'cue your position stop pan 0\.4\d pitch 0\.8\d '
+wait 'cue gap stop ' 2
+absent 'cue wall'
+sleep 0.5
+press Start
+wait 'cue gap start '
+sleep 1
+
+# Still hanging a second later, at the same place.
+press Start
+wait 'cue your position stop pan 0\.4\d pitch 0\.8\d '
+wait 'cue gap stop ' 2
+absent 'cue wall'
+sleep 0.5
+press Start
+wait 'cue gap start '
+sleep 0.5

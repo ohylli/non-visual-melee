@@ -158,6 +158,50 @@ Sound thud_sound() {
     return sound;
 }
 
+Sound knock_sound() {
+    /* The band-pass, a biquad (the Audio EQ Cookbook's, 0 dB peak gain):
+     * a low Q keeps it broad, about an octave either side, so it stays
+     * noise rather than a pitch. */
+    constexpr double kCentreHz = 1200.0;
+    constexpr double kQ = 0.7;
+    constexpr double kDecay = 90.0;
+    constexpr float kSeconds = 0.06f;
+    constexpr float kAttackSeconds = 0.001f;
+    constexpr float kTailSeconds = 0.01f;
+    constexpr float kPeak = 0.9f;
+    const double w = 2.0 * std::numbers::pi * kCentreHz / kCueRate;
+    const double alpha = std::sin(w) / (2.0 * kQ);
+    const double a0 = 1.0 + alpha;
+    const double b0 = alpha / a0;
+    const double b2 = -alpha / a0;
+    const double a1 = -2.0 * std::cos(w) / a0;
+    const double a2 = (1.0 - alpha) / a0;
+    /* A fixed seed, another than the thud's: the same knock on every run. */
+    std::uint32_t seed = 0x9E3779B9u;
+    double x1 = 0.0;
+    double x2 = 0.0;
+    double y1 = 0.0;
+    double y2 = 0.0;
+    Sound sound;
+    sound.samples.resize(static_cast<size_t>(kSeconds * kCueRate));
+    for (size_t i = 0; i < sound.samples.size(); i++) {
+        const double t = static_cast<double>(i) / kCueRate;
+        seed = seed * 1664525u + 1013904223u;
+        const double white = static_cast<double>(seed) / 2147483648.0 - 1.0;
+        const double band = b0 * white + b2 * x2 - a1 * y1 - a2 * y2;
+        x2 = x1;
+        x1 = white;
+        y2 = y1;
+        y1 = band;
+        sound.samples[i] = static_cast<float>(band * std::exp(-kDecay * t));
+    }
+    fade_in(sound, kAttackSeconds);
+    fade_out(sound, kTailSeconds);
+    scale_to_peak(sound, kPeak);
+    lead_in(sound, kLeadInSeconds);
+    return sound;
+}
+
 namespace {
 
 /* The decoded file, or empty with why. Read into memory first, through a
