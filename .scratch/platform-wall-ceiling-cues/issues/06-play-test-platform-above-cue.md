@@ -16,3 +16,12 @@ Spec: `.scratch/platform-wall-ceiling-cues/spec.md`. The maintainer plays Battle
 ## Done when
 
 Each point above is answered in a comment here, the tuning values changed as heard, and what needs more than a value change is filed as an issue of its own.
+
+## Comments
+
+### 2026-12-09, review (agent)
+
+For the play test to hear, from the review of issues 01 to 04:
+
+- **The hold after rising through a platform.** Jumping up through a platform, the platform-above cue sounds on at its last, nearly full gain for the hold (`above_cues.hold`) while the platform is already under you, so a loud pulse can land as you land, beside the platform cue's start. If it is heard as a false "platform above", ending the hold once the held floor is the floor below you is a small change in `above_cues.cpp`.
+- **Battlefield's main floor** has a platform within the cue's range almost everywhere (the side platforms 27 up, the top one 54), so the cue sounds nearly all the time you stand there: part of open question 2's "welcome or tiring", here for this cue.

@@ -172,17 +172,17 @@ Sound chord_sound() {
     return sound;
 }
 
-/* A ledge warning voice, one a side. On a small floor both sides sound at
- * once with the same chord at the same rate; the right one alternates with
- * the left, so the two are heard as two places rather than one sound in
- * the middle. */
-VoiceSpec ledge_voice(const char* name, int cue, int alternates_with = -1) {
+/* A voice of fixed pitch, pulsed no faster than fastest_interval, which
+ * its sound fits: the ledge warning's, the platform, above and wall cues'.
+ * A side's voice alternates with the other side's (alternates_with). */
+VoiceSpec pulsed_voice(
+    const char* name, int cue, Sound sound, float fastest_interval, int alternates_with = -1) {
     VoiceSpec voice;
     voice.name = name;
     voice.cue = cue;
-    voice.sound = chord_sound();
+    voice.sound = std::move(sound);
     voice.mode = VoiceMode::pulsed;
-    voice.fastest_interval = kLedgeInterval;
+    voice.fastest_interval = fastest_interval;
     voice.lowest_pitch = 1.0f;
     voice.alternates_with = alternates_with;
     return voice;
@@ -195,52 +195,12 @@ VoiceSpec ledge_voice(const char* name, int cue, int alternates_with = -1) {
  * own. Played only at its own pitch. */
 constexpr float kPlatformHz = 165.0f;
 
-/* The platform cue's voice: a fixed pitch, pulsed no faster than its
- * pace's lowest setting, which the knock fits. */
-VoiceSpec platform_spec(int cue) {
-    VoiceSpec voice;
-    voice.name = "platform";
-    voice.cue = cue;
-    voice.sound = wood_sound(kPlatformHz);
-    voice.mode = VoiceMode::pulsed;
-    voice.fastest_interval = kPlatformFastestInterval;
-    voice.lowest_pitch = 1.0f;
-    return voice;
-}
-
 /* The platform-above cue's knock, the higher of the platform family's: B3,
  * a fifth above the platform cue's, so the two read as one kind of thing,
  * under you and over you. Below the opponent's pulse at its own pitch, 400
  * Hz, level with you; its second mode, 683 Hz, dies away within a few
  * hundredths of a second, short of the ledge chord's 660 and 880 Hz. */
 constexpr float kPlatformAboveHz = 247.5f;
-
-/* One of the above cues' voices: a fixed pitch, pulsed no faster than the
- * cues' fastest pace, which both sounds fit. */
-VoiceSpec above_spec(const char* name, int cue, Sound sound) {
-    VoiceSpec voice;
-    voice.name = name;
-    voice.cue = cue;
-    voice.sound = std::move(sound);
-    voice.mode = VoiceMode::pulsed;
-    voice.fastest_interval = kAboveFastestInterval;
-    voice.lowest_pitch = 1.0f;
-    return voice;
-}
-
-/* A wall cue voice, one a side, alternating as the ledge warning's do:
- * between two walls both sound with the same knock at the same pace. */
-VoiceSpec wall_voice(const char* name, int cue, int alternates_with = -1) {
-    VoiceSpec voice;
-    voice.name = name;
-    voice.cue = cue;
-    voice.sound = knock_sound();
-    voice.mode = VoiceMode::pulsed;
-    voice.fastest_interval = kWallFastestInterval;
-    voice.lowest_pitch = 1.0f;
-    voice.alternates_with = alternates_with;
-    return voice;
-}
 
 /* The pitches the widest pitch range reaches, half of it down and half up:
  * the position cues and the item cues are held to them, and their sounds'
@@ -649,23 +609,34 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     gap.cue = m_gap_cue.values.cue;
     gap.sound = hum_sound();
     gap.mode = VoiceMode::looped;
-    VoiceSpec ledge_left = ledge_voice("ledge left", m_ledge_cue.values.cue);
+    /* The ledge warning's voices, one a side. On a small floor both sides
+     * sound at once with the same chord at the same rate; the right one
+     * alternates with the left, so the two are heard as two places rather
+     * than one sound in the middle. The wall cue's do the same between two
+     * walls. */
+    VoiceSpec ledge_left =
+        pulsed_voice("ledge left", m_ledge_cue.values.cue, chord_sound(), kLedgeInterval);
     m_your_voice = m_engine.add_voice(your);
     m_opponent_voice = m_engine.add_voice(opponent);
     m_gap_voice = m_engine.add_voice(gap);
     m_ledge_left_voice = m_engine.add_voice(ledge_left);
-    VoiceSpec ledge_right = ledge_voice("ledge right", m_ledge_cue.values.cue, m_ledge_left_voice);
+    VoiceSpec ledge_right = pulsed_voice(
+        "ledge right", m_ledge_cue.values.cue, chord_sound(), kLedgeInterval, m_ledge_left_voice);
     m_ledge_right_voice = m_engine.add_voice(ledge_right);
-    VoiceSpec platform = platform_spec(m_platform_cue.values.cue);
+    VoiceSpec platform = pulsed_voice(
+        "platform", m_platform_cue.values.cue, wood_sound(kPlatformHz), kPlatformFastestInterval);
     m_platform_voice = m_engine.add_voice(platform);
-    VoiceSpec platform_above =
-        above_spec("platform above", m_platform_above_cue.values.cue, wood_sound(kPlatformAboveHz));
+    VoiceSpec platform_above = pulsed_voice("platform above", m_platform_above_cue.values.cue,
+        wood_sound(kPlatformAboveHz), kAboveFastestInterval);
     m_platform_above_voice = m_engine.add_voice(platform_above);
-    VoiceSpec ceiling = above_spec("ceiling", m_ceiling_cue.values.cue, thud_sound());
+    VoiceSpec ceiling =
+        pulsed_voice("ceiling", m_ceiling_cue.values.cue, thud_sound(), kAboveFastestInterval);
     m_ceiling_voice = m_engine.add_voice(ceiling);
-    VoiceSpec wall_left = wall_voice("wall left", m_wall_cue.values.cue);
+    VoiceSpec wall_left =
+        pulsed_voice("wall left", m_wall_cue.values.cue, knock_sound(), kWallFastestInterval);
     m_wall_left_voice = m_engine.add_voice(wall_left);
-    VoiceSpec wall_right = wall_voice("wall right", m_wall_cue.values.cue, m_wall_left_voice);
+    VoiceSpec wall_right = pulsed_voice("wall right", m_wall_cue.values.cue, knock_sound(),
+        kWallFastestInterval, m_wall_left_voice);
     m_wall_right_voice = m_engine.add_voice(wall_right);
     m_preview_voices.your = m_engine.add_voice(preview_of(std::move(your)));
     m_preview_voices.opponent = m_engine.add_voice(preview_of(std::move(opponent)));

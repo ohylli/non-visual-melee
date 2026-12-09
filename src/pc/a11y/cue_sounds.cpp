@@ -86,6 +86,35 @@ void lead_in(Sound& sound, float seconds) {
     sound.samples.insert(sound.samples.begin(), static_cast<size_t>(frames), 0.0f);
 }
 
+namespace {
+
+/* A struck sound's ending, shared by the builders below: its attack and
+ * tail shaped, scaled to 0.9 of full scale and kLeadInSeconds put before
+ * it. */
+void finish_hit(Sound& sound, float attack_seconds, float tail_seconds) {
+    constexpr float kPeak = 0.9f;
+    fade_in(sound, attack_seconds);
+    fade_out(sound, tail_seconds);
+    scale_to_peak(sound, kPeak);
+    lead_in(sound, kLeadInSeconds);
+}
+
+/* White noise from a fixed seed, so a sound made from it is the same on
+ * every run: a linear congruential generator, each sample from -1 to 1. */
+class Noise {
+public:
+    explicit Noise(std::uint32_t seed) : m_seed(seed) {}
+    double next() {
+        m_seed = m_seed * 1664525u + 1013904223u;
+        return static_cast<double>(m_seed) / 2147483648.0 - 1.0;
+    }
+
+private:
+    std::uint32_t m_seed;
+};
+
+}  // namespace
+
 Sound wood_sound(float hz) {
     /* Each mode: its frequency as a multiple of hz, its level, and how fast
      * it dies away, per second. */
@@ -98,7 +127,6 @@ Sound wood_sound(float hz) {
     constexpr float kSeconds = 0.14f;
     constexpr float kAttackSeconds = 0.002f;
     constexpr float kTailSeconds = 0.01f;
-    constexpr float kPeak = 0.9f;
     Sound sound;
     sound.samples.resize(static_cast<size_t>(kSeconds * kCueRate));
     for (size_t i = 0; i < sound.samples.size(); i++) {
@@ -110,10 +138,7 @@ Sound wood_sound(float hz) {
         }
         sound.samples[i] = static_cast<float>(tone);
     }
-    fade_in(sound, kAttackSeconds);
-    fade_out(sound, kTailSeconds);
-    scale_to_peak(sound, kPeak);
-    lead_in(sound, kLeadInSeconds);
+    finish_hit(sound, kAttackSeconds, kTailSeconds);
     return sound;
 }
 
@@ -132,10 +157,8 @@ Sound thud_sound() {
     constexpr float kSeconds = 0.13f;
     constexpr float kAttackSeconds = 0.002f;
     constexpr float kTailSeconds = 0.015f;
-    constexpr float kPeak = 0.9f;
     const double smoothing = 1.0 - std::exp(-2.0 * std::numbers::pi * kCutoffHz / kCueRate);
-    /* A fixed seed: the same thud on every run. */
-    std::uint32_t seed = 0x2545F491u;
+    Noise white(0x2545F491u);
     double noise = 0.0;
     double phase = 0.0;
     Sound sound;
@@ -144,17 +167,12 @@ Sound thud_sound() {
         const double t = static_cast<double>(i) / kCueRate;
         const double hz = kLowHz + (kHighHz - kLowHz) * std::exp(-t / kGlideSeconds);
         phase += 2.0 * std::numbers::pi * hz / kCueRate;
-        seed = seed * 1664525u + 1013904223u;
-        const double white = static_cast<double>(seed) / 2147483648.0 - 1.0;
-        noise += smoothing * (white - noise);
+        noise += smoothing * (white.next() - noise);
         const double body = std::exp(-kBodyDecay * t) * std::sin(phase);
         sound.samples[i] =
             static_cast<float>(body + kNoiseLevel * std::exp(-kNoiseDecay * t) * noise);
     }
-    fade_in(sound, kAttackSeconds);
-    fade_out(sound, kTailSeconds);
-    scale_to_peak(sound, kPeak);
-    lead_in(sound, kLeadInSeconds);
+    finish_hit(sound, kAttackSeconds, kTailSeconds);
     return sound;
 }
 
@@ -168,7 +186,6 @@ Sound knock_sound() {
     constexpr float kSeconds = 0.06f;
     constexpr float kAttackSeconds = 0.001f;
     constexpr float kTailSeconds = 0.01f;
-    constexpr float kPeak = 0.9f;
     const double w = 2.0 * std::numbers::pi * kCentreHz / kCueRate;
     const double alpha = std::sin(w) / (2.0 * kQ);
     const double a0 = 1.0 + alpha;
@@ -176,8 +193,8 @@ Sound knock_sound() {
     const double b2 = -alpha / a0;
     const double a1 = -2.0 * std::cos(w) / a0;
     const double a2 = (1.0 - alpha) / a0;
-    /* A fixed seed, another than the thud's: the same knock on every run. */
-    std::uint32_t seed = 0x9E3779B9u;
+    /* A seed other than the thud's. */
+    Noise noise(0x9E3779B9u);
     double x1 = 0.0;
     double x2 = 0.0;
     double y1 = 0.0;
@@ -186,8 +203,7 @@ Sound knock_sound() {
     sound.samples.resize(static_cast<size_t>(kSeconds * kCueRate));
     for (size_t i = 0; i < sound.samples.size(); i++) {
         const double t = static_cast<double>(i) / kCueRate;
-        seed = seed * 1664525u + 1013904223u;
-        const double white = static_cast<double>(seed) / 2147483648.0 - 1.0;
+        const double white = noise.next();
         const double band = b0 * white + b2 * x2 - a1 * y1 - a2 * y2;
         x2 = x1;
         x1 = white;
@@ -195,10 +211,7 @@ Sound knock_sound() {
         y1 = band;
         sound.samples[i] = static_cast<float>(band * std::exp(-kDecay * t));
     }
-    fade_in(sound, kAttackSeconds);
-    fade_out(sound, kTailSeconds);
-    scale_to_peak(sound, kPeak);
-    lead_in(sound, kLeadInSeconds);
+    finish_hit(sound, kAttackSeconds, kTailSeconds);
     return sound;
 }
 

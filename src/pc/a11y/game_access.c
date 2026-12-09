@@ -1487,11 +1487,6 @@ static void match_floor_below(
  * its line, and closer than any two floors stacked over each other. */
 static const float A11Y_CAST_STEP = 0.5F;
 
-/* At most this many floors are passed on the way down to the nearest floor
- * above a fighter: more than any stage stacks over one point within a
- * cue's range. */
-enum { A11Y_FLOORS_ABOVE = 8 };
-
 /* How far inside the collision box's bottom and top the wall casts run:
  * clear of the floor under the feet and of a ceiling touched. */
 static const float A11Y_WALL_INSET = 2.0F;
@@ -1500,10 +1495,12 @@ static const float A11Y_WALL_INSET = 2.0F;
  * cast meets only floors crossed from above, so cast down from top towards
  * bottom, and again from just under each hit until none is left; the last
  * hit is the nearest. No line is skipped: the platform a fighter is
- * dropping through is above it once found here. */
+ * dropping through is above it once found here. Each pass after the first
+ * lowers top by at least A11Y_CAST_STEP, or ends the search, so however
+ * many floors are stacked it ends once top passes bottom. */
 static bool match_floor_above(float x, float top, float bottom, int* line_out, float* y_out) {
     bool found = false;
-    for (int i = 0; i < A11Y_FLOORS_ABOVE; i++) {
+    while (top > bottom) {
         int line;
         float y;
         if (!match_cast_floor(x, top, bottom, -1, &line, &y)) {

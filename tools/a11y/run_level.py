@@ -112,6 +112,18 @@ US_SAVE = os.path.join("USA", "Card A", "01-GALE-SuperSmashBros0110290334.gci")
 # category's scripts leave Steering and Cues to the run's a11y.ini, so their
 # rows show no "(environment)" whatever the caller exports.
 A11Y_ROWS = {"MELEE_A11Y_STEER": "", "MELEE_A11Y_CUES": ""}
+
+
+def debug_vs(stage=None):
+    """The debug VS match, Link against an idle Mario with two stocks, on
+    Final Destination or the stage given by its MELEE_DEBUG_VS_STAGE
+    number."""
+    env = {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2"}
+    if stage is not None:
+        env["MELEE_DEBUG_VS_STAGE"] = stage
+    return env
+
+
 ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y": A11Y_ROWS,
        "port_menu_voices": A11Y_ROWS,
        "results": {"MELEE_DEBUG_VS": "cpu", "MELEE_DEBUG_VS_STOCKS": "1", "MELEE_DEBUG_VS_STAGE": "31"},
@@ -121,27 +133,18 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
        "match_damage": {"MELEE_DEBUG_VS": "cpu", "MELEE_DEBUG_VS_STOCKS": "2"},
        "match_thresholds": {"MELEE_DEBUG_VS": "cpu", "MELEE_DEBUG_VS_STOCKS": "2"},
        "match_stocks": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "3"},
-       "match_opponent": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2"},
-       "match_gap": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2"},
-       "match_gap_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                 "MELEE_DEBUG_VS_STAGE": "31"},
-       "match_ledge": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2"},
-       "match_ledge_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                   "MELEE_DEBUG_VS_STAGE": "31"},
-       "match_platform_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                      "MELEE_DEBUG_VS_STAGE": "31"},
-       "match_above_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                   "MELEE_DEBUG_VS_STAGE": "31"},
-       "match_ceiling_yoshis_island": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                       "MELEE_DEBUG_VS_STAGE": "16"},
-       "match_above_kongo_jungle": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                    "MELEE_DEBUG_VS_STAGE": "5"},
-       "match_wall_onett": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                            "MELEE_DEBUG_VS_STAGE": "9"},
-       "match_wall_peachs_castle": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                    "MELEE_DEBUG_VS_STAGE": "4"},
-       "match_wall_ledge_hang": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
-                                 "MELEE_DEBUG_VS_STAGE": "31"},
+       "match_opponent": debug_vs(),
+       "match_gap": debug_vs(),
+       "match_gap_battlefield": debug_vs("31"),
+       "match_ledge": debug_vs(),
+       "match_ledge_battlefield": debug_vs("31"),
+       "match_platform_battlefield": debug_vs("31"),
+       "match_above_battlefield": debug_vs("31"),
+       "match_ceiling_yoshis_island": debug_vs("16"),
+       "match_above_kongo_jungle": debug_vs("5"),
+       "match_wall_onett": debug_vs("9"),
+       "match_wall_peachs_castle": debug_vs("4"),
+       "match_wall_ledge_hang": debug_vs("31"),
        "match_port_menu": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2", "MELEE_A11Y_CUES": "1"},
        "match_items": {"MELEE_A11Y_CUES": "1"}}
 # The port menu's status line says "Saved." after every change,

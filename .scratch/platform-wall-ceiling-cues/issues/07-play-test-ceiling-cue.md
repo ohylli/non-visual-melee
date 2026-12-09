@@ -16,3 +16,11 @@ Spec: `.scratch/platform-wall-ceiling-cues/spec.md`. The maintainer plays Yoshi'
 ## Done when
 
 Each point above is answered in a comment here, the tuning values changed as heard, and what needs more than a value change is filed as an issue of its own.
+
+## Comments
+
+### 2026-12-09, review (agent)
+
+For the play test to hear, from the review of issues 01 to 04:
+
+- **The ceiling cue never reaches full gain.** Both above cues measure the height from your feet (issue 03's choice, `above_height`), where the spec measured a ceiling from the top of your collision box. It keeps the gain from wobbling as the box's top moves on landing, but your head meets a ceiling about a collision box's height short of no height, so the cue tops out near three quarters of its range of gain for Link, less for taller characters, and the same gain means a different headroom for each character. If the play test finds a ceiling's nearness hard to judge, two ways out: full gain at a fixed head height above the feet (a tuning value), or the box's top as it stands, held through animations. The snapshot still carries `A11yAbove.rise` (the box's top to solid stage), which no cue reads; keep it for the second way, or drop it once the reference is settled.

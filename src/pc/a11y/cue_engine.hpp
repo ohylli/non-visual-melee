@@ -133,9 +133,10 @@ struct CueEngineOptions {
 class CueEngine {
 public:
     /* Room for the match cues and the item cues with their one-shot pool,
-     * each with its preview twin, the two speech voices, and several
-     * tracked items later. */
-    static constexpr int kMaxVoices = 32;
+     * each with its preview twin, the two speech voices, and room to spare
+     * for the next cues: a voice refused here is silent in game, with only
+     * a log line to say so. */
+    static constexpr int kMaxVoices = 48;
     static constexpr int kMaxCues = 32;
     /* The largest boost a cue level takes; cue settings offer up to it. */
     static constexpr float kMostBoost = 8.0f;

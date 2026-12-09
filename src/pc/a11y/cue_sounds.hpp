@@ -44,9 +44,8 @@ constexpr float kLeadInSeconds = 0.012f;
  * modes of a wooden bar struck free, 2.76 and 5.40 times higher, each dying
  * away faster than the one below, so the attack has a little wood in it and
  * the body is a short, damped tone. 140 ms after kLeadInSeconds, peaking
- * at 0.9 of full scale, at every hz: the platform cue plays it at 165 Hz,
- * and a sibling of the family at a higher hz sounds the same kind of thing
- * higher up. */
+ * at 0.9 of full scale, at every hz: the platform cue plays it low, and
+ * the platform-above cue, its sibling, higher. */
 Sound wood_sound(float hz);
 
 /* A dull, muffled thud, the ceiling cue's placeholder sound (primer

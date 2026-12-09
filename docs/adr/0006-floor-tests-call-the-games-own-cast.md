@@ -15,6 +15,6 @@ The call is not a pure read. To skip far-away parts of the stage it marks joints
 ## Consequences
 
 - CLAUDE.md's rule that the fork changes nothing but the pad hook's input stands, with this one reading: a call that writes only temporary state it clears before returning, and finds that state clear, counts as a read.
-- Casts belong in the tick hook only. A cast from a hook inside the fighters' update would be wrong and is not allowed. The same holds for `mpCheckLeftWall`, `mpCheckRightWall` and `mpCheckMultiple`, should a later cue need them.
-- The cast skips the platform a fighter is dropping through (`coll_data.floor_skip`), as the game's own collision step does, so the fork's answer matches the game's.
-- A decomp sync that changes `mpCheckFloor` or the joint marks needs the trace redone before the claim above is trusted again.
+- Casts belong in the tick hook only. A cast from a hook inside the fighters' update would be wrong and is not allowed. The same holds for `mpCheckCeiling`, `mpCheckLeftWall` and `mpCheckRightWall`, which pair the marks as `mpCheckFloor` does and which the snapshot calls for what is above and beside you (`gameplay-state.md`, "What is above me?" and "Is a wall in the way?"), and for `mpCheckMultiple`, should a later cue need it.
+- The cast below skips the platform a fighter is dropping through (`coll_data.floor_skip`), as the game's own collision step does, so the fork's answer matches the game's. The search above does not: that platform is above you once you fall below it.
+- A decomp sync that changes any of these casts or the joint marks needs the trace redone before the claim above is trusted again.
