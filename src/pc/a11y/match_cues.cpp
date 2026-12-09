@@ -20,6 +20,7 @@ constexpr std::string_view kYourId = "your_position";
 constexpr std::string_view kOpponentId = "opponent_position";
 constexpr std::string_view kGapId = "gap_warning";
 constexpr std::string_view kLedgeId = "ledge_warning";
+constexpr std::string_view kPlatformId = "platform_cue";
 constexpr std::string_view kAppearanceId = "item_appearance";
 constexpr std::string_view kItemPositionId = "item_position";
 
@@ -40,6 +41,8 @@ constexpr float kOpponentBoost = 3.0f;
 constexpr float kGapBoost = 1.0f;
 /* The ledge warning's chord, as tuned by ear. */
 constexpr float kLedgeBoost = 1.6f;
+/* The platform cue's knock, quiet by its level, not yet tuned by ear. */
+constexpr float kPlatformBoost = 1.0f;
 /* A prepared file peaks just under full scale (prepare_sounds.py): the
  * appearance sound lifted as tuned by ear beside the others, the item's
  * position cue not yet. */
@@ -182,6 +185,26 @@ VoiceSpec ledge_voice(const char* name, int cue, int alternates_with = -1) {
     return voice;
 }
 
+/* The platform cue's knock, the lower of the platform family's woody
+ * sounds (wood_sound): E3, between the gap warning's 120 Hz hum, which
+ * sounds only in the air, and the opponent's pulse, no lower than 200 Hz
+ * at the bottom of its range, so its fundamental has a register of its
+ * own. Played only at its own pitch. */
+constexpr float kPlatformHz = 165.0f;
+
+/* The platform cue's voice: a fixed pitch, pulsed no faster than its
+ * pace's lowest setting, which the knock fits. */
+VoiceSpec platform_spec(int cue) {
+    VoiceSpec voice;
+    voice.name = "platform";
+    voice.cue = cue;
+    voice.sound = wood_sound(kPlatformHz);
+    voice.mode = VoiceMode::pulsed;
+    voice.fastest_interval = kPlatformFastestInterval;
+    voice.lowest_pitch = 1.0f;
+    return voice;
+}
+
 /* The pitches the widest pitch range reaches, half of it down and half up:
  * the position cues and the item cues are held to them, and their sounds'
  * copies span them. */
@@ -278,6 +301,10 @@ GapMapping MatchCues::GapValues::mapping() const {
 
 LedgeMapping MatchCues::LedgeValues::mapping() const {
     return LedgeMapping{distance.value(), pan_floor.value(), level_floor.value() / 100.0f};
+}
+
+PlatformMapping MatchCues::PlatformValues::mapping() const {
+    return PlatformMapping{interval.value(), level.value() / 100.0f};
 }
 
 /* Worded for either position cue, each registering its own copy. */
@@ -444,6 +471,19 @@ MatchCues::LedgeValues MatchCues::add_ledge_values(ValueGroup group) {
     };
 }
 
+MatchCues::PlatformValues MatchCues::add_platform_values(ValueGroup group) {
+    const PlatformMapping defaults;
+    return PlatformValues{
+        group.add_number(NumberSpec{"interval", "Platform cue interval",
+            "Time between the platform cue's knocks, the same wherever on the platform you are.",
+            "s", defaults.interval, kPlatformFastestInterval, 3.0f, 0.05f}),
+        group.add_number(NumberSpec{"level", "Level",
+            "How loud the knock is under the cue's volume, so that a pulse heard all the while "
+            "you stand on a platform stays in the background.",
+            "%", std::round(defaults.level * 100.0f), 0.0f, 100.0f, 5.0f}),
+    };
+}
+
 MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds sounds)
     : m_engine(engine),
       m_your_cue(settings.add_cue(std::string(kYourId), "Your position cue",
@@ -471,6 +511,11 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
           "louder and closer to the centre the nearer you get.",
           kLedgeBoost)),
       m_ledge(add_ledge_values(m_ledge_cue.group)),
+      m_platform_cue(settings.add_cue(std::string(kPlatformId), "Platform cue",
+          "A quiet, slow knock while you stand on a platform you can drop through with a down "
+          "press.",
+          kPlatformBoost)),
+      m_platform(add_platform_values(m_platform_cue.group)),
       m_appearance_cue(settings.add_cue(std::string(kAppearanceId), "Item appearance cue",
           "A sound where an item appears in a match: from you or, with Items relative to you "
           "off, on the stage.",
@@ -498,11 +543,14 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     m_ledge_left_voice = m_engine.add_voice(ledge_left);
     VoiceSpec ledge_right = ledge_voice("ledge right", m_ledge_cue.values.cue, m_ledge_left_voice);
     m_ledge_right_voice = m_engine.add_voice(ledge_right);
+    VoiceSpec platform = platform_spec(m_platform_cue.values.cue);
+    m_platform_voice = m_engine.add_voice(platform);
     m_preview_voices.your = m_engine.add_voice(preview_of(std::move(your)));
     m_preview_voices.opponent = m_engine.add_voice(preview_of(std::move(opponent)));
     m_preview_voices.gap = m_engine.add_voice(preview_of(std::move(gap)));
     m_preview_voices.ledge_left = m_engine.add_voice(preview_of(std::move(ledge_left)));
     m_preview_voices.ledge_right = m_engine.add_voice(preview_of(std::move(ledge_right)));
+    m_preview_voices.platform = m_engine.add_voice(preview_of(std::move(platform)));
     m_appearance_seconds = sounds.item_appearance.seconds();
     VoiceSpec appearance =
         appearance_voice(m_appearance_cue.values.cue, shifted_copies(sounds.item_appearance));
@@ -542,8 +590,8 @@ void MatchCues::play(int voice, const std::optional<VoiceTargets>& targets) {
 
 void MatchCues::silence() {
     /* The match's voices alone: a preview plays on over a silent match. */
-    for (int voice :
-        {m_your_voice, m_opponent_voice, m_gap_voice, m_ledge_left_voice, m_ledge_right_voice})
+    for (int voice : {m_your_voice, m_opponent_voice, m_gap_voice, m_ledge_left_voice,
+             m_ledge_right_voice, m_platform_voice})
     {
         play(voice, std::nullopt);
     }
@@ -596,6 +644,9 @@ MatchCues::Preview MatchCues::preview_named(std::string_view id) {
     if (id == kLedgeId) {
         return Preview::ledge;
     }
+    if (id == kPlatformId) {
+        return Preview::platform;
+    }
     if (id == kAppearanceId) {
         return Preview::appearance;
     }
@@ -621,7 +672,9 @@ bool MatchCues::preview(std::string_view id, Clock::time_point now) {
 void MatchCues::stop_preview(Clock::time_point now) {
     const PreviewVoices& v = m_preview_voices;
     bool stopped = false;
-    for (int voice : {v.your, v.opponent, v.gap, v.ledge_left, v.ledge_right, v.item_position}) {
+    for (int voice :
+        {v.your, v.opponent, v.gap, v.ledge_left, v.ledge_right, v.platform, v.item_position})
+    {
         if (voice >= 0 && m_engine.playing(voice)) {
             m_engine.stop(voice);
             stopped = true;
@@ -673,6 +726,13 @@ void MatchCues::preview_frame(Clock::time_point now) {
         if (std::optional<LedgeTargets> ledge = ledge_warning_preview(seconds, m_ledge.mapping())) {
             play(v.ledge_left, ledge->left);
             play(v.ledge_right, ledge->right);
+            return;
+        }
+        break;
+    case Preview::platform:
+        targets = platform_cue_preview(seconds, m_platform.mapping());
+        if (targets.has_value()) {
+            play(v.platform, targets);
             return;
         }
         break;
@@ -734,6 +794,7 @@ void MatchCues::tick(const A11yMatchState& match) {
     const LedgeTargets ledge = ledge_warning(match, m_ledge.mapping());
     play(m_ledge_left_voice, ledge.left);
     play(m_ledge_right_voice, ledge.right);
+    play(m_platform_voice, platform_cue(match, m_platform.mapping()));
     if (match.running) {
         m_engine.trace_tick(m_tick++);
     }

@@ -140,6 +140,9 @@ settings.
   floor below you that has a lethal gap past it, louder and nearer the middle
   as you get closer to it. An edge with more floor below it, such as a
   platform's, gives no warning.
+- **Platform cue.** A quiet, slow knock in the middle while you stand on a
+  platform you can drop through with a down press. It stops as you leave
+  the platform, by dropping through it or jumping off.
 - **Item appearance cue.** A sound where each item appears, from you by
   default: panned to the side it is on and higher in pitch when it is
   above you. With Items relative to you off, it pans and pitches with

@@ -39,6 +39,16 @@ void lead_in(Sound& sound, float seconds);
  * report: change both together. */
 constexpr float kLeadInSeconds = 0.012f;
 
+/* A soft, woody knock, the platform cues' placeholder sound (primer
+ * docs/a11y/cues.md, "The platform cue"): a tone at hz with the next two
+ * modes of a wooden bar struck free, 2.76 and 5.40 times higher, each dying
+ * away faster than the one below, so the attack has a little wood in it and
+ * the body is a short, damped tone. 140 ms after kLeadInSeconds, peaking
+ * at 0.9 of full scale, at every hz: the platform cue plays it at 165 Hz,
+ * and a sibling of the family at a higher hz sounds the same kind of thing
+ * higher up. */
+Sound wood_sound(float hz);
+
 /* A sound from a file, its path UTF-8: WAV, FLAC or MP3, any rate and
  * channel count, decoded by miniaudio to mono at kCueRate, with kLeadInSeconds
  * before it, as tools/a11y/prepare_sounds.py leaves files without. Empty when

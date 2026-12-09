@@ -1,0 +1,42 @@
+# The platform cue in the debug VS match on Battlefield: Link (player 1)
+# against Mario (player 2), a human slot with no input, standing on the top
+# platform. Link jumps from the middle of the main floor onto the left
+# platform, where the platform cue starts as he lands; Down drops him
+# through, the cue stopping on the tick he leaves it; landed on the main
+# floor, which has no platform flag, it stays silent, and a pause there
+# logs his place on the floor through your position cue's stop line.
+# Run from Git Bash with the debug match switches (31 is Battlefield), cues
+# on:
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=31 \
+#     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_platform_battlefield.drive
+# then grep -c '\[a11y\] cue platform st' build/drive/last.log prints 2:
+# drive.py cannot fail on a line too many, which run_level.py checks itself.
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# Your cue starts at GO, Link standing in the middle under the top
+# platform; nothing for the platform cue on the main floor.
+wait 'cue your position start pan 0\.00 pitch 0\.93 ' 60
+sleep 1
+
+# A jump left onto the left platform (y = 27.2): the cue starts as he
+# lands, centred at its pace and level.
+press X+Left 300
+wait 'cue platform start pan 0\.00 pitch 1\.00 gain 0\.50 interval 1\.000$' 5
+sleep 1.5
+
+# Down drops through: the cue stops at once, with the same targets.
+press Down 100
+wait 'cue platform stop pan 0\.00 pitch 1\.00 gain 0\.50 interval 1\.000$' 2
+sleep 1.5
+
+# On the main floor: a pause shows him there, at the floor's pitch, with no
+# platform cue started on the way.
+press Start
+wait 'cue your position stop pan -0\.\d+ pitch 0\.93 '
+sleep 0.5
+press Start
+wait 'cue your position start '
+sleep 1

@@ -128,6 +128,8 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
        "match_ledge": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2"},
        "match_ledge_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
                                    "MELEE_DEBUG_VS_STAGE": "31"},
+       "match_platform_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
+                                      "MELEE_DEBUG_VS_STAGE": "31"},
        "match_port_menu": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2", "MELEE_A11Y_CUES": "1"},
        "match_items": {"MELEE_A11Y_CUES": "1"}}
 # The port menu's status line says "Saved." after every change,
@@ -188,6 +190,10 @@ LEDGE = [(re.compile(r"\[a11y\] cue ledge left start "), 1), (re.compile(r"\[a11
          (re.compile(r"\[a11y\] cue ledge right start "), 2), (re.compile(r"\[a11y\] cue ledge right stop "), 2)]
 LEDGE_BATTLEFIELD = [(re.compile(r"\[a11y\] cue ledge left start "), 1),
                      (re.compile(r"\[a11y\] cue ledge right start "), 0)]
+# The platform cue on Battlefield: started on the left platform and stopped
+# by the drop through it, never on the main floor.
+PLATFORM_ONCE = [(re.compile(r"\[a11y\] cue platform start "), 1),
+                 (re.compile(r"\[a11y\] cue platform stop "), 1)]
 # The Training menu says seven to nine numbers: No. of CPs and CP Damage
 # changed and put back, then Right held on CP Damage, which says its first
 # value, the game's first repeat and the value it settles on. The game's next
@@ -202,7 +208,8 @@ THEIR_SAMPLE = re.compile(r"\[a11y\] voice opponents: \"Opponents' voice\"$")
 VOICE_SAMPLES = [(YOUR_SAMPLE, 6), (THEIR_SAMPLE, 2)]
 LAUNCHER_VOICE_SAMPLES = [(YOUR_SAMPLE, 5), (THEIR_SAMPLE, 1)]
 COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge": GAP_ONCE + LEDGE,
-         "match_ledge_battlefield": LEDGE_BATTLEFIELD, "training_menu": TRAINING_NUMBERS,
+         "match_ledge_battlefield": LEDGE_BATTLEFIELD,
+         "match_platform_battlefield": PLATFORM_ONCE, "training_menu": TRAINING_NUMBERS,
          "port_menu_voices": VOICE_SAMPLES, "launcher_voices": LAUNCHER_VOICE_SAMPLES,
          # Three pauses, each said once: Retry and the unpause between say
          # nothing.

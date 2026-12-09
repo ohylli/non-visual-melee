@@ -3,8 +3,8 @@
 # by Enter, every row read and round to the first, Cue volume a step down
 # and back, Up past its first row to Stage sounds, Items relative to you
 # and on to Preview item's position cue, played, on up to Preview item
-# appearance cue, played, and on up to Ledge warning distance, a step up
-# and back, Preview ledge warning
+# appearance cue, played, on up to Preview platform cue, played, and on up
+# to Ledge warning distance, a step up and back, Preview ledge warning
 # played to its end, pressed again and stopped
 # by Left, which goes back to the opening row; Match announcement settings
 # opened by Right, every row read and round, Your damage a step to
@@ -104,6 +104,12 @@ wait '"Preview ledge warning: Play, button\. Plays a short sample of the ledge w
 key Down
 wait '"Ledge warning distance, slider, 40 units\. Left and right to adjust\. How far from the edge the warning starts, in stage units\. Final Destination is about 170 wide\."$'
 key Down
+wait '"Platform cue, On, Left and right to change\. A quiet, slow knock while you stand on a platform you can drop through with a down press\."$'
+key Down
+wait '"Platform cue volume, slider, 100%\. Left and right to adjust\. The loudness of the platform cue, under the cue volume\."$'
+key Down
+wait '"Preview platform cue: Play, button\. Plays a short sample of the platform cue, as it sounds in a match\."$'
+key Down
 wait '"Item appearance cue, On, Left and right to change\. A sound where an item appears in a match: from you or, with Items relative to you off, on the stage\."$'
 key Down
 wait '"Item appearance cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item appearance cue, under the cue volume\."$'
@@ -167,6 +173,15 @@ wait '\[a11y\] cue preview: item_appearance$'
 wait '\[a11y\] cue item appearance preview 1 play pan -0\.\d+ pitch 1\.00 '
 wait '\[a11y\] cue item appearance preview 1 play pan 0\.\d+ pitch 1\.00 '
 wait '\[a11y\] cue item appearance preview 1 play pan 0\.00 pitch 1\.\d+ '
+
+# Up three more to Preview platform cue: played to its end, centred knocks
+# at its pace and level.
+key Up Up Up
+wait '"Preview platform cue: Play, button\. '
+key Return
+wait '\[a11y\] cue preview: platform_cue$'
+wait '\[a11y\] cue platform preview start pan 0\.00 pitch 1\.00 gain 0\.50 interval 1\.000$'
+wait '\[a11y\] cue platform preview stop '
 
 # Up three more to Ledge warning distance: a step up and back down.
 key Up Up Up

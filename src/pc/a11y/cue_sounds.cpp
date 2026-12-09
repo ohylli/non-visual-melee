@@ -72,6 +72,45 @@ void lead_in(Sound& sound, float seconds) {
     sound.samples.insert(sound.samples.begin(), static_cast<size_t>(frames), 0.0f);
 }
 
+Sound wood_sound(float hz) {
+    /* Each mode: its frequency as a multiple of hz, its level, and how fast
+     * it dies away, per second. */
+    struct Mode {
+        double ratio;
+        double level;
+        double decay;
+    };
+    constexpr Mode kModes[] = {{1.0, 1.0, 25.0}, {2.76, 0.4, 70.0}, {5.40, 0.15, 200.0}};
+    constexpr float kSeconds = 0.14f;
+    constexpr float kAttackSeconds = 0.002f;
+    constexpr float kTailSeconds = 0.01f;
+    constexpr float kPeak = 0.9f;
+    Sound sound;
+    sound.samples.resize(static_cast<size_t>(kSeconds * kCueRate));
+    for (size_t i = 0; i < sound.samples.size(); i++) {
+        const double t = static_cast<double>(i) / kCueRate;
+        double tone = 0.0;
+        for (const Mode& mode : kModes) {
+            tone += mode.level * std::exp(-mode.decay * t) *
+                    std::sin(2.0 * std::numbers::pi * hz * mode.ratio * t);
+        }
+        sound.samples[i] = static_cast<float>(tone);
+    }
+    fade_in(sound, kAttackSeconds);
+    fade_out(sound, kTailSeconds);
+    float loudest = 0.0f;
+    for (float sample : sound.samples) {
+        loudest = std::max(loudest, std::fabs(sample));
+    }
+    if (loudest > 0.0f) {
+        for (float& sample : sound.samples) {
+            sample *= kPeak / loudest;
+        }
+    }
+    lead_in(sound, kLeadInSeconds);
+    return sound;
+}
+
 namespace {
 
 /* The decoded file, or empty with why. Read into memory first, through a

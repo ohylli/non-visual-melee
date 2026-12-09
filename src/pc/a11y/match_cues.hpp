@@ -15,6 +15,7 @@
 #include "item_frame.hpp"
 #include "item_position.hpp"
 #include "ledge_warning.hpp"
+#include "platform_cue.hpp"
 #include "position_cue.hpp"
 #include <array>
 #include <chrono>
@@ -61,6 +62,7 @@ public:
         int gap = -1;
         int ledge_left = -1;
         int ledge_right = -1;
+        int platform = -1;
         int item_position = -1;
     };
 
@@ -108,6 +110,7 @@ public:
     int gap_voice() const { return m_gap_voice; }
     int ledge_left_voice() const { return m_ledge_left_voice; }
     int ledge_right_voice() const { return m_ledge_right_voice; }
+    int platform_voice() const { return m_platform_voice; }
     /* The appearance cue's one-shots, and its preview's; empty when its
      * sound was missing. */
     std::span<const int> appearance_voices() const { return m_appearance_pool.voices(); }
@@ -128,7 +131,7 @@ public:
     bool pan_to_camera() const { return m_pan_to_camera.on(); }
 
 private:
-    enum class Preview { none, your, opponent, gap, ledge, appearance, item_position };
+    enum class Preview { none, your, opponent, gap, ledge, platform, appearance, item_position };
 
     struct StageValues {
         Number pitch_range;
@@ -192,6 +195,12 @@ private:
 
         LedgeMapping mapping() const;
     };
+    struct PlatformValues {
+        Number interval;
+        Number level; /* % */
+
+        PlatformMapping mapping() const;
+    };
 
     static StageValues add_stage_values(ValueGroup group);
     static YourValues add_your_values(ValueGroup group);
@@ -200,6 +209,7 @@ private:
     static ItemPositionValues add_item_position_values(ValueGroup group);
     static GapValues add_gap_values(ValueGroup group);
     static LedgeValues add_ledge_values(ValueGroup group);
+    static PlatformValues add_platform_values(ValueGroup group);
     /* The preview of the cue with this id, none for an unknown one. */
     static Preview preview_named(std::string_view id);
     /* A voice with targets starts, or only moves when it plays; one without
@@ -216,7 +226,9 @@ private:
     /* In the order the accessibility settings list them, in the file and
      * in the menus: each cue registers its group and its values; the value
      * both position cues share after the opponent's position cue, so its
-     * row sits beside theirs; the item's position cue after the item
+     * row sits beside theirs; the platform cue after the ledge warning,
+     * the cues of the stage around you together; the item's position cue
+     * after the item
      * appearance cue, then the item cues' frame last, so Items relative to
      * you follows both item cues' rows. */
     CueGroup m_your_cue;
@@ -230,6 +242,8 @@ private:
     GapWarning m_gap_warning;
     CueGroup m_ledge_cue;
     LedgeValues m_ledge;
+    CueGroup m_platform_cue;
+    PlatformValues m_platform;
     CueGroup m_appearance_cue;
     NewItems m_new_items;
     AppearanceCue m_appearance;
@@ -249,6 +263,7 @@ private:
     int m_gap_voice;
     int m_ledge_left_voice;
     int m_ledge_right_voice;
+    int m_platform_voice;
     int m_tick = 0;
     PreviewVoices m_preview_voices;
     Preview m_preview = Preview::none;

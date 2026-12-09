@@ -2,6 +2,14 @@
 
 What changed in each release of Non-Visual Melee, newest first.
 
+## Unreleased
+
+### New
+
+- **Platform cue.** A quiet, slow knock while you stand on a platform you
+  can drop through with a down press, such as Battlefield's three. Its
+  switch, volume and preview are in Cue and sound settings.
+
 ## 0.3.0 (2026-12-07)
 
 Plays online with Melee-PC v0.4.2.
