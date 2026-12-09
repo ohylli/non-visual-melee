@@ -1,0 +1,49 @@
+# The platform-above cue in the debug VS match on Battlefield: Link (player
+# 1) against Mario (player 2), a human slot with no input, standing on the
+# top platform. At GO Link stands in the middle of the main floor, the top
+# platform 54.4 up, and the platform-above cue starts quiet, near its level
+# floor. A jump left onto the left platform, which has nothing above it,
+# stops it once its hold runs out; the platform cue starts there. Down drops
+# him through: the platform he left is straight above him from the first
+# tick of the fall, so the platform-above cue starts at once, nearly full,
+# and fades as he falls: a pause on the main floor, the platform 27.2 up,
+# stops it at a lower gain.
+# Run from Git Bash with the debug match switches (31 is Battlefield), cues
+# on:
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=31 \
+#     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_above_battlefield.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# At GO, under the top platform: your cue, then the platform-above cue at
+# about a quarter.
+wait 'cue your position start pan 0\.00 pitch 0\.93 ' 60
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.2\d interval 0\.600$' 5
+sleep 1
+
+# A jump left onto the left platform: once he has risen through it,
+# nothing is above him, so the cue stops when its hold runs out, a little
+# before he lands and the platform cue starts.
+press X+Left 300
+wait 'cue platform above stop ' 5
+wait 'cue platform start ' 5
+sleep 1
+
+# Down drops through: the platform is above him at once, a few units up,
+# nearly full.
+press Down 100
+wait 'cue platform stop ' 2
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.9\d interval 0\.600$' 2
+sleep 1.5
+
+# Landed on the main floor: a pause stops it at the platform's height,
+# 27.2 up, about two thirds.
+press Start
+wait 'cue your position stop pan -0\.\d+ pitch 0\.93 '
+wait 'cue platform above stop pan 0\.00 pitch 1\.00 gain 0\.6\d interval 0\.600$' 2
+sleep 0.5
+press Start
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.6\d '
+sleep 1

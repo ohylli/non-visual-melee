@@ -7,6 +7,7 @@
  * on each tick, which the appearance cue plays, are kept here for the
  * appearance announcement too. Game thread only. */
 #pragma once
+#include "above_cues.hpp"
 #include "cue_engine.hpp"
 #include "cue_settings.hpp"
 #include "gap_warning.hpp"
@@ -21,6 +22,7 @@
 #include <chrono>
 #include <optional>
 #include <span>
+#include <string>
 #include <string_view>
 
 namespace a11y {
@@ -63,6 +65,8 @@ public:
         int ledge_left = -1;
         int ledge_right = -1;
         int platform = -1;
+        int platform_above = -1;
+        int ceiling = -1;
         int item_position = -1;
     };
 
@@ -74,10 +78,10 @@ public:
      * updates or stops each voice. */
     void tick(const A11yMatchState& match);
     /* Every voice stops with its ramp, and what the drivers keep between
-     * ticks (the opponent's side, the items' sides, the gap warning's hold)
-     * is forgotten, so the next tick starts the cues afresh from its
-     * snapshot, as after any silence. Called each frame the port menu is
-     * open, while no tick runs. */
+     * ticks (the opponent's side, the items' sides, the gap warning's and
+     * the above cues' holds) is forgotten, so the next tick starts the
+     * cues afresh from its snapshot, as after any silence. Called each
+     * frame the port menu is open, while no tick runs. */
     void silence();
     /* A scene was entered: silence, and the items seen and held are
      * forgotten, since each match is a scene and counts its items' serials
@@ -111,6 +115,8 @@ public:
     int ledge_left_voice() const { return m_ledge_left_voice; }
     int ledge_right_voice() const { return m_ledge_right_voice; }
     int platform_voice() const { return m_platform_voice; }
+    int platform_above_voice() const { return m_platform_above_voice; }
+    int ceiling_voice() const { return m_ceiling_voice; }
     /* The appearance cue's one-shots, and its preview's; empty when its
      * sound was missing. */
     std::span<const int> appearance_voices() const { return m_appearance_pool.voices(); }
@@ -123,7 +129,8 @@ public:
 
     /* How far the snapshot's casts search (a11y_game_match_state): past
      * each end of the floor below you, as the ledge warning's settings hold
-     * it; above you and beside you, for now the provisional reaches in
+     * it; above you, the farther of the platform-above and ceiling cues'
+     * ranges; beside you, for now the provisional reach in
      * match_cues.cpp. */
     A11yMatchSearch search() const;
     /* Position cues follow the camera, for positional sound effects on the
@@ -131,7 +138,18 @@ public:
     bool pan_to_camera() const { return m_pan_to_camera.on(); }
 
 private:
-    enum class Preview { none, your, opponent, gap, ledge, platform, appearance, item_position };
+    enum class Preview {
+        none,
+        your,
+        opponent,
+        gap,
+        ledge,
+        platform,
+        platform_above,
+        ceiling,
+        appearance,
+        item_position
+    };
 
     struct StageValues {
         Number pitch_range;
@@ -201,6 +219,14 @@ private:
 
         PlatformMapping mapping() const;
     };
+    /* Either above cue's own values. */
+    struct AboveCueValues {
+        Number range;
+        Number level_floor; /* % */
+        Number interval;
+
+        AboveCueMapping mapping() const;
+    };
 
     static StageValues add_stage_values(ValueGroup group);
     static YourValues add_your_values(ValueGroup group);
@@ -210,6 +236,10 @@ private:
     static GapValues add_gap_values(ValueGroup group);
     static LedgeValues add_ledge_values(ValueGroup group);
     static PlatformValues add_platform_values(ValueGroup group);
+    static AboveCueValues add_above_values(
+        ValueGroup group, const std::string& name, const AboveCueMapping& defaults);
+    /* Both above cues' values, with the hold they share. */
+    AboveMapping above_mapping() const;
     /* The preview of the cue with this id, none for an unknown one. */
     static Preview preview_named(std::string_view id);
     /* A voice with targets starts, or only moves when it plays; one without
@@ -227,10 +257,10 @@ private:
      * in the menus: each cue registers its group and its values; the value
      * both position cues share after the opponent's position cue, so its
      * row sits beside theirs; the platform cue after the ledge warning,
-     * the cues of the stage around you together; the item's position cue
-     * after the item
-     * appearance cue, then the item cues' frame last, so Items relative to
-     * you follows both item cues' rows. */
+     * then the platform-above cue, the ceiling cue and the hold those two
+     * share, the cues of the stage around you together; the item's
+     * position cue after the item appearance cue, then the item cues'
+     * frame last, so Items relative to you follows both item cues' rows. */
     CueGroup m_your_cue;
     YourValues m_your;
     CueGroup m_opponent_cue;
@@ -244,6 +274,12 @@ private:
     LedgeValues m_ledge;
     CueGroup m_platform_cue;
     PlatformValues m_platform;
+    CueGroup m_platform_above_cue;
+    AboveCueValues m_platform_above;
+    CueGroup m_ceiling_cue;
+    AboveCueValues m_ceiling;
+    Number m_above_hold;
+    AboveCues m_above_cues;
     CueGroup m_appearance_cue;
     NewItems m_new_items;
     AppearanceCue m_appearance;
@@ -264,6 +300,8 @@ private:
     int m_ledge_left_voice;
     int m_ledge_right_voice;
     int m_platform_voice;
+    int m_platform_above_voice;
+    int m_ceiling_voice;
     int m_tick = 0;
     PreviewVoices m_preview_voices;
     Preview m_preview = Preview::none;

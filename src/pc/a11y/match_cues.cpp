@@ -21,16 +21,14 @@ constexpr std::string_view kOpponentId = "opponent_position";
 constexpr std::string_view kGapId = "gap_warning";
 constexpr std::string_view kLedgeId = "ledge_warning";
 constexpr std::string_view kPlatformId = "platform_cue";
+constexpr std::string_view kPlatformAboveId = "platform_above_cue";
+constexpr std::string_view kCeilingId = "ceiling_cue";
 constexpr std::string_view kAppearanceId = "item_appearance";
 constexpr std::string_view kItemPositionId = "item_position";
 
-/* How far above you and beside you the snapshot searches, until the cues
- * that use the facts hand in their own ranges: the platform-above and
- * ceiling cues the larger of theirs (issue 03 of
- * .scratch/platform-wall-ceiling-cues/), the wall cue its own (issue 04).
- * Reaching Battlefield's top platform from the main floor, 54.4 up, and
- * Onett's Drugstore wall from player 1's start, 13 to the left. */
-constexpr float kProvisionalAboveHeight = 60.0f;
+/* How far beside you the snapshot searches, until the wall cue hands in
+ * its own range (issue 04 of .scratch/platform-wall-ceiling-cues/):
+ * reaching Onett's Drugstore wall from player 1's start, 13 to the left. */
 constexpr float kProvisionalWallRange = 30.0f;
 
 /* A short click lifted under its volume to sit level with held tones. */
@@ -43,6 +41,11 @@ constexpr float kGapBoost = 1.0f;
 constexpr float kLedgeBoost = 1.6f;
 /* The platform cue's knock, quiet by its level, not yet tuned by ear. */
 constexpr float kPlatformBoost = 1.0f;
+/* The platform-above cue's knock, as the platform cue's; the ceiling cue's
+ * low thud lifted, since a low sound reads quieter than a higher one at
+ * the same level. Neither yet tuned by ear. */
+constexpr float kPlatformAboveBoost = 1.0f;
+constexpr float kCeilingBoost = 2.0f;
 /* A prepared file peaks just under full scale (prepare_sounds.py): the
  * appearance sound lifted as tuned by ear beside the others, the item's
  * position cue not yet. */
@@ -205,6 +208,26 @@ VoiceSpec platform_spec(int cue) {
     return voice;
 }
 
+/* The platform-above cue's knock, the higher of the platform family's: B3,
+ * a fifth above the platform cue's, so the two read as one kind of thing,
+ * under you and over you. Below the opponent's pulse at its own pitch, 400
+ * Hz, level with you; its second mode, 683 Hz, dies away within a few
+ * hundredths of a second, short of the ledge chord's 660 and 880 Hz. */
+constexpr float kPlatformAboveHz = 247.5f;
+
+/* One of the above cues' voices: a fixed pitch, pulsed no faster than the
+ * cues' fastest pace, which both sounds fit. */
+VoiceSpec above_spec(const char* name, int cue, Sound sound) {
+    VoiceSpec voice;
+    voice.name = name;
+    voice.cue = cue;
+    voice.sound = std::move(sound);
+    voice.mode = VoiceMode::pulsed;
+    voice.fastest_interval = kAboveFastestInterval;
+    voice.lowest_pitch = 1.0f;
+    return voice;
+}
+
 /* The pitches the widest pitch range reaches, half of it down and half up:
  * the position cues and the item cues are held to them, and their sounds'
  * copies span them. */
@@ -305,6 +328,15 @@ LedgeMapping MatchCues::LedgeValues::mapping() const {
 
 PlatformMapping MatchCues::PlatformValues::mapping() const {
     return PlatformMapping{interval.value(), level.value() / 100.0f};
+}
+
+AboveCueMapping MatchCues::AboveCueValues::mapping() const {
+    return AboveCueMapping{range.value(), level_floor.value() / 100.0f, interval.value()};
+}
+
+AboveMapping MatchCues::above_mapping() const {
+    return AboveMapping{m_platform_above.mapping(), m_ceiling.mapping(),
+        static_cast<int>(std::lround(m_above_hold.value()))};
 }
 
 /* Worded for either position cue, each registering its own copy. */
@@ -484,6 +516,25 @@ MatchCues::PlatformValues MatchCues::add_platform_values(ValueGroup group) {
     };
 }
 
+/* Worded for either above cue, each registering its own copy at its own
+ * defaults. */
+MatchCues::AboveCueValues MatchCues::add_above_values(
+    ValueGroup group, const std::string& name, const AboveCueMapping& defaults) {
+    return AboveCueValues{
+        group.add_number(NumberSpec{"range", name + " range",
+            "How high above your feet the cue starts, in stage units. Battlefield's top "
+            "platform is about 54 units above its main floor, Yoshi's Island's blocks 34 above "
+            "theirs.",
+            "units", defaults.range, 5.0f, 150.0f, 1.0f}),
+        group.add_number(NumberSpec{"level_floor", "Level floor",
+            "How loud the cue starts at its range; right above your feet it is full.", "%",
+            std::round(defaults.level_floor * 100.0f), 0.0f, 100.0f, 5.0f}),
+        group.add_number(NumberSpec{"interval", name + " interval",
+            "Time between the cue's pulses, the same at every height.", "s", defaults.interval,
+            kAboveFastestInterval, 3.0f, 0.05f}),
+    };
+}
+
 MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds sounds)
     : m_engine(engine),
       m_your_cue(settings.add_cue(std::string(kYourId), "Your position cue",
@@ -516,6 +567,23 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
           "press.",
           kPlatformBoost)),
       m_platform(add_platform_values(m_platform_cue.group)),
+      m_platform_above_cue(settings.add_cue(std::string(kPlatformAboveId), "Platform-above cue",
+          "A knock like the platform cue's, higher, while a platform or other floor you could "
+          "jump up through is straight above you, louder the nearer it is.",
+          kPlatformAboveBoost)),
+      m_platform_above(add_above_values(
+          m_platform_above_cue.group, "Platform-above cue", AboveMapping{}.platform)),
+      m_ceiling_cue(settings.add_cue(std::string(kCeilingId), "Ceiling cue",
+          "A dull thud while solid stage that would stop a jump is straight above you, louder "
+          "the nearer it is.",
+          kCeilingBoost)),
+      m_ceiling(add_above_values(m_ceiling_cue.group, "Ceiling cue", AboveMapping{}.ceiling)),
+      m_above_hold(settings.add_shared("above_cues", "Platform-above and ceiling cues")
+              .add_number(NumberSpec{"hold", "Hold",
+                  "How long the platform-above cue or the ceiling cue sounds on once what was "
+                  "above you is gone, so it does not stutter under a platform's end. A tick is a "
+                  "sixtieth of a second.",
+                  "ticks", static_cast<float>(AboveMapping{}.hold_ticks), 0.0f, 60.0f, 1.0f})),
       m_appearance_cue(settings.add_cue(std::string(kAppearanceId), "Item appearance cue",
           "A sound where an item appears in a match: from you or, with Items relative to you "
           "off, on the stage.",
@@ -545,12 +613,19 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     m_ledge_right_voice = m_engine.add_voice(ledge_right);
     VoiceSpec platform = platform_spec(m_platform_cue.values.cue);
     m_platform_voice = m_engine.add_voice(platform);
+    VoiceSpec platform_above =
+        above_spec("platform above", m_platform_above_cue.values.cue, wood_sound(kPlatformAboveHz));
+    m_platform_above_voice = m_engine.add_voice(platform_above);
+    VoiceSpec ceiling = above_spec("ceiling", m_ceiling_cue.values.cue, thud_sound());
+    m_ceiling_voice = m_engine.add_voice(ceiling);
     m_preview_voices.your = m_engine.add_voice(preview_of(std::move(your)));
     m_preview_voices.opponent = m_engine.add_voice(preview_of(std::move(opponent)));
     m_preview_voices.gap = m_engine.add_voice(preview_of(std::move(gap)));
     m_preview_voices.ledge_left = m_engine.add_voice(preview_of(std::move(ledge_left)));
     m_preview_voices.ledge_right = m_engine.add_voice(preview_of(std::move(ledge_right)));
     m_preview_voices.platform = m_engine.add_voice(preview_of(std::move(platform)));
+    m_preview_voices.platform_above = m_engine.add_voice(preview_of(std::move(platform_above)));
+    m_preview_voices.ceiling = m_engine.add_voice(preview_of(std::move(ceiling)));
     m_appearance_seconds = sounds.item_appearance.seconds();
     VoiceSpec appearance =
         appearance_voice(m_appearance_cue.values.cue, shifted_copies(sounds.item_appearance));
@@ -572,7 +647,11 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
 A11yMatchSearch MatchCues::search() const {
     A11yMatchSearch search{};
     search.edge_offset = m_ledge.edge_offset.value();
-    search.above_height = kProvisionalAboveHeight;
+    /* The farther of the two above cues' ranges. Both measure from your
+     * feet (above_height), the search from the collision box's top to solid
+     * stage, which only reaches further. */
+    const AboveMapping above = above_mapping();
+    search.above_height = std::max(above.platform.range, above.ceiling.range);
     search.wall_range = kProvisionalWallRange;
     return search;
 }
@@ -591,7 +670,7 @@ void MatchCues::play(int voice, const std::optional<VoiceTargets>& targets) {
 void MatchCues::silence() {
     /* The match's voices alone: a preview plays on over a silent match. */
     for (int voice : {m_your_voice, m_opponent_voice, m_gap_voice, m_ledge_left_voice,
-             m_ledge_right_voice, m_platform_voice})
+             m_ledge_right_voice, m_platform_voice, m_platform_above_voice, m_ceiling_voice})
     {
         play(voice, std::nullopt);
     }
@@ -601,6 +680,7 @@ void MatchCues::silence() {
     }
     m_opponent_position.forget();
     m_gap_warning.forget();
+    m_above_cues.forget();
     m_item_position.forget();
 }
 
@@ -647,6 +727,12 @@ MatchCues::Preview MatchCues::preview_named(std::string_view id) {
     if (id == kPlatformId) {
         return Preview::platform;
     }
+    if (id == kPlatformAboveId) {
+        return Preview::platform_above;
+    }
+    if (id == kCeilingId) {
+        return Preview::ceiling;
+    }
     if (id == kAppearanceId) {
         return Preview::appearance;
     }
@@ -672,8 +758,8 @@ bool MatchCues::preview(std::string_view id, Clock::time_point now) {
 void MatchCues::stop_preview(Clock::time_point now) {
     const PreviewVoices& v = m_preview_voices;
     bool stopped = false;
-    for (int voice :
-        {v.your, v.opponent, v.gap, v.ledge_left, v.ledge_right, v.platform, v.item_position})
+    for (int voice : {v.your, v.opponent, v.gap, v.ledge_left, v.ledge_right, v.platform,
+             v.platform_above, v.ceiling, v.item_position})
     {
         if (voice >= 0 && m_engine.playing(voice)) {
             m_engine.stop(voice);
@@ -736,6 +822,20 @@ void MatchCues::preview_frame(Clock::time_point now) {
             return;
         }
         break;
+    case Preview::platform_above:
+        targets = above_cue_preview(seconds, m_platform_above.mapping());
+        if (targets.has_value()) {
+            play(v.platform_above, targets);
+            return;
+        }
+        break;
+    case Preview::ceiling:
+        targets = above_cue_preview(seconds, m_ceiling.mapping());
+        if (targets.has_value()) {
+            play(v.ceiling, targets);
+            return;
+        }
+        break;
     case Preview::appearance:
         if (appearance_preview_frame(seconds, pan_to_camera)) {
             return;
@@ -795,6 +895,9 @@ void MatchCues::tick(const A11yMatchState& match) {
     play(m_ledge_left_voice, ledge.left);
     play(m_ledge_right_voice, ledge.right);
     play(m_platform_voice, platform_cue(match, m_platform.mapping()));
+    const AboveTargets above = m_above_cues.tick(match, above_mapping());
+    play(m_platform_above_voice, above.platform);
+    play(m_ceiling_voice, above.ceiling);
     if (match.running) {
         m_engine.trace_tick(m_tick++);
     }

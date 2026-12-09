@@ -1,0 +1,41 @@
+# The platform-above cue with the platform cue in the debug VS match on
+# Kongo Jungle: Link (player 1) against Mario (player 2), a human slot with
+# no input. Player 1 starts on the raft under the right tree, whose lower
+# tier is straight above him, so the platform-above cue starts at GO. A full
+# jump and the midair jump straight up land him on the lower tier: the
+# platform cue starts under his feet, and the platform-above cue sounds on
+# for the upper tier, about 31 units above: a pause there stops both, the
+# platform-above cue at the upper tier's height.
+# Run from Git Bash with the debug match switches (5 is Kongo Jungle), cues
+# on:
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=5 \
+#     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_above_kongo_jungle.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# At GO, on the raft: the lower tier above.
+wait 'cue your position start ' 60
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.4\d interval 0\.600$' 5
+sleep 1
+
+# Up onto the lower tier: rising through it, the upper tier is found at
+# once, so the platform-above cue never stops; the platform cue starts as
+# he lands.
+press X 300
+sleep 0.25
+press X 300
+wait 'cue platform start pan 0\.00 pitch 1\.00 gain 0\.50 interval 1\.000$' 5
+absent 'cue platform above st'
+sleep 1
+
+# A pause on the lower tier: the platform cue under him, and the
+# platform-above cue at the upper tier's height.
+press Start
+wait 'cue platform stop ' 5
+wait 'cue platform above stop pan 0\.00 pitch 1\.00 gain 0\.5\d interval 0\.600$' 2
+sleep 0.5
+press Start
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.5\d '
+sleep 1

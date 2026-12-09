@@ -127,6 +127,18 @@ wait '"Platform cue volume, slider, 100%\. Left and right to adjust\. The loudne
 key Down
 wait '"Preview platform cue: Play, button\. Plays a short sample of the platform cue, as it sounds in a match\."$'
 key Down
+wait '"Platform-above cue, On, Left and right to change\. A knock like the platform cue.s, higher, while a platform or other floor you could jump up through is straight above you, louder the nearer it is\."$'
+key Down
+wait '"Platform-above cue volume, slider, 100%\. Left and right to adjust\. The loudness of the platform-above cue, under the cue volume\."$'
+key Down
+wait '"Preview platform-above cue: Play, button\. Plays a short sample of the platform-above cue, as it sounds in a match\."$'
+key Down
+wait '"Ceiling cue, On, Left and right to change\. A dull thud while solid stage that would stop a jump is straight above you, louder the nearer it is\."$'
+key Down
+wait '"Ceiling cue volume, slider, 100%\. Left and right to adjust\. The loudness of the ceiling cue, under the cue volume\."$'
+key Down
+wait '"Preview ceiling cue: Play, button\. Plays a short sample of the ceiling cue, as it sounds in a match\."$'
+key Down
 wait '"Item appearance cue, On, Left and right to change\. A sound where an item appears in a match: from you or, with Items relative to you off, on the stage\."$'
 key Down
 wait '"Item appearance cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item appearance cue, under the cue volume\."$'
@@ -190,8 +202,9 @@ wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, v
 
 # Cue and sound settings again by Right, on its first row; Up past it wraps to the
 # last, Stage sounds, six more reach Items relative to you, one more
-# reaches Preview item's position cue, and nine more Up reach Ledge warning
-# distance, past the platform cue's rows, a step down and back up.
+# reaches Preview item's position cue, and fifteen more Up reach Ledge
+# warning distance, past the platform, platform-above and ceiling cues'
+# rows, a step down and back up.
 key Right
 wait '"Cue and sound settings\. Cue volume, slider, 100%\. '
 key Up
@@ -200,7 +213,7 @@ key Up Up Up Up Up Up
 wait '"Items relative to you, On, '
 key Up
 wait '"Preview item.s position cue: Play, button\. '
-key Up Up Up Up Up Up Up Up Up
+key Up Up Up Up Up Up Up Up Up Up Up Up Up Up Up
 wait '"Ledge warning distance, slider, 40 units\. '
 key Left
 wait '\[a11y\] accessibility settings: saved ledge_warning\.distance = 39$'

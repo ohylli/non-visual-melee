@@ -49,6 +49,16 @@ constexpr float kLeadInSeconds = 0.012f;
  * higher up. */
 Sound wood_sound(float hz);
 
+/* A dull, muffled thud, the ceiling cue's placeholder sound (primer
+ * docs/a11y/cues.md, "The platform-above cue and the ceiling cue"), so
+ * "blocked" differs from the platform cues' "can pass" in kind, not only in
+ * pitch: a low body whose pitch falls from 110 to 65 Hz, under the gap
+ * warning's 120 Hz hum and the platform cue's 165 Hz knock, with a burst of
+ * noise low-passed at 450 Hz, the part small speakers play, both dying away
+ * fast. 130 ms after kLeadInSeconds, peaking at 0.9 of full scale, the same
+ * on every run. */
+Sound thud_sound();
+
 /* A sound from a file, its path UTF-8: WAV, FLAC or MP3, any rate and
  * channel count, decoded by miniaudio to mono at kCueRate, with kLeadInSeconds
  * before it, as tools/a11y/prepare_sounds.py leaves files without. Empty when

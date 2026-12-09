@@ -9,6 +9,10 @@ What changed in each release of Non-Visual Melee, newest first.
 - **Platform cue.** A quiet, slow knock while you stand on a platform you
   can drop through with a down press, such as Battlefield's three. Its
   switch, volume and preview are in Cue and sound settings.
+- **Platform-above cue and ceiling cue.** What is straight above you: a
+  higher knock for a platform you could jump up onto, a dull thud for solid
+  stage that would stop your jump, each louder the nearer it is. Their
+  switches, volumes and previews follow the platform cue's.
 
 ## 0.3.0 (2026-12-07)
 

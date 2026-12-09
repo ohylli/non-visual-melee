@@ -3,10 +3,10 @@
 # by Enter, every row read and round to the first, Cue volume a step down
 # and back, Up past its first row to Stage sounds, Items relative to you
 # and on to Preview item's position cue, played, on up to Preview item
-# appearance cue, played, on up to Preview platform cue, played, and on up
-# to Ledge warning distance, a step up and back, Preview ledge warning
-# played to its end, pressed again and stopped
-# by Left, which goes back to the opening row; Match announcement settings
+# appearance cue, Preview ceiling cue, Preview platform-above cue and
+# Preview platform cue, each played, and on up to Ledge warning distance,
+# a step up and back, Preview ledge warning played to its end, pressed
+# again and stopped by Left, which goes back to the opening row; Match announcement settings
 # opened by Right, every row read and round, Your damage a step to
 # Thresholds and back; Voice settings inside it opened by Enter, every row
 # read and round, left by Escape, then Left on its opening row back to the
@@ -110,6 +110,18 @@ wait '"Platform cue volume, slider, 100%\. Left and right to adjust\. The loudne
 key Down
 wait '"Preview platform cue: Play, button\. Plays a short sample of the platform cue, as it sounds in a match\."$'
 key Down
+wait '"Platform-above cue, On, Left and right to change\. A knock like the platform cue.s, higher, while a platform or other floor you could jump up through is straight above you, louder the nearer it is\."$'
+key Down
+wait '"Platform-above cue volume, slider, 100%\. Left and right to adjust\. The loudness of the platform-above cue, under the cue volume\."$'
+key Down
+wait '"Preview platform-above cue: Play, button\. Plays a short sample of the platform-above cue, as it sounds in a match\."$'
+key Down
+wait '"Ceiling cue, On, Left and right to change\. A dull thud while solid stage that would stop a jump is straight above you, louder the nearer it is\."$'
+key Down
+wait '"Ceiling cue volume, slider, 100%\. Left and right to adjust\. The loudness of the ceiling cue, under the cue volume\."$'
+key Down
+wait '"Preview ceiling cue: Play, button\. Plays a short sample of the ceiling cue, as it sounds in a match\."$'
+key Down
 wait '"Item appearance cue, On, Left and right to change\. A sound where an item appears in a match: from you or, with Items relative to you off, on the stage\."$'
 key Down
 wait '"Item appearance cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item appearance cue, under the cue volume\."$'
@@ -173,6 +185,24 @@ wait '\[a11y\] cue preview: item_appearance$'
 wait '\[a11y\] cue item appearance preview 1 play pan -0\.\d+ pitch 1\.00 '
 wait '\[a11y\] cue item appearance preview 1 play pan 0\.\d+ pitch 1\.00 '
 wait '\[a11y\] cue item appearance preview 1 play pan 0\.00 pitch 1\.\d+ '
+
+# Up three more to Preview ceiling cue: played to its end, centred thuds at
+# its pace, rising from its level floor.
+key Up Up Up
+wait '"Preview ceiling cue: Play, button\. '
+key Return
+wait '\[a11y\] cue preview: ceiling_cue$'
+wait '\[a11y\] cue ceiling preview start pan 0\.00 pitch 1\.00 gain 0\.20 interval 0\.450$'
+wait '\[a11y\] cue ceiling preview stop pan 0\.00 pitch 1\.00 gain 1\.00 '
+
+# Up three more to Preview platform-above cue: likewise, higher knocks at
+# its own pace.
+key Up Up Up
+wait '"Preview platform-above cue: Play, button\. '
+key Return
+wait '\[a11y\] cue preview: platform_above_cue$'
+wait '\[a11y\] cue platform above preview start pan 0\.00 pitch 1\.00 gain 0\.20 interval 0\.600$'
+wait '\[a11y\] cue platform above preview stop pan 0\.00 pitch 1\.00 gain 1\.00 '
 
 # Up three more to Preview platform cue: played to its end, centred knocks
 # at its pace and level.

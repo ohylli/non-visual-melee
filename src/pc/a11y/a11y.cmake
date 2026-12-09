@@ -183,6 +183,7 @@ target_sources(melee PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}/gap_warning.cpp
         ${CMAKE_CURRENT_LIST_DIR}/ledge_warning.cpp
         ${CMAKE_CURRENT_LIST_DIR}/platform_cue.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/above_cues.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_frame.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_appearance.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_position.cpp
@@ -889,6 +890,17 @@ if (TARGET unit_tests)
     set_tests_properties(platform_cue PROPERTIES LABELS melee)
     add_dependencies(unit_tests platform_cue_test)
 
+    # The platform-above cue's and the ceiling cue's driver against
+    # hand-written match snapshots.
+    add_executable(above_cues_test EXCLUDE_FROM_ALL
+            ${CMAKE_CURRENT_LIST_DIR}/test_above_cues.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/above_cues.cpp)
+    target_include_directories(above_cues_test PRIVATE ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_options(above_cues_test PRIVATE -UNDEBUG)
+    add_test(NAME above_cues COMMAND above_cues_test)
+    set_tests_properties(above_cues PROPERTIES LABELS melee)
+    add_dependencies(unit_tests above_cues_test)
+
     # Items appearing against hand-written match snapshots: new items, the
     # announcement over a fake bridge, the appearance cue's driver, the item
     # cues' frame and the preview's moments; its own pc_log_line.
@@ -933,6 +945,7 @@ if (TARGET unit_tests)
             ${CMAKE_CURRENT_LIST_DIR}/gap_warning.cpp
             ${CMAKE_CURRENT_LIST_DIR}/ledge_warning.cpp
             ${CMAKE_CURRENT_LIST_DIR}/platform_cue.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/above_cues.cpp
             ${CMAKE_CURRENT_LIST_DIR}/cue_settings.cpp
             ${CMAKE_CURRENT_LIST_DIR}/value_model.cpp
             ${CMAKE_CURRENT_LIST_DIR}/cue_engine.cpp

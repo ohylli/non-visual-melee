@@ -130,6 +130,12 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
                                    "MELEE_DEBUG_VS_STAGE": "31"},
        "match_platform_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
                                       "MELEE_DEBUG_VS_STAGE": "31"},
+       "match_above_battlefield": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
+                                   "MELEE_DEBUG_VS_STAGE": "31"},
+       "match_ceiling_yoshis_island": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
+                                       "MELEE_DEBUG_VS_STAGE": "16"},
+       "match_above_kongo_jungle": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2",
+                                    "MELEE_DEBUG_VS_STAGE": "5"},
        "match_port_menu": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "2", "MELEE_A11Y_CUES": "1"},
        "match_items": {"MELEE_A11Y_CUES": "1"}}
 # The port menu's status line says "Saved." after every change,
@@ -194,6 +200,17 @@ LEDGE_BATTLEFIELD = [(re.compile(r"\[a11y\] cue ledge left start "), 1),
 # by the drop through it, never on the main floor.
 PLATFORM_ONCE = [(re.compile(r"\[a11y\] cue platform start "), 1),
                  (re.compile(r"\[a11y\] cue platform stop "), 1)]
+# The platform-above and ceiling cues: each start and stop its script waits
+# for and no more, so neither stutters, and never the other cue. On
+# Battlefield at GO, after the drop and after the pause, stopped on the
+# left platform and at the pause; on Yoshi's Island at GO and after each of
+# two pauses; on Kongo Jungle at GO and after the pause, sounding on through
+# the climb onto the lower tier.
+def above_counts(platform_starts, ceiling_starts):
+    return [(re.compile(r"\[a11y\] cue platform above start "), platform_starts),
+            (re.compile(r"\[a11y\] cue platform above stop "), max(platform_starts - 1, 0)),
+            (re.compile(r"\[a11y\] cue ceiling start "), ceiling_starts),
+            (re.compile(r"\[a11y\] cue ceiling stop "), max(ceiling_starts - 1, 0))]
 # The Training menu says seven to nine numbers: No. of CPs and CP Damage
 # changed and put back, then Right held on CP Damage, which says its first
 # value, the game's first repeat and the value it settles on. The game's next
@@ -210,6 +227,9 @@ LAUNCHER_VOICE_SAMPLES = [(YOUR_SAMPLE, 5), (THEIR_SAMPLE, 1)]
 COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge": GAP_ONCE + LEDGE,
          "match_ledge_battlefield": LEDGE_BATTLEFIELD,
          "match_platform_battlefield": PLATFORM_ONCE, "training_menu": TRAINING_NUMBERS,
+         "match_above_battlefield": above_counts(3, 0),
+         "match_ceiling_yoshis_island": above_counts(0, 3),
+         "match_above_kongo_jungle": above_counts(2, 0),
          "port_menu_voices": VOICE_SAMPLES, "launcher_voices": LAUNCHER_VOICE_SAMPLES,
          # Three pauses, each said once: Retry and the unpause between say
          # nothing.

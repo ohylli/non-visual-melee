@@ -4,6 +4,7 @@
 #include "pc/pc.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -45,6 +46,19 @@ void fade_out_frames(Sound& sound, int edge) {
     const int size = static_cast<int>(sound.samples.size());
     for (int i = 0; i < edge; i++) {
         sound.samples[static_cast<size_t>(size - 1 - i)] *= edge_gain(i, edge);
+    }
+}
+
+/* Scaled so its loudest sample is peak; silence is left alone. */
+void scale_to_peak(Sound& sound, float peak) {
+    float loudest = 0.0f;
+    for (float sample : sound.samples) {
+        loudest = std::max(loudest, std::fabs(sample));
+    }
+    if (loudest > 0.0f) {
+        for (float& sample : sound.samples) {
+            sample *= peak / loudest;
+        }
     }
 }
 
@@ -98,15 +112,48 @@ Sound wood_sound(float hz) {
     }
     fade_in(sound, kAttackSeconds);
     fade_out(sound, kTailSeconds);
-    float loudest = 0.0f;
-    for (float sample : sound.samples) {
-        loudest = std::max(loudest, std::fabs(sample));
+    scale_to_peak(sound, kPeak);
+    lead_in(sound, kLeadInSeconds);
+    return sound;
+}
+
+Sound thud_sound() {
+    /* The body's pitch falls from kHighHz towards kLowHz with its time
+     * constant, as a struck soft surface's does. */
+    constexpr double kHighHz = 110.0;
+    constexpr double kLowHz = 65.0;
+    constexpr double kGlideSeconds = 0.03;
+    constexpr double kBodyDecay = 30.0;
+    /* The noise: its level beside the body, how fast it dies away, and the
+     * low-pass's cutoff, which muffles it. */
+    constexpr double kNoiseLevel = 0.6;
+    constexpr double kNoiseDecay = 45.0;
+    constexpr double kCutoffHz = 450.0;
+    constexpr float kSeconds = 0.13f;
+    constexpr float kAttackSeconds = 0.002f;
+    constexpr float kTailSeconds = 0.015f;
+    constexpr float kPeak = 0.9f;
+    const double smoothing = 1.0 - std::exp(-2.0 * std::numbers::pi * kCutoffHz / kCueRate);
+    /* A fixed seed: the same thud on every run. */
+    std::uint32_t seed = 0x2545F491u;
+    double noise = 0.0;
+    double phase = 0.0;
+    Sound sound;
+    sound.samples.resize(static_cast<size_t>(kSeconds * kCueRate));
+    for (size_t i = 0; i < sound.samples.size(); i++) {
+        const double t = static_cast<double>(i) / kCueRate;
+        const double hz = kLowHz + (kHighHz - kLowHz) * std::exp(-t / kGlideSeconds);
+        phase += 2.0 * std::numbers::pi * hz / kCueRate;
+        seed = seed * 1664525u + 1013904223u;
+        const double white = static_cast<double>(seed) / 2147483648.0 - 1.0;
+        noise += smoothing * (white - noise);
+        const double body = std::exp(-kBodyDecay * t) * std::sin(phase);
+        sound.samples[i] =
+            static_cast<float>(body + kNoiseLevel * std::exp(-kNoiseDecay * t) * noise);
     }
-    if (loudest > 0.0f) {
-        for (float& sample : sound.samples) {
-            sample *= kPeak / loudest;
-        }
-    }
+    fade_in(sound, kAttackSeconds);
+    fade_out(sound, kTailSeconds);
+    scale_to_peak(sound, kPeak);
     lead_in(sound, kLeadInSeconds);
     return sound;
 }

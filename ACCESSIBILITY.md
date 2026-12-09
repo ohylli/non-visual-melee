@@ -143,6 +143,15 @@ settings.
 - **Platform cue.** A quiet, slow knock in the middle while you stand on a
   platform you can drop through with a down press. It stops as you leave
   the platform, by dropping through it or jumping off.
+- **Platform-above cue.** The platform cue's knock, higher and quicker,
+  while a platform or other floor you could jump up through and land on is
+  straight above you, louder the nearer it is. Right after you drop through
+  a platform it sounds loud and fades as you fall away from it.
+- **Ceiling cue.** A dull thud while solid stage that would stop a jump is
+  straight above you, louder the nearer it is, such as the blocks above you
+  at the start on Yoshi's Island or the stage's underside as you recover
+  from below it. Only the nearest thing above you counts, so you hear one
+  of the two above cues at a time, never both.
 - **Item appearance cue.** A sound where each item appears, from you by
   default: panned to the side it is on and higher in pitch when it is
   above you. With Items relative to you off, it pans and pitches with
