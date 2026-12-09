@@ -74,6 +74,22 @@ _Avoid_: Fall cue, death warning, void cue, offstage cue
 A pulsed cue on the left or right that sounds while you are near an end of the floor below you past which nothing lies, so that walking or being knocked off it would take you past the bottom blast zone. It pans from the side towards the centre and grows louder as the end comes near, on the ground and in the air. A platform's end over the main floor is no ledge here; past the end the gap warning takes over.
 _Avoid_: Edge cue, cliff warning, ledge cue (a ledge you can grab is the game's own idea, not this one)
 
+**Wall cue**:
+A pulsed cue on the left or right that sounds while a wall is near you at your body's height, on the ground and in the air, the stage's underside included. Like the ledge warning it pans from the side towards the centre and grows louder as the wall comes near, but a wall is a safe boundary, not a deadly one, and sounds different. Where a floor ends at a wall the ledge warning is silent and the wall cue speaks. Silent while you hang on a ledge, where the stage's side is always beside you.
+_Avoid_: Wall warning (a wall is no danger), obstacle cue, collision cue
+
+**Ceiling cue**:
+A cue that sounds while the nearest thing straight above you, within its range, is a ceiling, so a jump would be stopped there; louder the nearer it is. It sounds in the air too, under the stage's underside while recovering.
+_Avoid_: Roof cue, overhead cue, bonk cue
+
+**Platform cue**:
+A quiet, slow pulse that sounds all the while you stand on a platform, so that a down press would drop you through it.
+_Avoid_: Drop-through cue, pass cue, standing cue
+
+**Platform-above cue**:
+A cue that sounds while the nearest thing straight above you, within its range, is a floor you could jump up through and land on: a platform, or a floor with no ceiling under it, such as Fourside's UFO, which you cannot drop back through; louder the nearer it is. It shares the platform cue's sound family, higher in pitch. With a ceiling nearer, the ceiling cue sounds instead, never both.
+_Avoid_: Platform overhead cue, jump-through cue, upper platform cue
+
 **Speech log**:
 The developer-facing record of every announcement and cue, written as it happens.
 _Avoid_: TTS log, debug output
@@ -335,6 +351,20 @@ _Avoid_: Score, final score, outcome (the decomp's word for how a match ended)
 **KO counter**:
 The HUD's count during a run, beside a Smash Ball icon: the wireframes left in 10-Man and 100-Man, the KOs in the other modes. Also the announcement that says it, and its switch.
 _Avoid_: Score, enemy counter, stock counter
+
+### The stage
+
+**Platform**:
+A floor you can jump up through from below and drop down through with a quick down press, such as Battlefield's three floating floors. The rest of the stage is solid.
+_Avoid_: Pass-through floor, soft platform, floating floor
+
+**Ceiling**:
+The underside of solid stage, which stops a fighter moving up through it. A platform has none.
+_Avoid_: Roof, overhang (an overhang is a ceiling with a wall beside it), underside (alone: that is the stage's whole bottom)
+
+**Wall**:
+A side of solid stage, which stops a fighter moving through it sideways, whether it rises from a floor or hangs below one on the stage's underside.
+_Avoid_: Barrier, obstacle, side
 
 ### Items
 
