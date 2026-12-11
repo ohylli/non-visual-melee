@@ -6,11 +6,10 @@
 namespace a11y {
 namespace {
 
-/* Centred, at the cue's own pitch, pace and level. */
+/* Centred, at the cue's own pitch and level. */
 VoiceTargets platform_targets(const PlatformMapping& mapping) {
     VoiceTargets targets;
     targets.gain = mapping.level;
-    targets.interval = mapping.interval;
     return targets;
 }
 
@@ -32,7 +31,7 @@ std::optional<VoiceTargets> platform_cue(
 }
 
 std::optional<VoiceTargets> platform_cue_preview(double seconds, const PlatformMapping& mapping) {
-    if (seconds >= pulses_seconds(mapping.interval, preview_pulses(mapping.interval))) {
+    if (seconds >= kPreviewSeconds) {
         return std::nullopt;
     }
     return platform_targets(mapping);

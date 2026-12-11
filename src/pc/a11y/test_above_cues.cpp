@@ -83,7 +83,6 @@ void a_platform_above_sounds_the_platform_above_cue() {
     const AboveTargets targets = cues.tick(under_the_top_platform(), mapping);
     assert(targets.platform.has_value() && !targets.ceiling.has_value());
     assert(targets.platform->pan == 0.0f && targets.platform->pitch == 1.0f);
-    assert(targets.platform->interval == mapping.platform.interval);
     const float expected = 0.2f + 0.8f * (1.0f - 54.4f / 60.0f);
     assert(near(targets.platform->gain, expected));
     assert(near(a11y::above_height(under_the_top_platform()), 54.4f));
@@ -104,7 +103,6 @@ void a_ceiling_above_sounds_the_ceiling_cue() {
     const AboveTargets targets = cues.tick(under_the_blocks(), mapping);
     assert(targets.ceiling.has_value() && !targets.platform.has_value());
     assert(targets.ceiling->pan == 0.0f && targets.ceiling->pitch == 1.0f);
-    assert(targets.ceiling->interval == mapping.ceiling.interval);
     /* From your feet, 34, not from the box's top, which moves as you land. */
     assert(near(a11y::above_height(under_the_blocks()), 34.0f));
     assert(near(targets.ceiling->gain, 0.2f + 0.8f * (1.0f - 34.0f / 50.0f)));
@@ -157,7 +155,7 @@ void each_is_silent_out_of_its_range() {
 }
 
 void the_gain_runs_from_the_level_floor_to_full() {
-    const AboveCueMapping mapping{40.0f, 0.3f, 0.5f};
+    const AboveCueMapping mapping{40.0f, 0.3f};
     assert(near(a11y::above_gain(40.0f, mapping), 0.3f));
     assert(near(a11y::above_gain(20.0f, mapping), 0.65f));
     assert(near(a11y::above_gain(0.0f, mapping), 1.0f));
@@ -165,17 +163,17 @@ void the_gain_runs_from_the_level_floor_to_full() {
     A11yMatchState sunk = with_floor_above(match_at(0.0f, 30.0f, true), kTopPlatform, 29.0f, true);
     assert(a11y::above_height(sunk) == 0.0f);
     /* A range of 0 sounds at full right at it. */
-    assert(near(a11y::above_gain(0.0f, AboveCueMapping{0.0f, 0.3f, 0.5f}), 1.0f));
+    assert(near(a11y::above_gain(0.0f, AboveCueMapping{0.0f, 0.3f}), 1.0f));
     /* Through the driver, each with its own mapping. */
     AboveMapping both;
-    both.platform = AboveCueMapping{40.0f, 0.3f, 0.5f};
-    both.ceiling = AboveCueMapping{20.0f, 0.5f, 0.4f};
+    both.platform = AboveCueMapping{40.0f, 0.3f};
+    both.ceiling = AboveCueMapping{20.0f, 0.5f};
     AboveCues cues;
     A11yMatchState floor = with_floor_above(match_at(0.0f, 0.0f, false), kTopPlatform, 20.0f, true);
     assert(near(cues.tick(floor, both).platform->gain, 0.65f));
     A11yMatchState ceiling = with_ceiling(match_at(0.0f, 0.0f, false), kBlocks, 10.0f);
     const AboveTargets targets = cues.tick(ceiling, both);
-    assert(near(targets.ceiling->gain, 0.75f) && near(targets.ceiling->interval, 0.4f));
+    assert(near(targets.ceiling->gain, 0.75f));
 }
 
 void the_hold_keeps_the_last_level() {
@@ -283,27 +281,23 @@ void silent_while_paused_before_go_out_and_outside_a_match() {
 }
 
 void the_preview_rises_from_the_level_floor_to_full() {
-    const AboveCueMapping mapping{50.0f, 0.2f, 0.5f};
-    const int pulses = a11y::preview_pulses(mapping.interval);
-    assert(pulses >= 3);
-    const double last = (pulses - 1) * static_cast<double>(mapping.interval);
+    const AboveCueMapping mapping{50.0f, 0.2f};
     auto first = a11y::above_cue_preview(0.0, mapping);
     assert(first.has_value() && first->pan == 0.0f && first->pitch == 1.0f);
-    assert(near(first->gain, 0.2f) && near(first->interval, 0.5f));
-    /* Halfway through the pulses, halfway up; at the last pulse, full, and
-     * held there to the end. */
-    assert(near(a11y::above_cue_preview(last / 2.0, mapping)->gain, 0.6f));
-    assert(near(a11y::above_cue_preview(last, mapping)->gain, 1.0f));
-    const double end = a11y::pulses_seconds(mapping.interval, pulses);
-    assert(near(a11y::above_cue_preview(end - 0.01, mapping)->gain, 1.0f));
-    assert(!a11y::above_cue_preview(end, mapping).has_value());
-    /* Both cues' defaults: a few pulses, ending by about two seconds. */
-    const AboveMapping defaults;
-    for (const AboveCueMapping& cue : {defaults.platform, defaults.ceiling}) {
-        assert(a11y::preview_pulses(cue.interval) >= 3);
-        assert(a11y::above_cue_preview(cue.interval, cue).has_value());
-        assert(!a11y::above_cue_preview(a11y::kPreviewSeconds + 0.5, cue).has_value());
+    assert(near(first->gain, 0.2f));
+    /* Halfway through the rise, halfway up; rising all the way, then full
+     * to the end. */
+    const double rise = a11y::kAbovePreviewRise;
+    assert(near(a11y::above_cue_preview(rise / 2.0, mapping)->gain, 0.6f));
+    float before = 0.0f;
+    for (double seconds = 0.0; seconds < rise; seconds += 0.1) {
+        const float gain = a11y::above_cue_preview(seconds, mapping)->gain;
+        assert(gain > before);
+        before = gain;
     }
+    assert(near(a11y::above_cue_preview(rise, mapping)->gain, 1.0f));
+    assert(near(a11y::above_cue_preview(a11y::kPreviewSeconds - 0.001, mapping)->gain, 1.0f));
+    assert(!a11y::above_cue_preview(a11y::kPreviewSeconds, mapping).has_value());
 }
 
 }  // namespace

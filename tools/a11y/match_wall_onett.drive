@@ -22,7 +22,7 @@ press Start until "boot scene: state \d+ scene 2$"
 # At GO, on the awning: the wall on the left, a little over a third into
 # the range.
 wait 'cue your position start ' 60
-wait 'cue wall left start pan -0\.4\d pitch 1\.00 gain 0\.7\d interval 0\.300$' 5
+wait 'cue wall left start pan -0\.4\d pitch 1\.00 gain 0\.7\d$' 5
 absent 'cue wall right'
 sleep 1
 
@@ -31,7 +31,7 @@ press Left 100
 sleep 0.8
 press Start
 wait 'cue your position stop pan -0\.\d+ pitch 0\.9\d '
-wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00) interval 0\.300$' 2
+wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00)$' 2
 sleep 0.5
 press Start
 wait 'cue wall left start '
@@ -45,7 +45,7 @@ wait 'cue platform stop ' 2
 sleep 1.5
 press Start
 wait 'cue your position stop pan -0\.\d+ pitch 0\.8\d '
-wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00) interval 0\.300$' 2
+wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00)$' 2
 sleep 0.5
 press Start
 wait 'cue wall left start '

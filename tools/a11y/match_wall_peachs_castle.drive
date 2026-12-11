@@ -23,7 +23,7 @@ sleep 1
 # Right, off the platform onto the roof: the step's wall comes within
 # range ahead.
 press Right 150
-wait 'cue wall right start pan 0\.\d+ pitch 1\.00 gain 0\.\d+ interval 0\.300$' 5
+wait 'cue wall right start pan 0\.\d+ pitch 1\.00 gain 0\.\d+$' 5
 sleep 0.5
 
 # On to the foot of the step: a pause shows the wall near, and no ledge
@@ -32,7 +32,7 @@ press Right 150
 sleep 0.8
 press Start
 wait 'cue your position stop '
-wait 'cue wall right stop pan 0\.[0-3]\d pitch 1\.00 gain (0\.9\d|1\.00) interval 0\.300$' 2
+wait 'cue wall right stop pan 0\.[0-3]\d pitch 1\.00 gain (0\.9\d|1\.00)$' 2
 sleep 0.5
 press Start
 wait 'cue wall right start '

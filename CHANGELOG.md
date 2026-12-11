@@ -6,14 +6,14 @@ What changed in each release of Non-Visual Melee, newest first.
 
 ### New
 
-- **Platform cue.** A quiet, slow knock while you stand on a platform you
+- **Platform cue.** A quiet, hollow tone while you stand on a platform you
   can drop through with a down press, such as Battlefield's three. Its
   switch, volume and preview are in Cue and sound settings.
 - **Platform-above cue and ceiling cue.** What is straight above you: a
-  higher knock for a platform you could jump up onto, a dull thud for solid
+  higher tone for a platform you could jump up onto, a deep rumble for solid
   stage that would stop your jump, each louder the nearer it is. Their
   switches, volumes and previews follow the platform cue's.
-- **Wall cue.** A dry knock on the side of a wall beside you, on the ground
+- **Wall cue.** A steady hiss on the side of a wall beside you, on the ground
   or in the air, louder and nearer the middle the closer the wall is. Its
   switch, volume and preview follow the ceiling cue's.
 

@@ -17,7 +17,7 @@ press Start until "boot scene: state \d+ scene 2$"
 
 # At GO, on the raft: the lower tier above.
 wait 'cue your position start ' 60
-wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.4\d interval 0\.600$' 5
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.4\d$' 5
 sleep 1
 
 # Up onto the lower tier: rising through it, the upper tier is found at
@@ -26,7 +26,7 @@ sleep 1
 press X 300
 sleep 0.25
 press X 300
-wait 'cue platform start pan 0\.00 pitch 1\.00 gain 0\.50 interval 1\.000$' 5
+wait 'cue platform start pan 0\.00 pitch 1\.00 gain 0\.50$' 5
 absent 'cue platform above st'
 sleep 1
 
@@ -34,8 +34,8 @@ sleep 1
 # platform-above cue at the upper tier's height.
 press Start
 wait 'cue platform stop ' 5
-wait 'cue platform above stop pan 0\.00 pitch 1\.00 gain 0\.5\d interval 0\.600$' 2
+wait 'cue platform above stop pan 0\.00 pitch 1\.00 gain 0\.5\d$' 2
 sleep 0.5
 press Start
-wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.5\d '
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.5\d$'
 sleep 1

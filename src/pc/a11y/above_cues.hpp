@@ -5,7 +5,7 @@
  * two sounds, never both. A floor above, which a jump passes up through and
  * lands on, platform flag or not, plays the platform-above cue; solid stage,
  * which stops a jump, the ceiling cue. Each sounds within its own range,
- * centred at its own pace, its gain rising from its level floor at the range
+ * centred and looped, its gain rising from its level floor at the range
  * to full right above you, on the ground and in the air. A short hold on
  * losing what was above keeps the cue from stuttering under a platform's
  * end. */
@@ -16,10 +16,6 @@
 
 namespace a11y {
 
-/* The shortest pace the settings allow either cue, which both sounds are
- * made to fit. */
-constexpr float kAboveFastestInterval = 0.3f;
-
 /* One of the two cues' mapping, as its settings hold it. */
 struct AboveCueMapping {
     /* World units above your feet at which the cue starts: it sounds for
@@ -28,18 +24,15 @@ struct AboveCueMapping {
     /* Gain at the range, so the start is heard rather than a fade from
      * silence; it rises linearly to full right above your feet: 0 to 1. */
     float level_floor = 0.2f;
-    /* Seconds from one pulse's start to the next's, the same at every
-     * height. */
-    float interval = 0.6f;
 };
 
 /* Both cues' mapping, as their settings hold it. */
 struct AboveMapping {
     /* Reaching Battlefield's top platform from the main floor, 54.4 up. */
-    AboveCueMapping platform{60.0f, 0.2f, 0.6f};
+    AboveCueMapping platform{60.0f, 0.2f};
     /* Reaching Yoshi's Island's and Mushroom Kingdom's blocks, 34 above
      * their floors, from the floor. */
-    AboveCueMapping ceiling{50.0f, 0.2f, 0.45f};
+    AboveCueMapping ceiling{50.0f, 0.2f};
     /* Ticks a cue sounds on, at its last targets, once what was above stops
      * being found. */
     int hold_ticks = 10;
@@ -81,10 +74,15 @@ private:
     int m_hold = 0;              /* ticks left to sound with nothing found */
 };
 
+/* How long either cue's preview takes to rise to full; it holds there to
+ * its end. */
+constexpr double kAbovePreviewRise = 1.5;
+
 /* Either cue's preview (cue_preview.hpp), for the seconds since the preview
- * began, none once it has ended: preview_pulses pulses, centred, at the
- * mapping's pace, the gain rising from the level floor on the first to full
- * on the last, as something above coming near. */
+ * began, none once it has ended: kPreviewSeconds of the sound, centred, the
+ * gain rising from the level floor at the start to full at
+ * kAbovePreviewRise, as something above coming near from the range, then
+ * held right above you. */
 std::optional<VoiceTargets> above_cue_preview(double seconds, const AboveCueMapping& mapping);
 
 }  // namespace a11y

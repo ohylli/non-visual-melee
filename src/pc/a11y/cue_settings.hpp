@@ -13,12 +13,16 @@
 
 namespace a11y {
 
+/* The smallest boost a cue setting offers: a cue can be lowered, never
+ * silenced, which is its switch's and volume's. */
+inline constexpr float kLeastBoost = 0.1f;
+
 /* The values every cue has, which make its level in the volume chain. */
 struct CueValues {
     int cue; /* the cue's number in the engine, for its VoiceSpec */
     Switch on;
     Number volume; /* 0 to 100% */
-    Number boost;  /* a factor, 1 to CueEngine::kMostBoost */
+    Number boost;  /* a factor, kLeastBoost to CueEngine::kMostBoost */
 
     CueLevel level() const;
 };

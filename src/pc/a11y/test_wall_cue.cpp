@@ -78,7 +78,7 @@ void a_wall_on_each_side() {
     WallTargets left = knock(wall_on_the_left(11.0f));
     assert(left.left.has_value() && !left.right.has_value());
     assert(left.left->pan < 0.0f);
-    assert(left.left->pitch == 1.0f && left.left->interval == defaults.interval);
+    assert(left.left->pitch == 1.0f);
     WallTargets right = knock(wall_on_the_right(11.0f));
     assert(right.right.has_value() && !right.left.has_value());
     assert(right.right->pan > 0.0f);
@@ -89,7 +89,7 @@ void a_wall_on_each_side() {
 
 void both_at_once() {
     /* Between two walls, the left one nearer: both sound, the nearer
-     * louder and more central. The engine alternates their pulses. */
+     * louder and more central. */
     A11yMatchState between = wall_on_the_left(5.0f);
     between.wall_right = wall(kOtherWall, 20.0f, -20.0f);
     WallTargets both = knock(between);
@@ -123,11 +123,10 @@ void pan_and_loudness_from_the_range_to_the_wall() {
         last_gain = t->gain;
         last_pan = t->pan;
     }
-    /* The mapping's values move both ends and the pace. */
-    const WallMapping wide{50.0f, 0.4f, 0.1f, 0.5f};
+    /* The mapping's values move both ends. */
+    const WallMapping wide{50.0f, 0.4f, 0.1f};
     auto at_range = a11y::wall_cue(wall_on_the_right(50.0f), wide).right;
     assert(at_range.has_value() && near(at_range->pan, 1.0f) && near(at_range->gain, 0.1f));
-    assert(at_range->interval == 0.5f);
     auto at_wall = a11y::wall_cue(wall_on_the_right(0.0f), wide).right;
     assert(near(at_wall->pan, 0.4f) && near(at_wall->gain, 1.0f));
 }
@@ -199,40 +198,38 @@ void silent_while_out_paused_before_go_and_outside_a_match() {
 
 void the_preview_nears_a_wall_on_the_left_then_on_the_right() {
     const WallMapping mapping;
-    const int pulses = std::max(2, a11y::preview_pulses(mapping.interval) / 2);
-    const double step = mapping.interval;
-    /* The first pulse on the left at the range, the last at the wall. */
+    const double side = a11y::kWallPreviewSide;
+    /* On the left from the range at the start to the wall, held there to
+     * the side's end. */
     auto first = a11y::wall_cue_preview(0.0, mapping);
     assert(first.has_value() && first->left.has_value() && !first->right.has_value());
     assert(near(first->left->pan, -1.0f) && near(first->left->gain, mapping.level_floor));
-    assert(first->left->interval == mapping.interval);
-    auto last = a11y::wall_cue_preview((pulses - 1) * step, mapping);
+    auto touching = a11y::wall_cue_preview(a11y::kWallPreviewNearing, mapping);
+    assert(near(touching->left->pan, -mapping.pan_floor) && near(touching->left->gain, 1.0f));
+    auto last = a11y::wall_cue_preview(side - 0.001, mapping);
     assert(last.has_value() && last->left.has_value());
     assert(near(last->left->pan, -mapping.pan_floor) && near(last->left->gain, 1.0f));
-    /* Each pulse's place holds until the next: a frame just after a
-     * side's start finds it at the range still. */
-    auto late = a11y::wall_cue_preview(0.01, mapping);
-    assert(near(late->left->pan, -1.0f) && near(late->left->gain, mapping.level_floor));
-    /* Nearing between: louder each pulse. */
+    /* Nearing between: louder and more central every step. */
     float before = 0.0f;
-    for (int i = 0; i < pulses; ++i) {
-        auto at = a11y::wall_cue_preview(i * step, mapping);
-        assert(at->left.has_value() && at->left->gain > before);
+    float pan_before = -1.1f;
+    for (double seconds = 0.0; seconds < a11y::kWallPreviewNearing; seconds += 0.1) {
+        auto at = a11y::wall_cue_preview(seconds, mapping);
+        assert(at->left.has_value() && at->left->gain > before && at->left->pan > pan_before);
         before = at->left->gain;
+        pan_before = at->left->pan;
     }
-    /* A pulse's pause: neither side. */
-    const double right_from = (pulses + 1) * step;
-    auto pause = a11y::wall_cue_preview(pulses * step + step / 2.0, mapping);
+    /* The pause: neither side. */
+    const double right_from = side + a11y::kWallPreviewPause;
+    auto pause = a11y::wall_cue_preview(side + a11y::kWallPreviewPause / 2.0, mapping);
     assert(pause.has_value() && !pause->left.has_value() && !pause->right.has_value());
     /* Then the right, the same way. */
-    auto right = a11y::wall_cue_preview(right_from + 0.01, mapping);
+    auto right = a11y::wall_cue_preview(right_from, mapping);
     assert(right.has_value() && right->right.has_value() && !right->left.has_value());
     assert(near(right->right->pan, 1.0f) && near(right->right->gain, mapping.level_floor));
-    auto right_last = a11y::wall_cue_preview(right_from + (pulses - 1) * step, mapping);
+    auto right_last = a11y::wall_cue_preview(right_from + side - 0.001, mapping);
     assert(near(right_last->right->pan, mapping.pan_floor) && near(right_last->right->gain, 1.0f));
     /* Its end, about two seconds in. */
-    const double end = right_from + a11y::pulses_seconds(mapping.interval, pulses);
-    assert(a11y::wall_cue_preview(end - 0.01, mapping).has_value());
+    const double end = right_from + side;
     assert(!a11y::wall_cue_preview(end, mapping).has_value());
     assert(end > 1.5 && end < 2.5);
 }

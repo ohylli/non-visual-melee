@@ -9,7 +9,7 @@ Spec: `.scratch/platform-wall-ceiling-cues/spec.md`. The maintainer plays Onett,
 ## To judge
 
 - How far out the wall cue should start, and whether its pan and gain say how near the wall is, as the ledge warning's do for an edge.
-- Whether the knock tells a wall (safe) from the ledge warning's chord (deadly) at once.
+- Whether the hiss tells a wall (safe) from the ledge warning's chord (deadly) at once.
 - At Princess Peach's Castle's tower, the ledge warning silent and the wall cue sounding: clear?
 - On the stage's underside while recovering: useful, or noise among the other cues (open question 1)?
 - Its silence through a ledge hang.

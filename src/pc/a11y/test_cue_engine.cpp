@@ -1241,6 +1241,22 @@ void a_sound_file_loads_mono_at_the_cue_rate(const std::filesystem::path& folder
     assert(std::abs(middle - 0.25f) < 0.01f);
 }
 
+/* A loop's file comes out as it is, with no lead-in, which would be a gap
+ * at every turn of the loop. */
+void a_loop_file_loads_with_no_lead_in(const std::filesystem::path& folder) {
+    std::filesystem::create_directories(folder);
+    const std::filesystem::path path = folder / "loop.wav";
+    write_wav(path, kCueRate, {0.25f}, kCueRate / 10);
+    s_lines.clear();
+    Sound sound = a11y::load_loop(path.string());
+    assert(s_lines.empty());
+    assert(static_cast<int>(sound.samples.size()) == kCueRate / 10);
+    assert(std::abs(sound.samples.front() - 0.25f) < 0.01f);
+    s_lines.clear();
+    assert(a11y::load_loop((folder / "missing.wav").string()).samples.empty());
+    assert(s_lines.size() == 1 && s_lines[0].ends_with(" not loaded: no such file"));
+}
+
 /* A missing file and one that is no sound give an empty sound and one line
  * naming the file and why. */
 void a_sound_file_missing_or_unreadable_is_silent(const std::filesystem::path& folder) {
@@ -1341,6 +1357,7 @@ int main(int argc, char** argv) {
     copies_are_refused_where_they_cannot_play();
     a_shifted_sound_keeps_its_length();
     a_sound_file_loads_mono_at_the_cue_rate(dump + ".sounds");
+    a_loop_file_loads_with_no_lead_in(dump + ".sounds");
     a_sound_file_missing_or_unreadable_is_silent(dump + ".sounds");
     the_trace_has_a_line_per_voice_each_tick(dump + ".trace");
     write_pulse_train(dump);

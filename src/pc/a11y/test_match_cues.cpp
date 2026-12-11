@@ -8,16 +8,16 @@
  * stops, and its tone loops without a seam; the ledge warning registers
  * after it, with the snapshot's edge offset, starts on each side near a
  * deadly end and stops away from it or over a gap, and pulses 5 times a
- * second on its side; the platform cue registers after it, its knock short
- * and damped, starts on a platform, stops as you drop through and stays
- * off on the main floor; the platform-above cue and the ceiling cue
- * register after it with the hold they share, their sounds short, the
- * search above you reaching the farther of their ranges, each sounding for
- * its own kind of thing above you, the one giving way to the other at once,
- * and their previews rising; the wall cue registers after their hold, its
- * knock short, bright noise, the search beside you reaching its range,
- * sounding on each side, the two sides' pulses alternating, silent while
+ * second on its side; the platform cue registers after it, starts on a
+ * platform, a steady loop, stops as you drop through and stays off on the
+ * main floor; the platform-above cue and the ceiling cue register after it
+ * with the hold they share, the search above you reaching the farther of
+ * their ranges, each sounding for its own kind of thing above you, the one
+ * giving way to the other at once, and their previews rising; the wall cue
+ * registers after their hold, the search beside you reaching its range,
+ * sounding on each side, two walls at once heard as two sounds, silent while
  * hanging on a ledge, and its preview nearing a wall on the left, then on
+ * the right; a missing loop leaves its cue silent;
  * the right; the item appearance cue registers after the wall cue, plays a one-shot where each new
  * item comes in, a burst on voices of its own, nothing for an item there at GO, held through a
  * pause, and silent with its switch off; the item's position cue registers
@@ -27,11 +27,12 @@
  * and the port menu;
  * silenced for the port menu, every voice stops and the next tick starts
  * the cues afresh. Each cue's preview sounds with every switch off and is
- * silent at a volume of 0, pulses as its moment says, restarts, stops with
+ * silent at a volume of 0, plays as its moment says, restarts, stops with
  * a ramp, and plays on through the port menu's silence, which still stops
  * the match's voices. This file supplies the pc_log_line that main.c
  * normally provides. */
 #include "cue_engine.hpp"
+#include "cue_preview.hpp"
 #include "cue_settings.hpp"
 #include "cue_sounds.hpp"
 #include "match_cues.hpp"
@@ -43,6 +44,7 @@
 #include <cassert>
 #include <cmath>
 #include <cstdarg>
+#include <cstdint>
 #include <cstdio>
 #include <iostream>
 #include <numbers>
@@ -97,12 +99,29 @@ a11y::Sound tone(double hz, float seconds) {
     return sound;
 }
 
-/* The appearance cue's sound, 0.1 s of 1 kHz, and the item's position
- * cue's, 0.04 s of 800 Hz. */
+/* A stand-in for a prepared loop (load_loop): 0.1 s of noise, the same
+ * each run, no lead-in and no fade, as a looped voice plays it. Noise and
+ * no tone, so a loop started half its length in is another sound. */
+a11y::Sound loop_noise(std::uint32_t seed) {
+    a11y::Sound sound;
+    sound.samples.resize(static_cast<std::size_t>(a11y::kCueRate / 10));
+    for (float& sample : sound.samples) {
+        seed = seed * 1664525u + 1013904223u;
+        sample = 0.9f * (static_cast<float>(seed) / 2147483648.0f - 1.0f);
+    }
+    return sound;
+}
+
+/* The appearance cue's sound, 0.1 s of 1 kHz, the item's position cue's,
+ * 0.04 s of 800 Hz, and the four looped cues' loops of noise. */
 a11y::MatchCueSounds test_sounds() {
     a11y::MatchCueSounds sounds;
     sounds.item_appearance = tone(1000.0, 0.1f);
     sounds.item_position = tone(800.0, 0.04f);
+    sounds.platform = loop_noise(1);
+    sounds.platform_above = loop_noise(2);
+    sounds.ceiling = loop_noise(3);
+    sounds.wall = loop_noise(4);
     return sounds;
 }
 
@@ -1222,6 +1241,17 @@ extern "C" void pc_log_line(const char* fmt, ...) {
     s_lines.emplace_back(line);
 }
 
+/* No 50 ms of the stereo between from and to without sound: a looped
+ * voice plays on with no gap, its loop's turns included. */
+bool sounds_throughout(const std::vector<float>& stereo, double from, double to) {
+    for (double at = from; at + 0.05 <= to + 1e-9; at += 0.05) {
+        if (peak_of(stereo, at, at + 0.05) < 0.01) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void the_platform_cue_registers_after_the_ledge_warning() {
     Fixture f;
     assert(f.match_cues.platform_voice() >= 0 && f.match_cues.preview_voices().platform >= 0);
@@ -1232,48 +1262,15 @@ void the_platform_cue_registers_after_the_ledge_warning() {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"platform_cue.on", "platform_cue.volume",
-                        "platform_cue.boost", "platform_cue.interval", "platform_cue.level"}));
-    /* On by default; its pace and level tuning values. */
+                        "platform_cue.boost", "platform_cue.level"}));
+    /* On by default; its level a tuning value. */
     assert(f.model.find("platform_cue.on")->default_value == 1.0f);
-    assert(f.model.find("platform_cue.on")->description.starts_with("A quiet, slow knock"));
+    assert(f.model.find("platform_cue.on")->description.starts_with("A quiet, hollow tone"));
     const a11y::PlatformMapping defaults;
-    const a11y::NamedValue* interval = f.model.find("platform_cue.interval");
-    assert(!interval->shown && interval->unit == "s");
-    assert(interval->default_value == defaults.interval);
-    assert(interval->min == a11y::kPlatformFastestInterval);
     const a11y::NamedValue* level = f.model.find("platform_cue.level");
     assert(!level->shown && level->unit == "%");
     assert(level->default_value == std::round(defaults.level * 100.0f));
     assert(!f.model.find("platform_cue.boost")->shown);
-}
-
-/* The knock: the lead-in's silence, then a short, damped tone peaking at
- * 0.9 and ending in silence, inside the fastest pace at every hz. */
-void the_platform_knock_is_short_and_damped() {
-    for (float hz : {165.0f, 247.5f, 400.0f}) {
-        const a11y::Sound knock = a11y::wood_sound(hz);
-        const std::size_t lead = static_cast<std::size_t>(a11y::kLeadInSeconds * a11y::kCueRate);
-        assert(knock.seconds() < a11y::kPlatformFastestInterval);
-        assert(knock.samples.size() > lead);
-        assert(std::all_of(knock.samples.begin(),
-            knock.samples.begin() + static_cast<std::ptrdiff_t>(lead),
-            [](float sample) { return sample == 0.0f; }));
-        float loudest = 0.0f;
-        for (float sample : knock.samples) {
-            loudest = std::max(loudest, std::fabs(sample));
-        }
-        assert(std::fabs(loudest - 0.9f) < 1e-3f);
-        assert(std::fabs(knock.samples.back()) < 1e-3f);
-        /* Damped: the first half of the tone holds most of its energy. */
-        const std::size_t middle = lead + (knock.samples.size() - lead) / 2;
-        double first = 0.0;
-        double second = 0.0;
-        for (std::size_t i = lead; i < knock.samples.size(); ++i) {
-            const double energy = static_cast<double>(knock.samples[i]) * knock.samples[i];
-            (i < middle ? first : second) += energy;
-        }
-        assert(first > second * 4.0);
-    }
 }
 
 /* You standing on Battlefield's left platform, a floor with the platform
@@ -1290,16 +1287,25 @@ A11yMatchState standing_on(bool platform) {
 
 void the_platform_cue_sounds_on_a_platform_and_stops_as_you_drop() {
     Fixture f;
+    f.model.set(*f.model.find("your_position.on"), 0.0f);
+    f.model.set(*f.model.find("opponent_position.on"), 0.0f);
+    f.cues.apply(f.engine);
     const int voice = f.match_cues.platform_voice();
     f.match_cues.tick(standing_on(false));
     assert(!f.engine.playing(voice));
     f.match_cues.tick(standing_on(true));
     assert(f.engine.playing(voice));
-    assert(count_logged_starting(
-               "[a11y] cue platform start pan 0.00 pitch 1.00 gain 0.50 interval 1.000") == 1);
-    /* Standing on: only its targets, unchanged. */
+    assert(count_logged_starting("[a11y] cue platform start pan 0.00 pitch 1.00 gain 0.50") == 1);
+    /* Standing on: one steady sound, centred, across many turns of its
+     * loop. */
     f.match_cues.tick(standing_on(true));
     assert(count_logged_starting("[a11y] cue platform start") == 1);
+    std::vector<float> out = render(f.engine, 0.6f);
+    assert(sounds_throughout(out, 0.05, 0.6));
+    double left = 0.0;
+    double right = 0.0;
+    energy(out, 0.05, left, right);
+    assert(left > 0.0 && std::fabs(left - right) < left * 1e-3);
     /* A down press drops through: in the air, silent on that tick. */
     A11yMatchState dropping = standing_on(true);
     dropping.you.airborne = true;
@@ -1314,12 +1320,10 @@ void the_platform_cue_sounds_on_a_platform_and_stops_as_you_drop() {
     f.match_cues.tick(standing_on(false));
     assert(!f.engine.playing(voice));
     assert(count_logged_starting("[a11y] cue platform start") == 1);
-    /* Its level and pace follow their tuning values. */
+    /* Its level follows its tuning value. */
     f.model.set(*f.model.find("platform_cue.level"), 30.0f);
-    f.model.set(*f.model.find("platform_cue.interval"), 1.5f);
     f.match_cues.tick(standing_on(true));
-    assert(count_logged_starting(
-               "[a11y] cue platform start pan 0.00 pitch 1.00 gain 0.30 interval 1.500") == 1);
+    assert(count_logged_starting("[a11y] cue platform start pan 0.00 pitch 1.00 gain 0.30") == 1);
     /* The port menu's silence stops it; the next tick starts it again. */
     f.match_cues.silence();
     assert(!f.engine.playing(voice));
@@ -1327,16 +1331,17 @@ void the_platform_cue_sounds_on_a_platform_and_stops_as_you_drop() {
     assert(f.engine.playing(voice));
 }
 
-void the_platform_preview_pulses_at_its_pace() {
+void the_platform_preview_plays_steadily() {
     Fixture f;
     every_switch_off(f);
     a11y::Clock::time_point now{};
-    constexpr double kLead = 0.012;
     assert(f.match_cues.preview("platform_cue", now));
-    assert(count_logged_starting("[a11y] cue platform preview start pan 0.00 pitch 1.00 "
-                                 "gain 0.50 interval 1.000") == 1);
+    assert(count_logged_starting(
+               "[a11y] cue platform preview start pan 0.00 pitch 1.00 gain 0.50") == 1);
     std::vector<float> out = preview_frames(f, now, 2.5);
-    assert(onsets_near(onsets(out), {kLead, 1.0 + kLead}));
+    /* Sound from the start to about two seconds, then silence. */
+    assert(sounds_throughout(out, 0.05, a11y::kPreviewSeconds - 0.05));
+    assert(peak_of(out, a11y::kPreviewSeconds + 0.1, 2.5) < 1e-4);
     double left = 0.0;
     double right = 0.0;
     energy(out, 0.0, left, right);
@@ -1362,8 +1367,8 @@ void the_above_cues_register_after_the_platform_cue() {
         float boost;
     };
     for (const Expected& cue : {Expected{7, "platform_above_cue", "Platform-above cue",
-                                    "A knock like the platform cue's", defaults.platform, 1.0f},
-             Expected{8, "ceiling_cue", "Ceiling cue", "A dull thud", defaults.ceiling, 2.0f}})
+                                    "The platform cue's tone, higher", defaults.platform, 1.0f},
+             Expected{8, "ceiling_cue", "Ceiling cue", "A deep rumble", defaults.ceiling, 2.3f}})
     {
         assert(groups[cue.group].id == cue.id && groups[cue.group].title == cue.title);
         const std::string id = cue.id;
@@ -1372,8 +1377,8 @@ void the_above_cues_register_after_the_platform_cue() {
             keys.push_back(named->key);
         }
         assert((keys == std::vector<std::string>{id + ".on", id + ".volume", id + ".boost",
-                            id + ".range", id + ".level_floor", id + ".interval"}));
-        /* On by default; its range, level floor and pace tuning values. */
+                            id + ".range", id + ".level_floor"}));
+        /* On by default; its range and level floor tuning values. */
         assert(f.model.find(id + ".on")->default_value == 1.0f);
         assert(f.model.find(id + ".on")->description.starts_with(cue.starts));
         assert(f.model.find(id + ".boost")->default_value == cue.boost);
@@ -1383,10 +1388,6 @@ void the_above_cues_register_after_the_platform_cue() {
         const a11y::NamedValue* floor = f.model.find(id + ".level_floor");
         assert(!floor->shown && floor->unit == "%");
         assert(floor->default_value == std::round(cue.mapping.level_floor * 100.0f));
-        const a11y::NamedValue* interval = f.model.find(id + ".interval");
-        assert(!interval->shown && interval->unit == "s");
-        assert(interval->default_value == cue.mapping.interval);
-        assert(interval->min == a11y::kAboveFastestInterval);
         assert(!f.model.find(id + ".boost")->shown);
     }
     /* The hold both share, a tuning value of its own group after them. */
@@ -1394,41 +1395,6 @@ void the_above_cues_register_after_the_platform_cue() {
     const a11y::NamedValue* hold = f.model.find("above_cues.hold");
     assert(!hold->shown && hold->unit == "ticks");
     assert(hold->default_value == static_cast<float>(defaults.hold_ticks));
-}
-
-/* The thud: the lead-in's silence, then a short, damped sound peaking at
- * 0.9 and ending in silence, inside the fastest pace, low and the same on
- * every call. */
-void the_ceiling_thud_is_short_low_and_damped() {
-    const a11y::Sound thud = a11y::thud_sound();
-    const std::size_t lead = static_cast<std::size_t>(a11y::kLeadInSeconds * a11y::kCueRate);
-    assert(thud.seconds() < a11y::kAboveFastestInterval);
-    assert(thud.samples.size() > lead);
-    assert(
-        std::all_of(thud.samples.begin(), thud.samples.begin() + static_cast<std::ptrdiff_t>(lead),
-            [](float sample) { return sample == 0.0f; }));
-    float loudest = 0.0f;
-    for (float sample : thud.samples) {
-        loudest = std::max(loudest, std::fabs(sample));
-    }
-    assert(std::fabs(loudest - 0.9f) < 1e-3f);
-    assert(std::fabs(thud.samples.back()) < 1e-3f);
-    const std::size_t middle = lead + (thud.samples.size() - lead) / 2;
-    double first = 0.0;
-    double second = 0.0;
-    for (std::size_t i = lead; i < thud.samples.size(); ++i) {
-        const double energy = static_cast<double>(thud.samples[i]) * thud.samples[i];
-        (i < middle ? first : second) += energy;
-    }
-    assert(first > second * 4.0);
-    /* Low: fewer sign changes than a 200 Hz tone would make over its
-     * length. */
-    int crossings = 0;
-    for (std::size_t i = lead + 1; i < thud.samples.size(); ++i) {
-        crossings += (thud.samples[i - 1] < 0.0f) != (thud.samples[i] < 0.0f);
-    }
-    assert(crossings < static_cast<int>(2.0 * 200.0 * (thud.seconds() - a11y::kLeadInSeconds)));
-    assert(a11y::thud_sound().samples == thud.samples);
 }
 
 /* You on Battlefield's main floor under its top platform, 54.4 up, or on
@@ -1451,15 +1417,14 @@ void the_above_cues_sound_for_their_own_kind_and_give_way() {
     f.model.set(*f.model.find("above_cues.hold"), 1.0f);
     f.match_cues.tick(with_above(A11Y_ABOVE_FLOOR, 54.4f));
     assert(f.engine.playing(platform) && !f.engine.playing(ceiling));
-    assert(count_logged_starting("[a11y] cue platform above start pan 0.00 pitch 1.00 gain 0.27 "
-                                 "interval 0.600") == 1);
+    assert(count_logged_starting("[a11y] cue platform above start pan 0.00 pitch 1.00 gain 0.27") ==
+           1);
     /* A ceiling the next tick: the platform-above cue stops at once, and
-     * the ceiling cue starts at its own pace. */
+     * the ceiling cue starts. */
     f.match_cues.tick(with_above(A11Y_ABOVE_CEILING, 34.0f));
     assert(!f.engine.playing(platform) && f.engine.playing(ceiling));
     assert(count_logged_starting("[a11y] cue platform above stop") == 1);
-    assert(count_logged_starting("[a11y] cue ceiling start pan 0.00 pitch 1.00 gain 0.46 "
-                                 "interval 0.450") == 1);
+    assert(count_logged_starting("[a11y] cue ceiling start pan 0.00 pitch 1.00 gain 0.46") == 1);
     /* Gone: the hold keeps it a tick, then it stops. */
     A11yMatchState clear = match_with(1, 60.0f);
     clear.below = A11yFloorBelow{true, 1, 0.0f};
@@ -1482,48 +1447,36 @@ void the_above_cues_sound_for_their_own_kind_and_give_way() {
 }
 
 void the_above_previews_rise_to_full() {
-    struct Expected {
-        const char* id;
-        const char* voice;
-        const char* start;
-        double interval;
-        int pulses;
-    };
-    for (const Expected& cue :
-        {Expected{"platform_above_cue", "platform above",
-             "[a11y] cue platform above preview start pan 0.00 pitch 1.00 gain 0.20 interval 0.600",
-             0.6, 4},
-            Expected{"ceiling_cue", "ceiling",
-                "[a11y] cue ceiling preview start pan 0.00 pitch 1.00 gain 0.20 interval 0.450",
-                0.45, 5}})
-    {
+    for (const char* id : {"platform_above_cue", "ceiling_cue"}) {
+        const std::string voice = std::string(id) == "ceiling_cue" ? "ceiling" : "platform above";
         Fixture f;
         every_switch_off(f);
         a11y::Clock::time_point now{};
-        constexpr double kLead = 0.012;
-        assert(f.match_cues.preview(cue.id, now));
-        assert(count_logged_starting(cue.start) == 1);
+        assert(f.match_cues.preview(id, now));
+        assert(count_logged_starting(
+                   "[a11y] cue " + voice + " preview start pan 0.00 pitch 1.00 gain 0.20") == 1);
         std::vector<float> out = preview_frames(f, now, 2.6);
-        std::vector<double> expected;
-        for (int i = 0; i < cue.pulses; ++i) {
-            expected.push_back(i * cue.interval + kLead);
-        }
-        assert(onsets_near(onsets(out), expected));
-        /* Each pulse louder than the one before. */
+        /* One sound to about two seconds, louder as it goes, then silence. */
+        assert(sounds_throughout(out, 0.05, a11y::kPreviewSeconds - 0.05));
         double before = 0.0;
-        for (double at : expected) {
-            const double peak = peak_of(out, at, at + 0.15);
-            assert(peak > before);
-            before = peak;
+        for (double at : {0.1, 0.7, 1.3, 1.85}) {
+            double left = 0.0;
+            double right = 0.0;
+            std::vector<float> window(
+                out.begin() + static_cast<std::ptrdiff_t>(at * a11y::kCueRate) * 2,
+                out.begin() + static_cast<std::ptrdiff_t>((at + 0.1) * a11y::kCueRate) * 2);
+            energy(window, 0.0, left, right);
+            assert(left > before);
+            before = left;
         }
+        assert(peak_of(out, a11y::kPreviewSeconds + 0.1, 2.6) < 1e-4);
         double left = 0.0;
         double right = 0.0;
         energy(out, 0.0, left, right);
         assert(left > 0.0 && std::fabs(left - right) < left * 1e-3);
         assert(!f.match_cues.previewing());
-        assert(
-            count_logged_starting(std::string("[a11y] cue ") + cue.voice + " preview stop") == 1);
-        assert(count_logged_starting(std::string("[a11y] cue ") + cue.voice + " start") == 0);
+        assert(count_logged_starting("[a11y] cue " + voice + " preview stop") == 1);
+        assert(count_logged_starting("[a11y] cue " + voice + " start") == 0);
     }
 }
 
@@ -1539,23 +1492,21 @@ void the_wall_cue_registers_after_the_above_cues_hold() {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"wall_cue.on", "wall_cue.volume", "wall_cue.boost",
-                        "wall_cue.range", "wall_cue.pan_floor", "wall_cue.level_floor",
-                        "wall_cue.interval"}));
-    /* On by default; its range, pan floor, level floor and pace tuning
-     * values. */
+                        "wall_cue.range", "wall_cue.pan_floor", "wall_cue.level_floor"}));
+    /* On by default; its range, pan floor and level floor tuning values. */
     assert(f.model.find("wall_cue.on")->default_value == 1.0f);
-    assert(f.model.find("wall_cue.on")->description.starts_with("A knock on the left or right"));
-    assert(f.model.find("wall_cue.boost")->default_value == 1.6f);
+    assert(f.model.find("wall_cue.on")->description.starts_with("A steady hiss"));
+    /* The hiss reads louder than the other cues, so its boost lowers it,
+     * which the boost's range allows. */
+    const a11y::NamedValue* boost = f.model.find("wall_cue.boost");
+    assert(boost->default_value < 1.0f && boost->default_value >= a11y::kLeastBoost);
     const a11y::WallMapping defaults;
     const a11y::NamedValue* range = f.model.find("wall_cue.range");
     assert(range->unit == "units" && range->default_value == defaults.range);
     assert(f.model.find("wall_cue.pan_floor")->default_value == defaults.pan_floor);
     const a11y::NamedValue* floor = f.model.find("wall_cue.level_floor");
     assert(floor->unit == "%" && floor->default_value == std::round(defaults.level_floor * 100.0f));
-    const a11y::NamedValue* interval = f.model.find("wall_cue.interval");
-    assert(interval->unit == "s" && interval->default_value == defaults.interval);
-    assert(interval->min == a11y::kWallFastestInterval);
-    for (const char* name : {"boost", "range", "pan_floor", "level_floor", "interval"}) {
+    for (const char* name : {"boost", "range", "pan_floor", "level_floor"}) {
         assert(!f.model.find(std::string("wall_cue.") + name)->shown);
     }
     /* Every voice found room in the engine, the wall's and their twins the
@@ -1568,39 +1519,27 @@ void the_wall_cue_registers_after_the_above_cues_hold() {
     assert(count_logged_starting("[a11y] cue ") == 0);
 }
 
-/* The knock: the lead-in's silence, then a short burst peaking at 0.9 and
- * ending in silence, inside the fastest pace, damped, noise rather than a
- * tone, and the same on every call. */
-void the_wall_knock_is_short_damped_noise() {
-    const a11y::Sound knock = a11y::knock_sound();
-    const std::size_t lead = static_cast<std::size_t>(a11y::kLeadInSeconds * a11y::kCueRate);
-    assert(knock.seconds() < a11y::kWallFastestInterval);
-    assert(knock.samples.size() > lead);
-    assert(std::all_of(knock.samples.begin(),
-        knock.samples.begin() + static_cast<std::ptrdiff_t>(lead),
-        [](float sample) { return sample == 0.0f; }));
-    float loudest = 0.0f;
-    for (float sample : knock.samples) {
-        loudest = std::max(loudest, std::fabs(sample));
-    }
-    assert(std::fabs(loudest - 0.9f) < 1e-3f);
-    assert(std::fabs(knock.samples.back()) < 1e-3f);
-    const std::size_t middle = lead + (knock.samples.size() - lead) / 2;
-    double first = 0.0;
-    double second = 0.0;
-    for (std::size_t i = lead; i < knock.samples.size(); ++i) {
-        const double energy = static_cast<double>(knock.samples[i]) * knock.samples[i];
-        (i < middle ? first : second) += energy;
-    }
-    assert(first > second * 4.0);
-    /* Bright: more sign changes than the ledge chord's 880 Hz would make
-     * over its length. */
-    int crossings = 0;
-    for (std::size_t i = lead + 1; i < knock.samples.size(); ++i) {
-        crossings += (knock.samples[i - 1] < 0.0f) != (knock.samples[i] < 0.0f);
-    }
-    assert(crossings > static_cast<int>(2.0 * 880.0 * (knock.seconds() - a11y::kLeadInSeconds)));
-    assert(a11y::knock_sound().samples == knock.samples);
+/* The four looped cues' files missing: each voice refused for its empty
+ * sound, so those cues stay silent and the rest play on. */
+void a_missing_loop_leaves_its_cue_silent() {
+    a11y::CueEngine engine{a11y::CueEngineOptions{true, "", ""}};
+    a11y::ValueModel model;
+    a11y::CueSettings cues{model};
+    a11y::MatchCueSounds sounds = test_sounds();
+    sounds.platform = {};
+    sounds.platform_above = {};
+    sounds.ceiling = {};
+    sounds.wall = {};
+    s_lines.clear();
+    a11y::MatchCues match_cues{cues, engine, std::move(sounds)};
+    cues.apply(engine);
+    assert(match_cues.platform_voice() < 0 && match_cues.platform_above_voice() < 0);
+    assert(match_cues.ceiling_voice() < 0 && match_cues.wall_left_voice() < 0);
+    assert(match_cues.wall_right_voice() < 0);
+    assert(count_logged_starting("[a11y] cue platform refused: no sound") == 1);
+    assert(count_logged_starting("[a11y] cue wall right refused: no sound") == 1);
+    match_cues.tick(standing_on(true));
+    assert(engine.playing(match_cues.your_voice()));
 }
 
 /* You on the main floor with a wall this far to your left and, unless
@@ -1616,7 +1555,22 @@ A11yMatchState between_walls(float left, float right) {
     return match;
 }
 
-void the_wall_cue_sounds_on_each_side_alternating() {
+/* How alike the two channels are from a second onwards: 1 for the same
+ * signal, near 0 for unrelated ones. */
+double channel_likeness(const std::vector<float>& stereo, double from) {
+    double both = 0.0;
+    double left = 0.0;
+    double right = 0.0;
+    energy(stereo, from, left, right);
+    for (std::size_t frame = static_cast<std::size_t>(from * a11y::kCueRate);
+        frame < stereo.size() / 2; ++frame)
+    {
+        both += static_cast<double>(stereo[frame * 2]) * stereo[frame * 2 + 1];
+    }
+    return std::fabs(both) / std::sqrt(left * right);
+}
+
+void the_wall_cue_sounds_on_each_side_as_two_sounds() {
     Fixture f;
     f.model.set(*f.model.find("your_position.on"), 0.0f);
     f.model.set(*f.model.find("opponent_position.on"), 0.0f);
@@ -1626,32 +1580,30 @@ void the_wall_cue_sounds_on_each_side_alternating() {
     /* Halfway into the range on the left. */
     f.match_cues.tick(between_walls(15.0f, -1.0f));
     assert(f.engine.playing(left) && !f.engine.playing(right));
-    assert(count_logged_starting(
-               "[a11y] cue wall left start pan -0.55 pitch 1.00 gain 0.65 interval 0.300") == 1);
+    assert(count_logged_starting("[a11y] cue wall left start pan -0.55 pitch 1.00 gain 0.65") == 1);
     /* Nearer: only its targets change. */
     f.match_cues.tick(between_walls(5.0f, -1.0f));
     assert(count_logged_starting("[a11y] cue wall left start") == 1);
+    std::vector<float> out = render(f.engine, 0.4f);
+    assert(sounds_throughout(out, 0.05, 0.4));
+    double l = 0.0;
+    double r = 0.0;
+    energy(out, 0.05, l, r);
+    assert(l > r * 1.2);
     /* Out of range: it stops. */
     f.match_cues.tick(between_walls(40.0f, -1.0f));
     assert(!f.engine.playing(left));
     assert(count_logged_starting("[a11y] cue wall left stop") == 1);
     render(f.engine, 0.1f);
-    /* Between two walls, both started on one tick: the right waits half
-     * an interval, so the knocks alternate, a side every 0.15 s. */
-    f.match_cues.tick(between_walls(0.0f, 0.0f));
+    /* Between two walls at the range, both started on one tick, each fully
+     * to its side: both sound at once, the right half its loop in, so the
+     * two sides are two sounds rather than one in the middle. */
+    f.match_cues.tick(between_walls(30.0f, 30.0f));
     assert(f.engine.playing(left) && f.engine.playing(right));
-    std::vector<float> out = render(f.engine, 1.0f);
-    std::vector<double> at = onsets(out);
-    assert(at.size() == 7);
-    for (std::size_t i = 1; i < at.size(); ++i) {
-        assert(std::fabs(at[i] - at[i - 1] - 0.15) < 0.002);
-    }
-    /* Each side's knock on its own side: the first on the left. */
-    double l = 0.0;
-    double r = 0.0;
-    const std::vector<float> first(out.begin(), out.begin() + a11y::kCueRate * 2 / 10);
-    energy(first, 0.0, l, r);
-    assert(l > r * 1.2);
+    out = render(f.engine, 0.5f);
+    energy(out, 0.05, l, r);
+    assert(l > 0.0 && std::fabs(l - r) < l * 0.2);
+    assert(channel_likeness(out, 0.05) < 0.2);
     /* Grabbing a ledge stops both. */
     A11yMatchState hanging = between_walls(4.0f, -1.0f);
     hanging.you.airborne = true;
@@ -1671,36 +1623,30 @@ void the_wall_preview_nears_on_the_left_then_the_right() {
     Fixture f;
     every_switch_off(f);
     a11y::Clock::time_point now{};
-    constexpr double kLead = 0.012;
     assert(f.match_cues.preview("wall_cue", now));
     assert(count_logged_starting("[a11y] cue wall left preview start pan -1.00 pitch 1.00 "
-                                 "gain 0.30 interval 0.300") == 1);
+                                 "gain 0.30") == 1);
     std::vector<float> out = preview_frames(f, now, 2.5);
-    /* Three knocks on the left, a pause, three on the right, each side's
-     * louder each time. */
-    const std::vector<double> expected = {
-        kLead, 0.3 + kLead, 0.6 + kLead, 1.2 + kLead, 1.5 + kLead, 1.8 + kLead};
-    assert(onsets_near(onsets(out), expected));
-    for (std::size_t side = 0; side < 2; ++side) {
-        double before = 0.0;
-        for (std::size_t i = 0; i < 3; ++i) {
-            const double at = expected[side * 3 + i];
-            const double peak = peak_of(out, at, at + 0.1);
-            assert(peak > before);
-            before = peak;
-        }
-    }
+    /* The left side, a pause, then the right, each side louder as it
+     * goes, then silence. */
+    const double side = a11y::kWallPreviewSide;
+    const double right_from = side + a11y::kWallPreviewPause;
+    assert(sounds_throughout(out, 0.05, side - 0.05));
+    assert(peak_of(out, side + 0.05, right_from - 0.02) < 1e-4);
+    assert(sounds_throughout(out, right_from + 0.05, right_from + side - 0.05));
+    assert(peak_of(out, right_from + side + 0.1, 2.5) < 1e-4);
+    assert(peak_of(out, side - 0.15, side - 0.05) > peak_of(out, 0.05, 0.15));
     double left = 0.0;
     double right = 0.0;
-    const std::vector<float> first(out.begin(), out.begin() + a11y::kCueRate * 2);
+    const std::vector<float> first(
+        out.begin(), out.begin() + static_cast<std::ptrdiff_t>(side * a11y::kCueRate) * 2);
     energy(first, 0.0, left, right);
     assert(left > right * 1.2);
-    energy(out, 1.1, left, right);
+    energy(out, right_from, left, right);
     assert(right > left * 1.2);
     assert(!f.match_cues.previewing());
     assert(count_logged_starting("[a11y] cue wall left preview stop") == 1);
-    assert(count_logged_starting("[a11y] cue wall right preview stop pan 0.10 pitch 1.00 "
-                                 "gain 1.00") == 1);
+    assert(count_logged_starting("[a11y] cue wall right preview stop") == 1);
     assert(count_logged_starting("[a11y] cue wall left start") == 0);
 }
 
@@ -1712,16 +1658,14 @@ int main() {
     the_gap_tone_loops_without_a_seam();
     the_ledge_warning_registers_after_the_gap_warning();
     the_platform_cue_registers_after_the_ledge_warning();
-    the_platform_knock_is_short_and_damped();
     the_platform_cue_sounds_on_a_platform_and_stops_as_you_drop();
-    the_platform_preview_pulses_at_its_pace();
+    the_platform_preview_plays_steadily();
     the_above_cues_register_after_the_platform_cue();
-    the_ceiling_thud_is_short_low_and_damped();
     the_above_cues_sound_for_their_own_kind_and_give_way();
     the_above_previews_rise_to_full();
     the_wall_cue_registers_after_the_above_cues_hold();
-    the_wall_knock_is_short_damped_noise();
-    the_wall_cue_sounds_on_each_side_alternating();
+    a_missing_loop_leaves_its_cue_silent();
+    the_wall_cue_sounds_on_each_side_as_two_sounds();
     the_wall_preview_nears_on_the_left_then_the_right();
     the_item_cues_register_in_their_places();
     a_new_item_plays_where_it_came_in();

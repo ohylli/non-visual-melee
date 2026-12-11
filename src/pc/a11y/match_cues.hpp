@@ -30,11 +30,16 @@ namespace a11y {
 
 using Clock = std::chrono::steady_clock;
 
-/* The sounds of the cues that play files (cue_sounds.hpp, load_sound), each
- * empty when its file is missing, which leaves that cue silent. */
+/* The sounds of the cues that play files (cue_sounds.hpp, load_sound and,
+ * for the looped ones, load_loop), each empty when its file is missing,
+ * which leaves that cue silent. */
 struct MatchCueSounds {
     Sound item_appearance;
     Sound item_position;
+    Sound platform;
+    Sound platform_above;
+    Sound ceiling;
+    Sound wall;
 };
 
 class MatchCues {
@@ -219,7 +224,6 @@ private:
         LedgeMapping mapping() const;
     };
     struct PlatformValues {
-        Number interval;
         Number level; /* % */
 
         PlatformMapping mapping() const;
@@ -228,7 +232,6 @@ private:
     struct AboveCueValues {
         Number range;
         Number level_floor; /* % */
-        Number interval;
 
         AboveCueMapping mapping() const;
     };
@@ -236,7 +239,6 @@ private:
         Number range;
         Number pan_floor;
         Number level_floor; /* % */
-        Number interval;
 
         WallMapping mapping() const;
     };

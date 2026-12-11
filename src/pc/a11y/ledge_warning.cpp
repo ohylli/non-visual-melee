@@ -11,14 +11,18 @@ namespace {
  * 1 right), or none beyond the warning distance. Past the end counts as at
  * it. */
 std::optional<VoiceTargets> ledge_side(float distance, int side, const LedgeMapping& mapping) {
-    return beside_targets(
-        distance, side, mapping.distance, mapping.pan_floor, mapping.level_floor, kLedgeInterval);
+    std::optional<VoiceTargets> targets =
+        beside_targets(distance, side, mapping.distance, mapping.pan_floor, mapping.level_floor);
+    if (targets.has_value()) {
+        targets->interval = kLedgeInterval;
+    }
+    return targets;
 }
 
 }  // namespace
 
 std::optional<VoiceTargets> beside_targets(
-    float distance, int side, float range, float pan_floor, float level_floor, float interval) {
+    float distance, int side, float range, float pan_floor, float level_floor) {
     if (distance > range) {
         return std::nullopt;
     }
@@ -27,7 +31,6 @@ std::optional<VoiceTargets> beside_targets(
     VoiceTargets targets;
     targets.pan = static_cast<float>(side) * (pan_floor + (1.0f - pan_floor) * t);
     targets.gain = 1.0f - (1.0f - level_floor) * t;
-    targets.interval = interval;
     return targets;
 }
 

@@ -35,17 +35,18 @@ constexpr float kOpponentBoost = 3.0f;
 constexpr float kGapBoost = 1.0f;
 /* The ledge warning's chord, as tuned by ear. */
 constexpr float kLedgeBoost = 1.6f;
-/* The platform cue's knock, quiet by its level, not yet tuned by ear. */
+/* The four looped sounds of the stage around you, files peaking just under
+ * full scale (prepare_sounds.py --loop), none yet tuned by ear. Set from
+ * their A-weighted loudness, a measure of how loud a sound seems, against
+ * the gap warning's hum at full gain: the platform cue's tone about 1 dB
+ * above it, its level keeping it under; the platform-above cue's about 2 dB
+ * above, its level floor lowering it further from you; the ceiling cue's
+ * low rumble lifted level with it; the wall cue's hiss, about 6 dB above at
+ * a boost of 1, lowered level with it. */
 constexpr float kPlatformBoost = 1.0f;
-/* The platform-above cue's knock, as the platform cue's; the ceiling cue's
- * low thud lifted, since a low sound reads quieter than a higher one at
- * the same level. Neither yet tuned by ear. */
 constexpr float kPlatformAboveBoost = 1.0f;
-constexpr float kCeilingBoost = 2.0f;
-/* The wall cue's knock, short noise with less energy than a held chord at
- * the same peak, lifted as the ledge warning's chord is; not yet tuned by
- * ear. */
-constexpr float kWallBoost = 1.6f;
+constexpr float kCeilingBoost = 2.3f;
+constexpr float kWallBoost = 0.5f;
 /* A prepared file peaks just under full scale (prepare_sounds.py): the
  * appearance sound lifted as tuned by ear beside the others, the item's
  * position cue not yet. */
@@ -173,8 +174,8 @@ Sound chord_sound() {
 }
 
 /* A voice of fixed pitch, pulsed no faster than fastest_interval, which
- * its sound fits: the ledge warning's, the platform, above and wall cues'.
- * A side's voice alternates with the other side's (alternates_with). */
+ * its sound fits: the ledge warning's. A side's voice alternates with the
+ * other side's (alternates_with). */
 VoiceSpec pulsed_voice(
     const char* name, int cue, Sound sound, float fastest_interval, int alternates_with = -1) {
     VoiceSpec voice;
@@ -188,19 +189,26 @@ VoiceSpec pulsed_voice(
     return voice;
 }
 
-/* The platform cue's knock, the lower of the platform family's woody
- * sounds (wood_sound): E3, between the gap warning's 120 Hz hum, which
- * sounds only in the air, and the opponent's pulse, no lower than 200 Hz
- * at the bottom of its range, so its fundamental has a register of its
- * own. Played only at its own pitch. */
-constexpr float kPlatformHz = 165.0f;
+/* A looped voice of fixed pitch, its sound a file's seamless loop: the
+ * platform, above and wall cues'. */
+VoiceSpec looped_voice(const char* name, int cue, Sound sound) {
+    VoiceSpec voice;
+    voice.name = name;
+    voice.cue = cue;
+    voice.sound = std::move(sound);
+    voice.mode = VoiceMode::looped;
+    return voice;
+}
 
-/* The platform-above cue's knock, the higher of the platform family's: B3,
- * a fifth above the platform cue's, so the two read as one kind of thing,
- * under you and over you. Below the opponent's pulse at its own pitch, 400
- * Hz, level with you; its second mode, 683 Hz, dies away within a few
- * hundredths of a second, short of the ledge chord's 660 and 880 Hz. */
-constexpr float kPlatformAboveHz = 247.5f;
+/* A loop started half its length in: the wall cue's right voice plays the
+ * left's sound this way, so two walls at once, started on one tick, are two
+ * unrelated hisses heard on their own sides rather than one in the middle. */
+Sound half_turned(Sound sound) {
+    std::rotate(sound.samples.begin(),
+        sound.samples.begin() + static_cast<std::ptrdiff_t>(sound.samples.size() / 2),
+        sound.samples.end());
+    return sound;
+}
 
 /* The pitches the widest pitch range reaches, half of it down and half up:
  * the position cues and the item cues are held to them, and their sounds'
@@ -301,16 +309,15 @@ LedgeMapping MatchCues::LedgeValues::mapping() const {
 }
 
 PlatformMapping MatchCues::PlatformValues::mapping() const {
-    return PlatformMapping{interval.value(), level.value() / 100.0f};
+    return PlatformMapping{level.value() / 100.0f};
 }
 
 AboveCueMapping MatchCues::AboveCueValues::mapping() const {
-    return AboveCueMapping{range.value(), level_floor.value() / 100.0f, interval.value()};
+    return AboveCueMapping{range.value(), level_floor.value() / 100.0f};
 }
 
 WallMapping MatchCues::WallValues::mapping() const {
-    return WallMapping{
-        range.value(), pan_floor.value(), level_floor.value() / 100.0f, interval.value()};
+    return WallMapping{range.value(), pan_floor.value(), level_floor.value() / 100.0f};
 }
 
 AboveMapping MatchCues::above_mapping() const {
@@ -485,11 +492,8 @@ MatchCues::LedgeValues MatchCues::add_ledge_values(ValueGroup group) {
 MatchCues::PlatformValues MatchCues::add_platform_values(ValueGroup group) {
     const PlatformMapping defaults;
     return PlatformValues{
-        group.add_number(NumberSpec{"interval", "Platform cue interval",
-            "Time between the platform cue's knocks, the same wherever on the platform you are.",
-            "s", defaults.interval, kPlatformFastestInterval, 3.0f, 0.05f}),
         group.add_number(NumberSpec{"level", "Level",
-            "How loud the knock is under the cue's volume, so that a pulse heard all the while "
+            "How loud the tone is under the cue's volume, so that a sound heard all the while "
             "you stand on a platform stays in the background.",
             "%", std::round(defaults.level * 100.0f), 0.0f, 100.0f, 5.0f}),
     };
@@ -508,9 +512,6 @@ MatchCues::AboveCueValues MatchCues::add_above_values(
         group.add_number(NumberSpec{"level_floor", "Level floor",
             "How loud the cue starts at its range; right above your feet it is full.", "%",
             std::round(defaults.level_floor * 100.0f), 0.0f, 100.0f, 5.0f}),
-        group.add_number(NumberSpec{"interval", name + " interval",
-            "Time between the cue's pulses, the same at every height.", "s", defaults.interval,
-            kAboveFastestInterval, 3.0f, 0.05f}),
     };
 }
 
@@ -523,15 +524,12 @@ MatchCues::WallValues MatchCues::add_wall_values(ValueGroup group) {
             "1's start.",
             "units", defaults.range, 5.0f, 100.0f, 1.0f}),
         group.add_number(NumberSpec{"pan_floor", "Pan floor",
-            "How far to the side the knock sounds with the wall touching you; at the range it is "
+            "How far to the side the hiss sounds with the wall touching you; at the range it is "
             "fully to that side.",
             "", defaults.pan_floor, 0.0f, 1.0f, 0.05f}),
         group.add_number(NumberSpec{"level_floor", "Level floor",
-            "How loud the knock starts at the range; touching the wall it is full.", "%",
+            "How loud the hiss starts at the range; touching the wall it is full.", "%",
             std::round(defaults.level_floor * 100.0f), 0.0f, 100.0f, 5.0f}),
-        group.add_number(NumberSpec{"interval", "Wall cue interval",
-            "Time between the knocks, the same at every distance.", "s", defaults.interval,
-            kWallFastestInterval, 3.0f, 0.05f}),
     };
 }
 
@@ -563,18 +561,18 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
           kLedgeBoost)),
       m_ledge(add_ledge_values(m_ledge_cue.group)),
       m_platform_cue(settings.add_cue(std::string(kPlatformId), "Platform cue",
-          "A quiet, slow knock while you stand on a platform you can drop through with a down "
-          "press.",
+          "A quiet, hollow tone, like breath over a bottle, while you stand on a platform you can "
+          "drop through with a down press.",
           kPlatformBoost)),
       m_platform(add_platform_values(m_platform_cue.group)),
       m_platform_above_cue(settings.add_cue(std::string(kPlatformAboveId), "Platform-above cue",
-          "A knock like the platform cue's, higher, while a platform or other floor you could "
-          "jump up through is straight above you, louder the nearer it is.",
+          "The platform cue's tone, higher, while a platform or other floor you could jump up "
+          "through is straight above you, louder the nearer it is.",
           kPlatformAboveBoost)),
       m_platform_above(add_above_values(
           m_platform_above_cue.group, "Platform-above cue", AboveMapping{}.platform)),
       m_ceiling_cue(settings.add_cue(std::string(kCeilingId), "Ceiling cue",
-          "A dull thud while solid stage that would stop a jump is straight above you, louder "
+          "A deep rumble while solid stage that would stop a jump is straight above you, louder "
           "the nearer it is.",
           kCeilingBoost)),
       m_ceiling(add_above_values(m_ceiling_cue.group, "Ceiling cue", AboveMapping{}.ceiling)),
@@ -585,8 +583,8 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
                   "sixtieth of a second.",
                   "ticks", static_cast<float>(AboveMapping{}.hold_ticks), 0.0f, 60.0f, 1.0f})),
       m_wall_cue(settings.add_cue(std::string(kWallId), "Wall cue",
-          "A knock on the left or right while a wall is beside you, on the ground or in the air, "
-          "louder and closer to the centre the nearer it is.",
+          "A steady hiss on the left or right while a wall is beside you, on the ground or in the "
+          "air, louder and closer to the centre the nearer it is.",
           kWallBoost)),
       m_wall(add_wall_values(m_wall_cue.group)),
       m_appearance_cue(settings.add_cue(std::string(kAppearanceId), "Item appearance cue",
@@ -612,8 +610,7 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     /* The ledge warning's voices, one a side. On a small floor both sides
      * sound at once with the same chord at the same rate; the right one
      * alternates with the left, so the two are heard as two places rather
-     * than one sound in the middle. The wall cue's do the same between two
-     * walls. */
+     * than one sound in the middle. */
     VoiceSpec ledge_left =
         pulsed_voice("ledge left", m_ledge_cue.values.cue, chord_sound(), kLedgeInterval);
     m_your_voice = m_engine.add_voice(your);
@@ -623,20 +620,19 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     VoiceSpec ledge_right = pulsed_voice(
         "ledge right", m_ledge_cue.values.cue, chord_sound(), kLedgeInterval, m_ledge_left_voice);
     m_ledge_right_voice = m_engine.add_voice(ledge_right);
-    VoiceSpec platform = pulsed_voice(
-        "platform", m_platform_cue.values.cue, wood_sound(kPlatformHz), kPlatformFastestInterval);
+    VoiceSpec platform =
+        looped_voice("platform", m_platform_cue.values.cue, std::move(sounds.platform));
     m_platform_voice = m_engine.add_voice(platform);
-    VoiceSpec platform_above = pulsed_voice("platform above", m_platform_above_cue.values.cue,
-        wood_sound(kPlatformAboveHz), kAboveFastestInterval);
+    VoiceSpec platform_above = looped_voice(
+        "platform above", m_platform_above_cue.values.cue, std::move(sounds.platform_above));
     m_platform_above_voice = m_engine.add_voice(platform_above);
     VoiceSpec ceiling =
-        pulsed_voice("ceiling", m_ceiling_cue.values.cue, thud_sound(), kAboveFastestInterval);
+        looped_voice("ceiling", m_ceiling_cue.values.cue, std::move(sounds.ceiling));
     m_ceiling_voice = m_engine.add_voice(ceiling);
-    VoiceSpec wall_left =
-        pulsed_voice("wall left", m_wall_cue.values.cue, knock_sound(), kWallFastestInterval);
+    VoiceSpec wall_right =
+        looped_voice("wall right", m_wall_cue.values.cue, half_turned(sounds.wall));
+    VoiceSpec wall_left = looped_voice("wall left", m_wall_cue.values.cue, std::move(sounds.wall));
     m_wall_left_voice = m_engine.add_voice(wall_left);
-    VoiceSpec wall_right = pulsed_voice("wall right", m_wall_cue.values.cue, knock_sound(),
-        kWallFastestInterval, m_wall_left_voice);
     m_wall_right_voice = m_engine.add_voice(wall_right);
     m_preview_voices.your = m_engine.add_voice(preview_of(std::move(your)));
     m_preview_voices.opponent = m_engine.add_voice(preview_of(std::move(opponent)));

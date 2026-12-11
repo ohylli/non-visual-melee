@@ -70,11 +70,13 @@ CueGroup CueSettings::add_cue(const std::string& id, const std::string& title,
         true});
     group.add_action(ActionSpec{"preview", "Preview " + lowered_first(title),
         "Plays a short sample of " + name + ", as it sounds in a match."});
-    std::string lifts = "Lifts " + name +
-                        " under its volume, for a sound that reads quieter "
-                        "than the others at the same volume.";
+    /* Below 1 too: a sound that reads louder than the others at the same
+     * volume is lowered, so its volume row still runs its whole range. */
+    std::string lifts = "Lifts or lowers " + name +
+                        " under its volume, so it sits level with the other "
+                        "cues at the same volume.";
     Number boost = group.add_number(NumberSpec{"boost", title + " boost", lifts, "times",
-        default_boost, 1.0f, CueEngine::kMostBoost, 0.1f});
+        default_boost, kLeastBoost, CueEngine::kMostBoost, 0.1f});
     CueValues values{static_cast<int>(m_cues.size()), on, volume, boost};
     m_cues.push_back(values);
     return CueGroup{group, values};

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* The wall cue's driver (primer docs/a11y/cues.md, "The wall cue"): a
- * pulsed knock on the left or right while a wall is beside you, on the
+ * steady hiss on the left or right while a wall is beside you, on the
  * ground and in the air, the stage's underside included. The snapshot's
  * nearest wall each side decides; pan and loudness say how near, with the
  * ledge warning's mapping (beside_targets): fully to that side at the
@@ -15,9 +15,6 @@
 
 namespace a11y {
 
-/* The shortest pace the settings allow, which the knock is made to fit. */
-constexpr float kWallFastestInterval = 0.15f;
-
 /* The wall cue's mapping, as its settings hold it. */
 struct WallMapping {
     /* World units from your collision box's side at which a wall's voice
@@ -30,9 +27,6 @@ struct WallMapping {
      * silence: 0 to 1. Lower than the ledge warning's, since a wall is
      * safe. */
     float level_floor = 0.3f;
-    /* Seconds from one knock's start to the next's, the same at every
-     * distance: slower than the ledge warning's 0.2. */
-    float interval = 0.3f;
 };
 
 /* The wall cue's two voices this tick, each none while silent. */
@@ -46,10 +40,16 @@ struct WallTargets {
  * ledge; otherwise a voice for each side with a wall within the range. */
 WallTargets wall_cue(const A11yMatchState& match, const WallMapping& mapping);
 
+/* The wall cue's preview: seconds a side, the part of them spent nearing,
+ * and the pause between the sides. */
+constexpr double kWallPreviewSide = 0.9;
+constexpr double kWallPreviewNearing = 0.7;
+constexpr double kWallPreviewPause = 0.2;
+
 /* The wall cue's preview (cue_preview.hpp), for the seconds since the
- * preview began, none once it has ended: a wall nearing on the left, its
- * pulses from the range to the wall in even steps, a pulse's pause, then
- * the same on the right. Half of preview_pulses a side, at least two. */
+ * preview began, none once it has ended: a wall nearing on the left from the
+ * range to touching you, held there to the side's end, the pause, then the
+ * same on the right, about kPreviewSeconds in all. */
 std::optional<WallTargets> wall_cue_preview(double seconds, const WallMapping& mapping);
 
 }  // namespace a11y

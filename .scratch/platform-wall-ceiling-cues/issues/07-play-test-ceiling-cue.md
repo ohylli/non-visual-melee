@@ -9,7 +9,7 @@ Spec: `.scratch/platform-wall-ceiling-cues/spec.md`. The maintainer plays Yoshi'
 ## To judge
 
 - Whether the volume tells a ceiling 34 above from one 25.5 above (Mushroom Kingdom's two rows), and how high a ceiling should become audible (open question 3).
-- Whether the thud reads as "blocked" against the platform-above cue's "can pass".
+- Whether the rumble reads as "blocked" against the platform-above cue's "can pass".
 - Under the stage while recovering: is the ceiling cue a useful warning before a bonk, and is the mix of the gap warning, the ceiling cue, a wall cue and the position cues readable (open question 1)?
 - On Yoshi's Island, the turn blocks going away for a few seconds when hit: is the cue's silence then understood?
 
