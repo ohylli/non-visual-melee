@@ -25,3 +25,8 @@ For the play test to hear, from the review of issues 01 to 04:
 
 - **The hold after rising through a platform.** Jumping up through a platform, the platform-above cue sounds on at its last, nearly full gain for the hold (`above_cues.hold`) while the platform is already under you, so a loud pulse can land as you land, beside the platform cue's start. If it is heard as a false "platform above", ending the hold once the held floor is the floor below you is a small change in `above_cues.cpp`.
 - **Battlefield's main floor** has a platform within the cue's range almost everywhere (the side platforms 27 up, the top one 54), so the cue sounds nearly all the time you stand there: part of open question 2's "welcome or tiring", here for this cue.
+
+### 2026-12-12, review of the held sounds (agent)
+
+- **The pulses are now held tones.** The hold above reads the same with the held tone: it sounds on near full gain for the hold as you land on the platform you rose through.
+- **Two tones a fifth apart.** On a platform with another floor above, as on Kongo Jungle's lower tier, the platform cue and the platform-above cue are now the same pipe held a fifth apart, where the pulses differed in pace. Listen for whether they stay two cues or fuse into one chord.

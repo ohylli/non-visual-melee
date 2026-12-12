@@ -629,9 +629,10 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
     VoiceSpec ceiling =
         looped_voice("ceiling", m_ceiling_cue.values.cue, std::move(sounds.ceiling));
     m_ceiling_voice = m_engine.add_voice(ceiling);
-    VoiceSpec wall_right =
-        looped_voice("wall right", m_wall_cue.values.cue, half_turned(sounds.wall));
+    Sound wall_halfway = half_turned(sounds.wall);
     VoiceSpec wall_left = looped_voice("wall left", m_wall_cue.values.cue, std::move(sounds.wall));
+    VoiceSpec wall_right =
+        looped_voice("wall right", m_wall_cue.values.cue, std::move(wall_halfway));
     m_wall_left_voice = m_engine.add_voice(wall_left);
     m_wall_right_voice = m_engine.add_voice(wall_right);
     m_preview_voices.your = m_engine.add_voice(preview_of(std::move(your)));

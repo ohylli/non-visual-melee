@@ -8,7 +8,7 @@ Spec: `.scratch/platform-wall-ceiling-cues/spec.md`. The maintainer plays Battle
 
 ## To judge
 
-- Whether a constant quiet pulse on a platform is welcome or tiring (open question 2), against the alternatives in the spec's Scope, Out: a one-shot on landing, or your position cue's tick changing.
+- Whether a constant quiet tone on a platform is welcome or tiring (open question 2), against the alternatives in the spec's Scope, Out: a one-shot on landing, or your position cue's tick changing.
 - Its held tone's level beside your position cue and the opponent's.
 - Whether the sound tells "platform" apart from the other cues at once.
 - On Yoshi's Story's side platforms and Randall, whether dropping into nothing without warning is missed (open question 4).

@@ -115,15 +115,24 @@ def resample(samples, rate, to_rate, loop=False):
     return out
 
 
-def prepare(samples, rate):
-    """The prepared sound and what was trimmed: (sound, seconds trimmed at
-    the start, seconds trimmed at the end), at RATE."""
+def mono_at_rate(samples, rate, loop=False):
+    """The channels averaged and resampled to RATE, with its peak; refused if
+    only silence, or as a loop, shorter than a frame at RATE."""
     if samples.ndim > 1:
         samples = samples.mean(axis=1)
-    sound = resample(samples, rate, RATE)
+    if loop and round(len(samples) * RATE / rate) < 1:
+        raise Refused("it is too short to loop")
+    sound = resample(samples, rate, RATE, loop=loop)
     peak = float(np.max(np.abs(sound))) if len(sound) else 0.0
     if peak == 0.0:
         raise Refused("it holds only silence")
+    return sound, peak
+
+
+def prepare(samples, rate):
+    """The prepared sound and what was trimmed: (sound, seconds trimmed at
+    the start, seconds trimmed at the end), at RATE."""
+    sound, peak = mono_at_rate(samples, rate)
     threshold = peak * 10.0 ** (TRIM_BELOW_PEAK_DB / 20.0)
     loud = np.nonzero(np.abs(sound) >= threshold)[0]
     first, last = int(loud[0]), int(loud[-1])
@@ -142,12 +151,7 @@ def prepare(samples, rate):
 def prepare_loop(samples, rate):
     """The prepared loop at RATE: nothing trimmed or faded, so its end still
     runs on into its start."""
-    if samples.ndim > 1:
-        samples = samples.mean(axis=1)
-    sound = resample(samples, rate, RATE, loop=True)
-    peak = float(np.max(np.abs(sound))) if len(sound) else 0.0
-    if peak == 0.0:
-        raise Refused("it holds only silence")
+    sound, peak = mono_at_rate(samples, rate, loop=True)
     return sound * (PEAK / peak)
 
 

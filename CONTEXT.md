@@ -75,7 +75,7 @@ A pulsed cue on the left or right that sounds while you are near an end of the f
 _Avoid_: Edge cue, cliff warning, ledge cue (a ledge you can grab is the game's own idea, not this one)
 
 **Wall cue**:
-A pulsed cue on the left or right that sounds while a wall is near you at your body's height, on the ground and in the air, the stage's underside included. Like the ledge warning it pans from the side towards the centre and grows louder as the wall comes near, but a wall is a safe boundary, not a deadly one, and sounds different. Where a floor ends at a wall the ledge warning is silent and the wall cue speaks. Silent while you hang on a ledge, where the stage's side is always beside you.
+A steady cue on the left or right that sounds while a wall is near you at your body's height, on the ground and in the air, the stage's underside included. Like the ledge warning it pans from the side towards the centre and grows louder as the wall comes near, but a wall is a safe boundary, not a deadly one, and sounds different. Where a floor ends at a wall the ledge warning is silent and the wall cue speaks. Silent while you hang on a ledge, where the stage's side is always beside you.
 _Avoid_: Wall warning (a wall is no danger), obstacle cue, collision cue
 
 **Ceiling cue**:
@@ -83,7 +83,7 @@ A cue that sounds while the nearest thing straight above you, within its range, 
 _Avoid_: Roof cue, overhead cue, bonk cue
 
 **Platform cue**:
-A quiet, slow pulse that sounds all the while you stand on a platform, so that a down press would drop you through it.
+A quiet, steady tone that sounds all the while you stand on a platform, so that a down press would drop you through it.
 _Avoid_: Drop-through cue, pass cue, standing cue
 
 **Platform-above cue**:

@@ -26,3 +26,7 @@ For the play test to hear, from the review of issues 01 to 04:
 
 - **Getting up from a ledge.** The wall cue is silent only while you grab or hang (`CliffCatch`, `CliffWait`); climbing up, rolling, attacking or jumping from the ledge, the stage's side is still beside your collision box, so a short burst of knocks may come with every get-up (`cues.md` says "Getting up, it may sound again"; no drive run checks it). If it is noise, widen the snapshot's `on_ledge` to the get-up states.
 - **Onett's awning**, issue 04's finding: the ledge warning sounds beside the wall cue at player 1's start, a false alarm of the ledge warning's deadly test.
+
+### 2026-12-12, review of the held sounds (agent)
+
+- **Getting up from a ledge**, above, is now a short hiss rather than a burst of knocks.

@@ -17,12 +17,12 @@
  * registers after their hold, the search beside you reaching its range,
  * sounding on each side, two walls at once heard as two sounds, silent while
  * hanging on a ledge, and its preview nearing a wall on the left, then on
- * the right; a missing loop leaves its cue silent;
- * the right; the item appearance cue registers after the wall cue, plays a one-shot where each new
- * item comes in, a burst on voices of its own, nothing for an item there at GO, held through a
- * pause, and silent with its switch off; the item's position cue registers
- * after it and the item cues' frame last, and the item's position cue
- * follows the nearest loose item, moving to a nearer one without
+ * the right; a missing loop leaves its cue silent; the item appearance cue
+ * registers after the wall cue, plays a one-shot where each new item comes
+ * in, a burst on voices of its own, nothing for an item there at GO, held
+ * through a pause, and silent with its switch off; the item's position cue
+ * registers after it and the item cues' frame last, and the item's position
+ * cue follows the nearest loose item, moving to a nearer one without
  * restarting, quickening within reach and stopping at a pickup, a pause
  * and the port menu;
  * silenced for the port menu, every voice stops and the next tick starts

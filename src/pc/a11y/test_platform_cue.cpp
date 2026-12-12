@@ -4,7 +4,7 @@
  * issues/01-above-and-beside-you.md): standing on a side platform, on the
  * main floor, in the air above a platform, dropping through one, on a bare
  * floor with no platform flag, and silent while paused, before GO, while
- * knocked out and outside a match; the mapping's pace and level, and the
+ * knocked out and outside a match; the mapping's level, and the
  * preview's moments. */
 #include "platform_cue.hpp"
 #include "cue_preview.hpp"

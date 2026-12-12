@@ -64,22 +64,21 @@ A11yMatchState wall_on_the_right(float distance) {
     return match;
 }
 
-WallTargets knock(const A11yMatchState& match) {
+WallTargets beside(const A11yMatchState& match) {
     return a11y::wall_cue(match, WallMapping{});
 }
 
 void silent_with_no_wall() {
-    WallTargets t = knock(on_the_awning());
+    WallTargets t = beside(on_the_awning());
     assert(!t.left.has_value() && !t.right.has_value());
 }
 
 void a_wall_on_each_side() {
-    const WallMapping defaults;
-    WallTargets left = knock(wall_on_the_left(11.0f));
+    WallTargets left = beside(wall_on_the_left(11.0f));
     assert(left.left.has_value() && !left.right.has_value());
     assert(left.left->pan < 0.0f);
     assert(left.left->pitch == 1.0f);
-    WallTargets right = knock(wall_on_the_right(11.0f));
+    WallTargets right = beside(wall_on_the_right(11.0f));
     assert(right.right.has_value() && !right.left.has_value());
     assert(right.right->pan > 0.0f);
     /* The same distance, mirrored. */
@@ -92,7 +91,7 @@ void both_at_once() {
      * louder and more central. */
     A11yMatchState between = wall_on_the_left(5.0f);
     between.wall_right = wall(kOtherWall, 20.0f, -20.0f);
-    WallTargets both = knock(between);
+    WallTargets both = beside(between);
     assert(both.left.has_value() && both.right.has_value());
     assert(both.left->pan < 0.0f && both.right->pan > 0.0f);
     assert(both.left->gain > both.right->gain);
@@ -102,22 +101,22 @@ void both_at_once() {
 void pan_and_loudness_from_the_range_to_the_wall() {
     const WallMapping defaults;
     /* At the range: fully to the side, at the level floor. */
-    WallTargets far = knock(wall_on_the_left(defaults.range));
+    WallTargets far = beside(wall_on_the_left(defaults.range));
     assert(far.left.has_value());
     assert(near(far.left->pan, -1.0f) && near(far.left->gain, defaults.level_floor));
     /* Halfway: halfway in both. */
-    WallTargets half = knock(wall_on_the_right(defaults.range / 2.0f));
+    WallTargets half = beside(wall_on_the_right(defaults.range / 2.0f));
     assert(half.right.has_value());
     assert(near(half.right->pan, (1.0f + defaults.pan_floor) / 2.0f));
     assert(near(half.right->gain, (1.0f + defaults.level_floor) / 2.0f));
     /* Touching it: the pan floor, full. */
-    WallTargets touching = knock(wall_on_the_left(0.0f));
+    WallTargets touching = beside(wall_on_the_left(0.0f));
     assert(near(touching.left->pan, -defaults.pan_floor) && near(touching.left->gain, 1.0f));
     /* Nearer is louder and more central all the way. */
     float last_gain = 0.0f;
     float last_pan = 1.1f;
     for (float d = defaults.range; d >= 0.0f; d -= 1.0f) {
-        auto t = knock(wall_on_the_right(d)).right;
+        auto t = beside(wall_on_the_right(d)).right;
         assert(t.has_value());
         assert(t->gain > last_gain && t->pan < last_pan);
         last_gain = t->gain;
@@ -135,7 +134,7 @@ void out_of_range_is_silent() {
     const WallMapping defaults;
     /* The snapshot searches as far as the range, but a range tuned down
      * since leaves a wall found beyond it silent. */
-    WallTargets t = knock(wall_on_the_left(defaults.range + 0.5f));
+    WallTargets t = beside(wall_on_the_left(defaults.range + 0.5f));
     assert(!t.left.has_value() && !t.right.has_value());
     t = a11y::wall_cue(wall_on_the_left(11.0f), WallMapping{10.0f});
     assert(!t.left.has_value());
@@ -144,15 +143,15 @@ void out_of_range_is_silent() {
 void in_the_air_as_on_the_ground() {
     /* Jumping beside the wall, or under the stage beside its underside's
      * wall. */
-    WallTargets air = knock(wall_on_the_left(8.0f, true));
-    WallTargets ground = knock(wall_on_the_left(8.0f));
+    WallTargets air = beside(wall_on_the_left(8.0f, true));
+    WallTargets ground = beside(wall_on_the_left(8.0f));
     assert(air.left.has_value());
     assert(near(air.left->pan, ground.left->pan) && near(air.left->gain, ground.left->gain));
     /* Nothing below, the gap warning's place: the wall cue sounds on. */
     A11yMatchState under = wall_on_the_left(8.0f, true);
     under.below = A11yFloorBelow{};
     under.below.line = -1;
-    assert(knock(under).left.has_value());
+    assert(beside(under).left.has_value());
 }
 
 void silent_while_hanging_on_a_ledge() {
@@ -165,35 +164,35 @@ void silent_while_hanging_on_a_ledge() {
     hanging.below = A11yFloorBelow{};
     hanging.below.line = -1;
     hanging.wall_left = wall(16, 4.0f, 66.0f);
-    WallTargets t = knock(hanging);
+    WallTargets t = beside(hanging);
     assert(!t.left.has_value() && !t.right.has_value());
     /* Getting up, past the hang: it sounds again. */
     hanging.you.on_ledge = false;
-    assert(knock(hanging).left.has_value());
+    assert(beside(hanging).left.has_value());
 }
 
 void silent_while_out_paused_before_go_and_outside_a_match() {
     A11yMatchState out = wall_on_the_left(5.0f);
     out.you.out = true;
-    WallTargets t = knock(out);
+    WallTargets t = beside(out);
     assert(!t.left.has_value() && !t.right.has_value());
     A11yMatchState paused = wall_on_the_left(5.0f);
     paused.paused = true;
-    t = knock(paused);
+    t = beside(paused);
     assert(!t.left.has_value() && !t.right.has_value());
     A11yMatchState before_go = wall_on_the_left(5.0f);
     before_go.you.can_move = false;
-    t = knock(before_go);
+    t = beside(before_go);
     assert(!t.left.has_value() && !t.right.has_value());
     A11yMatchState none{};
     none.wall_left.line = -1;
     none.wall_right.line = -1;
-    t = knock(none);
+    t = beside(none);
     assert(!t.left.has_value() && !t.right.has_value());
     /* Slow motion's skipped ticks are no pause. */
     A11yMatchState held = wall_on_the_left(5.0f);
     held.fighters_held = true;
-    assert(knock(held).left.has_value());
+    assert(beside(held).left.has_value());
 }
 
 void the_preview_nears_a_wall_on_the_left_then_on_the_right() {

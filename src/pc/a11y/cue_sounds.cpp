@@ -120,10 +120,6 @@ Sound decode_file(const std::string& path, std::string& why) {
     return sound;
 }
 
-}  // namespace
-
-namespace {
-
 /* The decoded file, or empty with its failure logged. */
 Sound decode_logged(const std::string& path) {
     std::string why;

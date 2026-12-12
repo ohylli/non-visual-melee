@@ -133,8 +133,9 @@ def loop_at_44100(folder):
 
 
 def refusals(folder):
-    """A missing original, one that is no sound, one of silence alone and a
-    name with a path in it are refused with a clear message."""
+    """A missing original, one that is no sound, one of silence alone, a loop
+    shorter than a frame at 48 kHz and a name with a path in it are refused
+    with a clear message."""
     missing = os.path.join(folder, "missing.wav")
     code, _, err = run(missing, "x", "--out-dir", folder)
     check(code == 2 and f"no such file: {missing}" in err, f"missing: {code} {err}")
@@ -147,6 +148,10 @@ def refusals(folder):
     soundfile.write(silent, np.zeros(4800), 48000)
     code, _, err = run(silent, "x", "--out-dir", folder)
     check(code == 2 and "it holds only silence" in err, f"silent: {code} {err}")
+    blip = os.path.join(folder, "blip.wav")
+    soundfile.write(blip, np.full(1, 0.5), 192000)
+    code, _, err = run(blip, "x", "--out-dir", folder, "--loop")
+    check(code == 2 and "it is too short to loop" in err, f"short loop: {code} {err}")
     code, _, err = run(silent, "../x", "--out-dir", folder)
     check(code == 2 and "the name must be" in err, f"name: {code} {err}")
     check(not os.path.exists(os.path.join(folder, "x.wav")), "a refusal wrote a file")
