@@ -30,3 +30,4 @@ For the play test to hear, from the review of issues 01 to 04:
 ### 2026-12-12, review of the held sounds (agent)
 
 - **Getting up from a ledge**, above, is now a short hiss rather than a burst of knocks.
+- **Flutter at the range's edge, heard.** The maintainer has heard the hiss chop on and off while their character idled near the range. The cue has no hold: at the range the gain jumps from silence to the level floor, and the distance is taken from the collision box's side, which the idle animation sways back and forth across the range. To fix before this issue closes: a short hold like the above cues' (`above_cues.hold`), a little hysteresis at the range, or a gain fading to silence over the last few units of the range.
