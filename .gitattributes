@@ -1,0 +1,5 @@
+# Text is stored and checked out with LF line endings, whatever an editor
+# writes or core.autocrlf says; binary files are detected and left alone.
+* text=auto eol=lf
+# Batch files are left as the base port commits them, with CRLF.
+*.bat -text
