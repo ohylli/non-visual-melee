@@ -13,21 +13,41 @@ std::optional<VoiceTargets> wall_side(float distance, int side, const WallMappin
     return beside_targets(distance, side, mapping.range, mapping.pan_floor, mapping.level_floor);
 }
 
+/* One side this tick: within the range it sounds; once sounding, it keeps
+ * sounding out to the release margin past the range, or found only by the
+ * edge casts beyond the collision box's top or bottom, at the range's pan
+ * and level at most. sounding is updated to match. */
+std::optional<VoiceTargets> held_side(
+    const A11yWall& wall, int side, const WallMapping& mapping, bool& sounding) {
+    const float release = mapping.range + std::max(mapping.release_margin, 0.0f);
+    const bool kept_by_box = wall.found && wall.distance <= release;
+    const bool kept_by_edge = wall.edge_found && wall.edge_distance <= release;
+    sounding = (wall.found && wall.distance <= mapping.range) ||
+               (sounding && (kept_by_box || kept_by_edge));
+    if (!sounding) {
+        return std::nullopt;
+    }
+    const float distance = kept_by_box ? wall.distance : wall.edge_distance;
+    return wall_side(std::min(distance, mapping.range), side, mapping);
+}
+
 }  // namespace
 
-WallTargets wall_cue(const A11yMatchState& match, const WallMapping& mapping) {
+void WallCue::forget() {
+    m_left = false;
+    m_right = false;
+}
+
+WallTargets WallCue::tick(const A11yMatchState& match, const WallMapping& mapping) {
     /* Hanging from a ledge the stage's side is always beside you, and the
      * gap warning says what matters there. */
     if (!you_in_play(match) || match.you.on_ledge) {
+        forget();
         return WallTargets{};
     }
     WallTargets targets;
-    if (match.wall_left.found) {
-        targets.left = wall_side(match.wall_left.distance, -1, mapping);
-    }
-    if (match.wall_right.found) {
-        targets.right = wall_side(match.wall_right.distance, 1, mapping);
-    }
+    targets.left = held_side(match.wall_left, -1, mapping, m_left);
+    targets.right = held_side(match.wall_right, 1, mapping, m_right);
     return targets;
 }
 

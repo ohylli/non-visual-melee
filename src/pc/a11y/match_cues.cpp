@@ -317,7 +317,8 @@ AboveCueMapping MatchCues::AboveCueValues::mapping() const {
 }
 
 WallMapping MatchCues::WallValues::mapping() const {
-    return WallMapping{range.value(), pan_floor.value(), level_floor.value() / 100.0f};
+    return WallMapping{
+        range.value(), pan_floor.value(), level_floor.value() / 100.0f, release_margin.value()};
 }
 
 AboveMapping MatchCues::above_mapping() const {
@@ -519,9 +520,8 @@ MatchCues::WallValues MatchCues::add_wall_values(ValueGroup group) {
     const WallMapping defaults;
     return WallValues{
         group.add_number(NumberSpec{"range", "Wall cue range",
-            "How far from your side a wall starts to sound, in stage units; also how far beside "
-            "you the search for walls goes. Onett's Drugstore wall is about 11 units from player "
-            "1's start.",
+            "How far from your side a wall starts to sound, in stage units. Onett's Drugstore wall "
+            "is about 11 units from player 1's start.",
             "units", defaults.range, 5.0f, 100.0f, 1.0f}),
         group.add_number(NumberSpec{"pan_floor", "Pan floor",
             "How far to the side the hiss sounds with the wall touching you; at the range it is "
@@ -530,6 +530,11 @@ MatchCues::WallValues MatchCues::add_wall_values(ValueGroup group) {
         group.add_number(NumberSpec{"level_floor", "Level floor",
             "How loud the hiss starts at the range; touching the wall it is full.", "%",
             std::round(defaults.level_floor * 100.0f), 0.0f, 100.0f, 5.0f}),
+        group.add_number(NumberSpec{"release_margin", "Release margin",
+            "How far past the range, and above or below your body, in stage units, a wall "
+            "already sounding keeps sounding, so the hiss does not chop on and off as your body "
+            "sways at the range's edge or level with the wall's end.",
+            "units", defaults.release_margin, 0.0f, 20.0f, 0.5f}),
     };
 }
 
@@ -671,7 +676,10 @@ A11yMatchSearch MatchCues::search() const {
      * stage, which only reaches further. */
     const AboveMapping above = above_mapping();
     search.above_height = std::max(above.platform.range, above.ceiling.range);
-    search.wall_range = m_wall.range.value();
+    /* A side already sounding is kept out to the release margin. */
+    const WallMapping wall = m_wall.mapping();
+    search.wall_range = wall.range + std::max(wall.release_margin, 0.0f);
+    search.wall_margin = std::max(wall.release_margin, 0.0f);
     return search;
 }
 
@@ -701,6 +709,7 @@ void MatchCues::silence() {
     m_opponent_position.forget();
     m_gap_warning.forget();
     m_above_cues.forget();
+    m_walls.forget();
     m_item_position.forget();
 }
 
@@ -928,7 +937,7 @@ void MatchCues::tick(const A11yMatchState& match) {
     const AboveTargets above = m_above_cues.tick(match, above_mapping());
     play(m_platform_above_voice, above.platform);
     play(m_ceiling_voice, above.ceiling);
-    const WallTargets wall = wall_cue(match, m_wall.mapping());
+    const WallTargets wall = m_walls.tick(match, m_wall.mapping());
     play(m_wall_left_voice, wall.left);
     play(m_wall_right_voice, wall.right);
     if (match.running) {

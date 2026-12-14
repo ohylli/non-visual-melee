@@ -7,7 +7,11 @@
  * range, moving towards the centre as you close in and stopping at the pan
  * floor at the wall, while the level rises from the level floor to full.
  * Silent while you hang on a ledge, where the stage's side is always
- * beside you. */
+ * beside you. A side that sounds keeps sounding out to the release margin
+ * past the range, and above the collision box's top or below its bottom,
+ * its only state: the box sways with the animation, and without it a wall
+ * at the range's edge, or one whose end is level with your head or feet,
+ * chops the hiss on and off while you stand still. */
 #pragma once
 #include "cue_engine.hpp"
 #include "game_access.h"
@@ -18,8 +22,7 @@ namespace a11y {
 /* The wall cue's mapping, as its settings hold it. */
 struct WallMapping {
     /* World units from your collision box's side at which a wall's voice
-     * starts; also how far beside you the snapshot searches. Onett's
-     * Drugstore wall is about 11 from player 1's start. */
+     * starts. Onett's Drugstore wall is about 11 from player 1's start. */
     float range = 30.0f;
     /* Pan at the wall itself, short of the centre. */
     float pan_floor = 0.1f;
@@ -27,6 +30,17 @@ struct WallMapping {
      * silence: 0 to 1. Lower than the ledge warning's, since a wall is
      * safe. */
     float level_floor = 0.3f;
+    /* World units past the range, and beyond the collision box's top and
+     * bottom, that a side already sounding keeps sounding, so the box's sway
+     * standing still does not cross back out. Measured idle on Onett's
+     * awning, every character's sideways sway is under 5, Ganondorf's and
+     * Bowser's the widest at about 4.5, ten characters' none. The top
+     * sways more, Bowser's 8.7, every other character's under 3.5, and the
+     * bottom not at all on the ground; the box's own top cast is
+     * A11Y_WALL_INSET (2) inside the top, so this need only pass 6.7. The
+     * snapshot searches out to the range plus this, and casts this far
+     * beyond the box's top and bottom (A11yWall.edge_found). */
+    float release_margin = 7.0f;
 };
 
 /* The wall cue's two voices this tick, each none while silent. */
@@ -35,10 +49,22 @@ struct WallTargets {
     std::optional<VoiceTargets> right;
 };
 
-/* The driver, a pure function of the snapshot: silent outside a match,
- * while paused, before GO, while you are out and while you hang on a
- * ledge; otherwise a voice for each side with a wall within the range. */
-WallTargets wall_cue(const A11yMatchState& match, const WallMapping& mapping);
+/* The driver: a voice for each side with a wall within the range, or still
+ * within the release margin past it while that side sounds. */
+class WallCue {
+public:
+    /* Once a tick. Silent outside a match, while paused, before GO, while
+     * you are out and while you hang on a ledge, which also forgets which
+     * sides sounded. */
+    WallTargets tick(const A11yMatchState& match, const WallMapping& mapping);
+    /* The sides forgotten: the next tick starts a side only within the
+     * range. */
+    void forget();
+
+private:
+    bool m_left = false; /* the left voice sounded last tick */
+    bool m_right = false;
+};
 
 /* The wall cue's preview: seconds a side, the part of them spent nearing,
  * and the pause between the sides. */

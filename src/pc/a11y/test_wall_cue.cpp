@@ -4,8 +4,10 @@
  * 01-above-and-beside-you.md): a wall on each side, both at once, the pan
  * and loudness at the range, halfway and at the wall, out of range, on the
  * ground and in the air, silent while hanging on a ledge, knocked out,
- * paused, before GO and outside a match; the mapping's values, and the
- * preview's moments. */
+ * paused, before GO and outside a match; the mapping's values; a side
+ * sounding kept out to the release margin as the collision box sways, and
+ * forgotten; a sounding side kept by the edge casts beyond the box's top
+ * and bottom, which never start one; and the preview's moments. */
 #include "wall_cue.hpp"
 #include "cue_preview.hpp"
 #include "test_match_snapshot.hpp"
@@ -17,6 +19,7 @@
 namespace {
 
 using namespace match_test;
+using a11y::WallCue;
 using a11y::WallMapping;
 using a11y::WallTargets;
 
@@ -64,8 +67,10 @@ A11yMatchState wall_on_the_right(float distance) {
     return match;
 }
 
-WallTargets beside(const A11yMatchState& match) {
-    return a11y::wall_cue(match, WallMapping{});
+/* One tick of a fresh driver, nothing sounding before it. */
+WallTargets beside(const A11yMatchState& match, const WallMapping& mapping = WallMapping{}) {
+    WallCue cue;
+    return cue.tick(match, mapping);
 }
 
 void silent_with_no_wall() {
@@ -124,20 +129,129 @@ void pan_and_loudness_from_the_range_to_the_wall() {
     }
     /* The mapping's values move both ends. */
     const WallMapping wide{50.0f, 0.4f, 0.1f};
-    auto at_range = a11y::wall_cue(wall_on_the_right(50.0f), wide).right;
+    auto at_range = beside(wall_on_the_right(50.0f), wide).right;
     assert(at_range.has_value() && near(at_range->pan, 1.0f) && near(at_range->gain, 0.1f));
-    auto at_wall = a11y::wall_cue(wall_on_the_right(0.0f), wide).right;
+    auto at_wall = beside(wall_on_the_right(0.0f), wide).right;
     assert(near(at_wall->pan, 0.4f) && near(at_wall->gain, 1.0f));
 }
 
 void out_of_range_is_silent() {
     const WallMapping defaults;
-    /* The snapshot searches as far as the range, but a range tuned down
-     * since leaves a wall found beyond it silent. */
+    /* The snapshot searches out to the release margin past the range, but
+     * nothing sounding, a wall found there stays silent. */
     WallTargets t = beside(wall_on_the_left(defaults.range + 0.5f));
     assert(!t.left.has_value() && !t.right.has_value());
-    t = a11y::wall_cue(wall_on_the_left(11.0f), WallMapping{10.0f});
+    t = beside(wall_on_the_left(11.0f), WallMapping{10.0f});
     assert(!t.left.has_value());
+}
+
+void a_sounding_side_is_kept_out_to_the_release_margin() {
+    const WallMapping defaults;
+    assert(defaults.release_margin > 0.0f);
+    const float range = defaults.range;
+    const float release = range + defaults.release_margin;
+    WallCue cue;
+    /* Starting just inside the range, then swaying out past it and back
+     * while standing still: the hiss holds, at the range's pan and level. */
+    auto at_edge = cue.tick(wall_on_the_left(range - 0.1f), defaults).left;
+    assert(at_edge.has_value());
+    for (float d : {range + 0.1f, release - 0.01f, range - 0.1f, release}) {
+        auto swayed = cue.tick(wall_on_the_left(d), defaults).left;
+        assert(swayed.has_value());
+        if (d > range) {
+            assert(near(swayed->pan, -1.0f) && near(swayed->gain, defaults.level_floor));
+        }
+    }
+    /* Past the margin it stops, and coming back inside the margin alone
+     * does not start it again: only the range does. */
+    assert(!cue.tick(wall_on_the_left(release + 0.1f), defaults).left.has_value());
+    assert(!cue.tick(wall_on_the_left(range + 0.1f), defaults).left.has_value());
+    assert(cue.tick(wall_on_the_left(range), defaults).left.has_value());
+    /* A wall lost from the search ends it at once. */
+    A11yMatchState none = on_the_awning();
+    assert(!cue.tick(none, defaults).left.has_value());
+    assert(!cue.tick(wall_on_the_left(range + 0.1f), defaults).left.has_value());
+    /* Each side keeps its own: the right starts in range while the left,
+     * outside the range, stays silent. */
+    A11yMatchState both = wall_on_the_left(range + 1.0f);
+    both.wall_right = wall(kOtherWall, range - 1.0f, -20.0f);
+    WallTargets t = cue.tick(both, defaults);
+    assert(!t.left.has_value() && t.right.has_value());
+    both.wall_right.distance = range + 1.0f;
+    t = cue.tick(both, defaults);
+    assert(!t.left.has_value() && t.right.has_value());
+    /* A margin of 0 is no hold at all. */
+    WallMapping none_kept = defaults;
+    none_kept.release_margin = 0.0f;
+    WallCue strict;
+    assert(strict.tick(wall_on_the_left(range), none_kept).left.has_value());
+    assert(!strict.tick(wall_on_the_left(range + 0.1f), none_kept).left.has_value());
+}
+
+void the_edge_casts_keep_a_sounding_wall_but_never_start_one() {
+    const WallMapping defaults;
+    /* Hyrule Temple's leaning pillar over the slope below it: its bottom
+     * end level with your head, met on one tick and missed on the next as
+     * the idle animation sways the box's top; the edge cast above the head
+     * meets it every tick. */
+    A11yMatchState met = wall_on_the_right(18.0f);
+    met.wall_right.edge_found = true;
+    met.wall_right.edge_distance = 17.0f;
+    A11yMatchState missed = on_the_awning();
+    missed.wall_right.edge_found = true;
+    missed.wall_right.edge_distance = 17.0f;
+    WallCue cue;
+    /* Found by the box's own casts, its distance says how near. */
+    auto first = cue.tick(met, defaults).right;
+    auto inner = beside(wall_on_the_right(18.0f)).right;
+    assert(first.has_value() && near(first->gain, inner->gain) && near(first->pan, inner->pan));
+    for (int i = 0; i < 6; i++) {
+        /* Missed by the box: the edge cast keeps it, by its own distance. */
+        auto kept = cue.tick(missed, defaults).right;
+        assert(kept.has_value());
+        auto at_edge = beside(wall_on_the_right(17.0f)).right;
+        assert(near(kept->gain, at_edge->gain) && near(kept->pan, at_edge->pan));
+        assert(cue.tick(met, defaults).right.has_value());
+    }
+    /* Past the release margin, even the edge cast lets it go. */
+    A11yMatchState far = on_the_awning();
+    far.wall_right.edge_found = true;
+    far.wall_right.edge_distance = defaults.range + defaults.release_margin + 0.5f;
+    assert(!cue.tick(far, defaults).right.has_value());
+    /* The edge casts alone never start the hiss, however near. */
+    WallCue fresh;
+    A11yMatchState edge_only = on_the_awning();
+    edge_only.wall_right.edge_found = true;
+    edge_only.wall_right.edge_distance = 2.0f;
+    assert(!fresh.tick(edge_only, defaults).right.has_value());
+    assert(!fresh.tick(edge_only, defaults).right.has_value());
+    /* Nor keep one after a pause forgot it. */
+    assert(fresh.tick(met, defaults).right.has_value());
+    A11yMatchState paused = met;
+    paused.paused = true;
+    assert(!fresh.tick(paused, defaults).right.has_value());
+    assert(!fresh.tick(missed, defaults).right.has_value());
+}
+
+void silence_forgets_the_sounding_sides() {
+    const WallMapping defaults;
+    const float swayed = defaults.range + defaults.release_margin / 2.0f;
+    /* A pause, hanging on a ledge or forget(): past the range the side
+     * does not come back on its own. */
+    WallCue cue;
+    assert(cue.tick(wall_on_the_left(defaults.range), defaults).left.has_value());
+    A11yMatchState paused = wall_on_the_left(swayed);
+    paused.paused = true;
+    assert(!cue.tick(paused, defaults).left.has_value());
+    assert(!cue.tick(wall_on_the_left(swayed), defaults).left.has_value());
+    assert(cue.tick(wall_on_the_left(defaults.range), defaults).left.has_value());
+    A11yMatchState hanging = wall_on_the_left(swayed, true);
+    hanging.you.on_ledge = true;
+    assert(!cue.tick(hanging, defaults).left.has_value());
+    assert(!cue.tick(wall_on_the_left(swayed), defaults).left.has_value());
+    assert(cue.tick(wall_on_the_left(defaults.range), defaults).left.has_value());
+    cue.forget();
+    assert(!cue.tick(wall_on_the_left(swayed), defaults).left.has_value());
 }
 
 void in_the_air_as_on_the_ground() {
@@ -241,6 +355,9 @@ int main() {
     both_at_once();
     pan_and_loudness_from_the_range_to_the_wall();
     out_of_range_is_silent();
+    a_sounding_side_is_kept_out_to_the_release_margin();
+    the_edge_casts_keep_a_sounding_wall_but_never_start_one();
+    silence_forgets_the_sounding_sides();
     in_the_air_as_on_the_ground();
     silent_while_hanging_on_a_ledge();
     silent_while_out_paused_before_go_and_outside_a_match();

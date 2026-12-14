@@ -31,3 +31,22 @@ For the play test to hear, from the review of issues 01 to 04:
 
 - **Getting up from a ledge**, above, is now a short hiss rather than a burst of knocks.
 - **Flutter at the range's edge, heard.** The maintainer has heard the hiss chop on and off while their character idled near the range. The cue has no hold: at the range the gain jumps from silence to the level floor, and the distance is taken from the collision box's side, which the idle animation sways back and forth across the range. To fix before this issue closes: a short hold like the above cues' (`above_cues.hold`), a little hysteresis at the range, or a gain fading to silence over the last few units of the range.
+
+### 2026-12-14, the flutter fixed (agent)
+
+- **The release margin.** A side already sounding now keeps sounding out to `wall_cue.release_margin` past the range, at the range's pan and level, and starts again only within the range (`WallCue` in `wall_cue.hpp`, primer `docs/a11y/cues.md`, "The wall cue"). A hold in time was rejected: an idle sway stays out of range for longer than a hold should last.
+- **Measured, not guessed.** Each of the 26 characters stood idle on Onett's awning for seven seconds, the distance read from the cue trace with the level floor at 0. Ganondorf (4.7 units) and Bowser (4.4) sway the most, Captain Falcon 2.8, Kirby, Jigglypuff and Donkey Kong about 2, Link 0.1, and ten characters not at all. The margin is set just above the widest, at 5.
+- **In the game.** Link with the range set to 11, right on his own sway: with no margin the hiss started and stopped 9 times in 8 seconds of standing still; with the margin it started once and held.
+- **For the play test:** the hiss should no longer chop while you stand near the range's edge with any character. Walking away, it now goes quiet a few units later than it starts.
+
+### 2026-12-14, the flutter above and below (agent)
+
+- **Heard.** With the release margin in, the maintainer no longer heard the flutter at Princess Peach's Castle, but did at Hyrule Temple with Falco standing on the slope left of the broken pillar, the CPU on the wooden ramp. The log showed the hiss chopping at about 18 units, well inside the range: the wall was found and lost, not crossing the range.
+- **The cause.** The pillar's face (line 88) leans over the slope, its bottom end hanging at about head height there. The search casts at the box's feet, middle and head; as the idle animation moves the box's top up and down, the head cast passes over and under the wall's end. Falco's top sways 2.1 units idle; Bowser's 8.7, every other character's under 3.5, and the bottom not at all on the ground.
+- **The fix.** The same margin, vertically: two more casts, the release margin above the box's top and below its bottom, keep a wall that already sounds, at their own distance; a wall they alone find never starts the hiss. The margin goes up from 5 to 7 so that Bowser's sway is covered. Walking Falco left down that slope, the box's casts lose the wall at x 28.5, as before, and the edge cast holds it about 10 units further down.
+- **For the play test:** Falco idling on that slope, and Bowser anywhere a wall's end is near head height. Walking away sideways, the hiss now stops 7 units past where it starts.
+
+### 2026-12-14, the flutter gone, heard (maintainer, written by the agent)
+
+- **Heard.** With the edge casts and the margin at 7, the maintainer no longer met the flutter with Falco on Hyrule Temple's slope, nor noticed it with Bowser. The flutter is fixed.
+- **Still open.** The rest of this play test is not done: the maintainer may still tune how far out the wall cue starts (`wall_cue.range`), and the other points under "To judge" wait for their answers.

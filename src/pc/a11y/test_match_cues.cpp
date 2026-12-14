@@ -448,11 +448,17 @@ void the_ledge_warning_registers_after_the_gap_warning() {
     assert(f.match_cues.search().above_height == 70.0f);
     f.model.set(*ceiling, 20.0f);
     assert(f.match_cues.search().above_height == 30.0f);
-    /* Beside you, the wall cue's range, following its setting. */
+    /* Beside you, the wall cue's range and its release margin past it, and
+     * the margin beyond the box's top and bottom, following both. */
     const a11y::NamedValue* wall = f.model.find("wall_cue.range");
-    assert(f.match_cues.search().wall_range == wall->default_value);
+    const a11y::NamedValue* margin = f.model.find("wall_cue.release_margin");
+    assert(margin != nullptr);
+    assert(f.match_cues.search().wall_range == wall->default_value + margin->default_value);
+    assert(f.match_cues.search().wall_margin == margin->default_value);
     f.model.set(*wall, 45.0f);
-    assert(f.match_cues.search().wall_range == 45.0f);
+    f.model.set(*margin, 2.0f);
+    assert(f.match_cues.search().wall_range == 47.0f);
+    assert(f.match_cues.search().wall_margin == 2.0f);
 }
 
 /* You on Final Destination's main floor at x, both its ends deadly, the
@@ -1492,7 +1498,8 @@ void the_wall_cue_registers_after_the_above_cues_hold() {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"wall_cue.on", "wall_cue.volume", "wall_cue.boost",
-                        "wall_cue.range", "wall_cue.pan_floor", "wall_cue.level_floor"}));
+                        "wall_cue.range", "wall_cue.pan_floor", "wall_cue.level_floor",
+                        "wall_cue.release_margin"}));
     /* On by default; its range, pan floor and level floor tuning values. */
     assert(f.model.find("wall_cue.on")->default_value == 1.0f);
     assert(f.model.find("wall_cue.on")->description.starts_with("A steady hiss"));

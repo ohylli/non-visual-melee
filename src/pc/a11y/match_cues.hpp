@@ -239,6 +239,7 @@ private:
         Number range;
         Number pan_floor;
         Number level_floor; /* % */
+        Number release_margin;
 
         WallMapping mapping() const;
     };
@@ -299,6 +300,7 @@ private:
     AboveCues m_above_cues;
     CueGroup m_wall_cue;
     WallValues m_wall;
+    WallCue m_walls;
     CueGroup m_appearance_cue;
     NewItems m_new_items;
     AppearanceCue m_appearance;

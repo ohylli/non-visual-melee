@@ -1590,15 +1590,37 @@ static void match_above(const Fighter* fp, float height, A11yAbove* out) {
     }
 }
 
+/* One wall cast at height y on one side (match_wall): the distance from the
+ * collision box's side to the wall it meets, never below 0, or false. */
+static bool match_wall_cast(bool right, float x, float y, float side, float end, int line_count,
+    float* distance, int* line_out, Vec3* hit) {
+    int line = -1;
+    u32 flags;
+    Vec3 normal;
+    bool met = right ? mpCheckLeftWall(x, y, end, y, hit, &line, &flags, &normal, -1, -1) :
+                       mpCheckRightWall(x, y, end, y, hit, &line, &flags, &normal, -1, -1);
+    if (!met || line < 0 || line >= line_count) {
+        return false;
+    }
+    float d = right ? hit->x - side : side - hit->x;
+    *distance = d < 0.0F ? 0.0F : d;
+    *line_out = line;
+    return true;
+}
+
 /* The nearest wall on one side of a fighter in play (A11yWall), within
  * range of its collision box's side, cast from its centre at three heights
- * of its box, the nearest hit kept. A wall on the left is a RightWall line,
- * met by mpCheckRightWall cast leftwards; one on the right a LeftWall line,
- * met by mpCheckLeftWall cast rightwards. Both are safe between ticks as
- * the floor cast is (ADR-0006). */
-static void match_wall(const Fighter* fp, bool right, float range, A11yWall* out) {
+ * of its box, the nearest hit kept; and, for the wall cue's release margin,
+ * the nearest met by two casts margin above the box's top and below its
+ * bottom. A wall on the left is a RightWall line, met by mpCheckRightWall
+ * cast leftwards; one on the right a LeftWall line, met by mpCheckLeftWall
+ * cast rightwards. Both are safe between ticks as the floor cast is
+ * (ADR-0006). */
+static void match_wall(const Fighter* fp, bool right, float range, float margin, A11yWall* out) {
     out->found = false;
     out->line = -1;
+    out->edge_found = false;
+    out->edge_distance = 0.0F;
     if (range <= 0.0F) {
         return;
     }
@@ -1618,26 +1640,38 @@ static void match_wall(const Fighter* fp, bool right, float range, A11yWall* out
     int line_count = mpLib_8004D164()->line_count;
     const float heights[] = {low, middle, high};
     for (int i = 0; i < 3; i++) {
-        float y = heights[i];
+        float distance;
+        int line;
         Vec3 hit;
-        int line = -1;
-        u32 flags;
-        Vec3 normal;
-        bool met = right ? mpCheckLeftWall(x, y, end, y, &hit, &line, &flags, &normal, -1, -1) :
-                           mpCheckRightWall(x, y, end, y, &hit, &line, &flags, &normal, -1, -1);
-        if (!met || line < 0 || line >= line_count) {
-            continue;
-        }
-        float distance = right ? hit.x - side : side - hit.x;
-        if (distance < 0.0F) {
-            distance = 0.0F;
-        }
-        if (!out->found || distance < out->distance) {
+        if (match_wall_cast(right, x, heights[i], side, end, line_count, &distance, &line, &hit) &&
+            (!out->found || distance < out->distance))
+        {
             out->found = true;
             out->line = line;
             out->distance = distance;
             out->x = hit.x;
             out->y = hit.y;
+        }
+    }
+    /* The box's top and bottom sway with the animation: a wall whose end is
+     * level with either is met on one tick and missed on the next. These
+     * two casts, from the box's very top and bottom out by the margin, keep
+     * such a wall once it sounds (Hyrule Temple's leaning pillar over the
+     * slope below it). */
+    if (margin <= 0.0F) {
+        return;
+    }
+    const float edges[] = {
+        fp->cur_pos.y + ecb->bottom.y - margin, fp->cur_pos.y + ecb->top.y + margin};
+    for (int i = 0; i < 2; i++) {
+        float distance;
+        int line;
+        Vec3 hit;
+        if (match_wall_cast(right, x, edges[i], side, end, line_count, &distance, &line, &hit) &&
+            (!out->edge_found || distance < out->edge_distance))
+        {
+            out->edge_found = true;
+            out->edge_distance = distance;
         }
     }
 }
@@ -1861,8 +1895,8 @@ void a11y_game_match_state(int local_port, bool online, uint64_t held_mask,
     if (!out->you.out) {
         match_floor_below(you, search->edge_offset, stage->blast_bottom, &out->below);
         match_above(you, search->above_height, &out->above);
-        match_wall(you, false, search->wall_range, &out->wall_left);
-        match_wall(you, true, search->wall_range, &out->wall_right);
+        match_wall(you, false, search->wall_range, search->wall_margin, &out->wall_left);
+        match_wall(you, true, search->wall_range, search->wall_margin, &out->wall_right);
     }
     match_items(your_slot, you, out);
 }

@@ -1082,6 +1082,12 @@ typedef struct A11yWall {
     /* Where the cast met it. */
     float x;
     float y;
+    /* The nearest wall the two casts beyond the collision box's top and
+     * bottom meet, the search's wall margin out (A11yMatchSearch): what
+     * keeps a wall the wall cue sounds as the box sways up and down past
+     * its end. Its distance is measured as distance's, 0 when not found. */
+    bool edge_found;
+    float edge_distance;
 } A11yWall;
 
 /* How far the snapshot's casts search, which the cues hand in
@@ -1094,8 +1100,12 @@ typedef struct A11yMatchSearch {
      * rise (A11yAbove.rise). */
     float above_height;
     /* How far from your collision box's sides the wall search goes
-     * (A11yWall.distance). */
+     * (A11yWall.distance): the wall cue's range and release margin. */
     float wall_range;
+    /* How far above the collision box's top and below its bottom the
+     * wall search's edge casts go (A11yWall.edge_found): the wall cue's
+     * release margin. 0 casts none. */
+    float wall_margin;
 } A11yMatchSearch;
 
 /* Opponents the snapshot keeps: the nearest one for now. */
