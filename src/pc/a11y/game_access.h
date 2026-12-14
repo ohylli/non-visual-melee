@@ -1076,9 +1076,9 @@ typedef struct A11yWallCast {
     float distance;
 } A11yWallCast;
 
-/* The two margin casts, below the collision box's bottom and above its
- * top. */
-enum { A11Y_WALL_MARGIN_CASTS = 2 };
+/* The two margin casts' places in A11yWall.margin: below the collision
+ * box's bottom and above its top. */
+enum { A11Y_WALL_MARGIN_BELOW, A11Y_WALL_MARGIN_ABOVE, A11Y_WALL_MARGIN_CASTS };
 
 /* The nearest wall on one side of a fighter (A11yMatchState.wall_left and
  * wall_right). */

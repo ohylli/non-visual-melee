@@ -1610,8 +1610,11 @@ static bool match_wall_cast(bool right, float x, float y, float side, float end,
 
 /* A wall line's face (A11yWall.face): the lines of its kind joined to it
  * end to end, followed both ways, named by the lowest id among them. Each
- * walk stops at a line of another kind, at no line or back at the start,
- * and within the line count, so a ring of lines cannot hold it. */
+ * walk stops at a line of another kind, a line switched off or hidden (no
+ * part of the stage now), at no line or back at the start, and within the
+ * line count, so a ring of lines cannot hold it. The game's links are its
+ * own: where a stage switches lines on and off as it runs, a face may
+ * change its members, and its name, mid-match. */
 static int match_wall_face(int line, int line_count) {
     enum_t kind = mpLineGetKind(line);
     int face = line;
@@ -1619,7 +1622,11 @@ static int match_wall_face(int line, int line_count) {
         int at = line;
         for (int steps = 0; steps < line_count; steps++) {
             at = way == 0 ? mpLineGetPrev(at) : mpLineGetNext(at);
-            if (at < 0 || at >= line_count || at == line || mpLineGetKind(at) != kind) {
+            /* mpLib_80054ED8 spins forever on an id out of range, so the
+             * range check comes first. */
+            if (at < 0 || at >= line_count || at == line || mpLineGetKind(at) != kind ||
+                !mpLib_80054ED8(at))
+            {
                 break;
             }
             if (at < face) {
@@ -1688,8 +1695,9 @@ static void match_wall(const Fighter* fp, bool right, float range, float margin,
     if (margin <= 0.0F) {
         return;
     }
-    const float margin_heights[A11Y_WALL_MARGIN_CASTS] = {
-        fp->cur_pos.y + ecb->bottom.y - margin, fp->cur_pos.y + ecb->top.y + margin};
+    float margin_heights[A11Y_WALL_MARGIN_CASTS];
+    margin_heights[A11Y_WALL_MARGIN_BELOW] = fp->cur_pos.y + ecb->bottom.y - margin;
+    margin_heights[A11Y_WALL_MARGIN_ABOVE] = fp->cur_pos.y + ecb->top.y + margin;
     for (int i = 0; i < A11Y_WALL_MARGIN_CASTS; i++) {
         float distance;
         int line;

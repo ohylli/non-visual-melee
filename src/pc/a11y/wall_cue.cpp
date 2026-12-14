@@ -22,15 +22,20 @@ std::optional<VoiceTargets> wall_side(float distance, int side, const WallMappin
 std::optional<VoiceTargets> held_side(
     const A11yWall& wall, int side, const WallMapping& mapping, std::optional<int>& sounding) {
     const float release = mapping.release();
-    const bool box = wall.found && (wall.distance <= mapping.range ||
-                                       (sounding.has_value() && wall.distance <= release));
-    float distance = box ? wall.distance : release;
-    std::optional<int> face = box ? std::optional<int>(wall.face) : std::nullopt;
-    const auto ours = [&](int cast_face) {
-        return (sounding.has_value() && cast_face == *sounding) || (box && cast_face == wall.face);
+    const bool box_counts = wall.found && (wall.distance <= mapping.range ||
+                                              (sounding.has_value() && wall.distance <= release));
+    std::optional<int> face;
+    float distance = 0.0f; /* the face's, once there is one */
+    if (box_counts) {
+        face = wall.face;
+        distance = wall.distance;
+    }
+    const auto keeps = [&](int cast_face) {
+        return (sounding.has_value() && cast_face == *sounding) ||
+               (box_counts && cast_face == wall.face);
     };
     for (const A11yWallCast& cast : wall.margin) {
-        if (cast.found && ours(cast.face) && cast.distance <= release &&
+        if (cast.found && keeps(cast.face) && cast.distance <= release &&
             (!face.has_value() || cast.distance < distance))
         {
             distance = cast.distance;

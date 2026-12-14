@@ -363,7 +363,7 @@ The underside of solid stage, which stops a fighter moving up through it. A plat
 _Avoid_: Roof, overhang (an overhang is a ceiling with a wall beside it), underside (alone: that is the stage's whole bottom)
 
 **Wall**:
-A side of solid stage, which stops a fighter moving through it sideways, whether it rises from a floor or hangs below one on the stage's underside.
+A side of solid stage, which stops a fighter moving through it sideways, whether it rises from a floor or hangs below one on the stage's underside. A wall drawn in several lines joined end to end is one wall, its **face**.
 _Avoid_: Barrier, obstacle, side
 
 ### Items
