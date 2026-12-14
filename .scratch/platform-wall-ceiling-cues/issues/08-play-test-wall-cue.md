@@ -60,3 +60,4 @@ For the play test to hear, from the review of issues 01 to 04:
 
 - **The change.** Past the range, the box's own casts now keep the hiss only for the wall it sounds for, as the casts above and below already do: walking away from a wall whose end you have passed, another wall just past the range no longer keeps the hiss going at its quietest.
 - **Checked on the stage.** A driven run with temporary logging on Hyrule Temple found the leaning pillar's face drawn as one line between two floor lines, and on the slope below it the box's casts and the cast above the head named the same face on every tick, so the hold that cured Falco's flutter still holds there.
+- **For the play test:** walking away from a wall whose end you have passed, with another wall just beyond the range, the hiss should stop where the first wall's hold ends, and start again only once the second wall comes within the range: that gap marks a new wall.

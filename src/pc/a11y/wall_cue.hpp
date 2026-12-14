@@ -7,10 +7,10 @@
  * range, moving towards the centre as you close in and stopping at the pan
  * floor at the wall, while the level rises from the level floor to full.
  * Silent while you hang on a ledge, where the stage's side is always
- * beside you. A side that sounds keeps sounding for the same wall's face
- * out to the release margin past the range, and above the collision box's
- * top or below its bottom; which face each side sounds for is its only
- * state. The box sways with the animation, and without it a wall at the
+ * beside you. A side that sounds keeps sounding for its wall's face out to
+ * the release margin past the range, and while the margin casts find that
+ * face above the collision box's top or below its bottom; which face each
+ * side sounds for is its only state. The box sways with the animation, and without it a wall at the
  * range's edge, or one whose end is level with your head or feet, chops
  * the hiss on and off while you stand still. */
 #pragma once

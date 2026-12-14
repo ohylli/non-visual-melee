@@ -6,10 +6,10 @@
  * ground and in the air, silent while hanging on a ledge, knocked out,
  * paused, before GO and outside a match; the mapping's values; a side
  * sounding kept out to the release margin as the collision box sways, for
- * its own face alone, and forgotten; a sounding side kept by the margin casts beyond the box's top
- * and bottom when they meet its face, which never start one, the nearer of
- * the box's wall and the margin casts' deciding; and the preview's
- * moments. */
+ * its own face alone, and forgotten; a sounding side kept by the margin
+ * casts beyond the box's top and bottom when they meet its face, which
+ * never start one, the nearer of the box's wall and the margin casts'
+ * deciding; and the preview's moments. */
 #include "wall_cue.hpp"
 #include "cue_preview.hpp"
 #include "test_match_snapshot.hpp"
@@ -288,13 +288,19 @@ void the_margin_casts_keep_only_the_sounding_face() {
     A11yMatchState sounding_only = on_the_awning();
     above_meets(sounding_only.wall_right, kRightSideWall, 14.0f);
     assert(held.tick(sounding_only, defaults).right.has_value());
+}
+
+void the_box_keeps_only_the_sounding_face_past_the_range() {
+    const WallMapping defaults;
+    constexpr int kAnotherFace = 61;
+    const float swayed = defaults.range + defaults.release_margin / 2.0f;
     /* The sounding wall ends, and the box meets another face past the
      * range, within the release margin: that wall never started the hiss,
      * so it does not keep it. */
     WallCue ended;
     assert(ended.tick(wall_on_the_right(defaults.range - 1.0f), defaults).right.has_value());
     A11yMatchState another = on_the_awning();
-    another.wall_right = wall(kAnotherFace, defaults.range + 1.0f, -10.0f);
+    another.wall_right = wall(kAnotherFace, swayed, -10.0f);
     assert(!ended.tick(another, defaults).right.has_value());
     /* Within the range, it starts the hiss as any wall does. */
     another.wall_right.distance = defaults.range - 1.0f;
@@ -426,6 +432,7 @@ int main() {
     a_sounding_side_is_kept_out_to_the_release_margin();
     the_margin_casts_keep_a_sounding_wall_but_never_start_one();
     the_margin_casts_keep_only_the_sounding_face();
+    the_box_keeps_only_the_sounding_face_past_the_range();
     silence_forgets_the_sounding_sides();
     in_the_air_as_on_the_ground();
     silent_while_hanging_on_a_ledge();

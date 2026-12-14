@@ -17,9 +17,9 @@ std::optional<VoiceTargets> wall_side(float distance, int side, const WallMappin
  * once sounding, the same face met by the box's casts keeps it out to the
  * release margin past the range, never another wall there. A margin cast
  * beyond the collision box's top or bottom counts only for the face sounded
- * last tick or the box's wall's, never starting the hiss alone. The nearest
- * of those decides, at the range's pan and level at most. sounding, the
- * face sounded for, is updated to match. */
+ * last tick or the box's wall's when that counts, never starting the hiss
+ * alone. The nearest of those decides, at the range's pan and level at
+ * most. sounding, the face sounded for, is updated to match. */
 std::optional<VoiceTargets> held_side(
     const A11yWall& wall, int side, const WallMapping& mapping, std::optional<int>& sounding) {
     const float release = mapping.release();
@@ -32,8 +32,7 @@ std::optional<VoiceTargets> held_side(
         distance = wall.distance;
     }
     const auto keeps = [&](int cast_face) {
-        return (sounding.has_value() && cast_face == *sounding) ||
-               (box_counts && cast_face == wall.face);
+        return sounding == cast_face || (box_counts && cast_face == wall.face);
     };
     for (const A11yWallCast& cast : wall.margin) {
         if (cast.found && keeps(cast.face) && cast.distance <= release &&
