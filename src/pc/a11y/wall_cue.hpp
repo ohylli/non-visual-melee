@@ -7,8 +7,8 @@
  * range, moving towards the centre as you close in and stopping at the pan
  * floor at the wall, while the level rises from the level floor to full.
  * Silent while you hang on a ledge, where the stage's side is always
- * beside you. A side that sounds keeps sounding out to the release margin
- * past the range, and for the same wall's face above the collision box's
+ * beside you. A side that sounds keeps sounding for the same wall's face
+ * out to the release margin past the range, and above the collision box's
  * top or below its bottom; which face each side sounds for is its only
  * state. The box sways with the animation, and without it a wall at the
  * range's edge, or one whose end is level with your head or feet, chops
@@ -56,9 +56,9 @@ struct WallTargets {
     std::optional<VoiceTargets> right;
 };
 
-/* The driver: a voice for each side with a wall within the range, or still
- * within the release margin past it while that side sounds, by the box's
- * casts or by a margin cast meeting the face it sounds for. */
+/* The driver: a voice for each side with a wall within the range, or the
+ * face that side sounds for still within the release margin past it, met by
+ * the box's casts or by a margin cast. */
 class WallCue {
 public:
     /* Once a tick. Silent outside a match, while paused, before GO, while

@@ -14,16 +14,17 @@ std::optional<VoiceTargets> wall_side(float distance, int side, const WallMappin
 }
 
 /* One side this tick: a wall the box's casts meet within the range sounds;
- * once sounding, the box's wall keeps it out to the release margin past the
- * range. A margin cast beyond the collision box's top or bottom counts only
- * for the face sounded last tick or the box's wall's, never starting the
- * hiss alone. The nearest of those decides, at the range's pan and level at
- * most. sounding, the face sounded for, is updated to match. */
+ * once sounding, the same face met by the box's casts keeps it out to the
+ * release margin past the range, never another wall there. A margin cast
+ * beyond the collision box's top or bottom counts only for the face sounded
+ * last tick or the box's wall's, never starting the hiss alone. The nearest
+ * of those decides, at the range's pan and level at most. sounding, the
+ * face sounded for, is updated to match. */
 std::optional<VoiceTargets> held_side(
     const A11yWall& wall, int side, const WallMapping& mapping, std::optional<int>& sounding) {
     const float release = mapping.release();
     const bool box_counts = wall.found && (wall.distance <= mapping.range ||
-                                              (sounding.has_value() && wall.distance <= release));
+                                              (sounding == wall.face && wall.distance <= release));
     std::optional<int> face;
     float distance = 0.0f; /* the face's, once there is one */
     if (box_counts) {
