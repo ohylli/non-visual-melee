@@ -7,7 +7,9 @@
  * paused, before GO and outside a match; the mapping's values; a side
  * sounding kept out to the release margin as the collision box sways, and
  * forgotten; a sounding side kept by the margin casts beyond the box's top
- * and bottom, which never start one; and the preview's moments. */
+ * and bottom when they meet its face, which never start one, the nearer of
+ * the box's wall and the margin casts' deciding; and the preview's
+ * moments. */
 #include "wall_cue.hpp"
 #include "cue_preview.hpp"
 #include "test_match_snapshot.hpp"
@@ -50,8 +52,21 @@ A11yMatchState on_the_awning(bool airborne = false) {
     return match;
 }
 
+/* A wall the box's casts meet, its face named by its own line. */
 A11yWall wall(int line, float distance, float x) {
-    return A11yWall{true, line, distance, x, 20.0f};
+    A11yWall found{};
+    found.found = true;
+    found.line = line;
+    found.distance = distance;
+    found.x = x;
+    found.y = 20.0f;
+    found.face = line;
+    return found;
+}
+
+/* The margin cast above the box's top meeting a face this far out. */
+void above_meets(A11yWall& wall, int face, float distance) {
+    wall.margin[1] = A11yWallCast{true, face, distance};
 }
 
 /* The Drugstore's wall this far to your left. */
@@ -191,38 +206,35 @@ void a_sounding_side_is_kept_out_to_the_release_margin() {
 void the_margin_casts_keep_a_sounding_wall_but_never_start_one() {
     const WallMapping defaults;
     /* Hyrule Temple's leaning pillar over the slope below it: its bottom
-     * end level with your head, met on one tick and missed on the next as
-     * the idle animation sways the box's top; the margin cast above the head
-     * meets it every tick. */
+     * end level with your head, met by the box on one tick and missed on
+     * the next as the idle animation sways the box's top; the margin cast
+     * above the head meets its face every tick, a little nearer, since it
+     * leans out over you. */
     A11yMatchState met = wall_on_the_right(18.0f);
-    met.wall_right.margin_found = true;
-    met.wall_right.margin_distance = 17.0f;
+    above_meets(met.wall_right, kOtherWall, 17.0f);
     A11yMatchState missed = on_the_awning();
-    missed.wall_right.margin_found = true;
-    missed.wall_right.margin_distance = 17.0f;
+    above_meets(missed.wall_right, kOtherWall, 17.0f);
     WallCue cue;
-    /* Found by the box's own casts, its distance says how near. */
+    /* The nearer of the two decides, on both ticks alike: no wobble. */
+    auto at_margin = beside(wall_on_the_right(17.0f)).right;
     auto first = cue.tick(met, defaults).right;
-    auto inner = beside(wall_on_the_right(18.0f)).right;
-    assert(first.has_value() && near(first->gain, inner->gain) && near(first->pan, inner->pan));
+    assert(first.has_value() && near(first->gain, at_margin->gain) &&
+           near(first->pan, at_margin->pan));
     for (int i = 0; i < 6; i++) {
-        /* Missed by the box: the margin cast keeps it, by its own distance. */
         auto kept = cue.tick(missed, defaults).right;
-        assert(kept.has_value());
-        auto at_margin = beside(wall_on_the_right(17.0f)).right;
-        assert(near(kept->gain, at_margin->gain) && near(kept->pan, at_margin->pan));
-        assert(cue.tick(met, defaults).right.has_value());
+        assert(kept.has_value() && near(kept->gain, at_margin->gain) &&
+               near(kept->pan, at_margin->pan));
+        auto again = cue.tick(met, defaults).right;
+        assert(again.has_value() && near(again->gain, at_margin->gain));
     }
     /* Past the release margin, even the margin cast lets it go. */
     A11yMatchState far = on_the_awning();
-    far.wall_right.margin_found = true;
-    far.wall_right.margin_distance = defaults.range + defaults.release_margin + 0.5f;
+    above_meets(far.wall_right, kOtherWall, defaults.release() + 0.5f);
     assert(!cue.tick(far, defaults).right.has_value());
     /* The margin casts alone never start the hiss, however near. */
     WallCue fresh;
     A11yMatchState margin_only = on_the_awning();
-    margin_only.wall_right.margin_found = true;
-    margin_only.wall_right.margin_distance = 2.0f;
+    above_meets(margin_only.wall_right, kOtherWall, 2.0f);
     assert(!fresh.tick(margin_only, defaults).right.has_value());
     assert(!fresh.tick(margin_only, defaults).right.has_value());
     /* Nor keep one after a pause forgot it. */
@@ -231,6 +243,46 @@ void the_margin_casts_keep_a_sounding_wall_but_never_start_one() {
     paused.paused = true;
     assert(!fresh.tick(paused, defaults).right.has_value());
     assert(!fresh.tick(missed, defaults).right.has_value());
+}
+
+void the_margin_casts_keep_only_the_sounding_face() {
+    const WallMapping defaults;
+    constexpr int kOverhang = 61;
+    /* The wall beside you ends, and the cast above your head meets another
+     * face, an overhang's side: the hiss stops. */
+    WallCue cue;
+    assert(cue.tick(wall_on_the_right(10.0f), defaults).right.has_value());
+    A11yMatchState overhang = on_the_awning();
+    above_meets(overhang.wall_right, kOverhang, 5.0f);
+    assert(!cue.tick(overhang, defaults).right.has_value());
+    /* Below the feet, the far face of a pit: the same. */
+    assert(cue.tick(wall_on_the_right(10.0f), defaults).right.has_value());
+    A11yMatchState pit = on_the_awning();
+    pit.wall_right.margin[0] = A11yWallCast{true, kOverhang, 12.0f};
+    assert(!cue.tick(pit, defaults).right.has_value());
+    /* Another face nearer above, the sounding wall beside you still met:
+     * the hiss stays the box's wall's. */
+    assert(cue.tick(wall_on_the_right(20.0f), defaults).right.has_value());
+    A11yMatchState both = wall_on_the_right(20.0f);
+    above_meets(both.wall_right, kOverhang, 3.0f);
+    auto beside_only = beside(wall_on_the_right(20.0f)).right;
+    auto heard = cue.tick(both, defaults).right;
+    assert(heard.has_value() && near(heard->gain, beside_only->gain));
+    /* The box meeting a farther face past the range while the margin cast
+     * still meets the sounding one: the sounding one, nearer, decides, and
+     * stays the face sounded for. */
+    WallCue held;
+    A11yMatchState start = wall_on_the_right(15.0f);
+    assert(held.tick(start, defaults).right.has_value());
+    A11yMatchState farther = on_the_awning();
+    farther.wall_right = wall(kOverhang, defaults.range + 1.0f, -10.0f);
+    above_meets(farther.wall_right, kOtherWall, 14.0f);
+    auto kept = held.tick(farther, defaults).right;
+    auto at_14 = beside(wall_on_the_right(14.0f)).right;
+    assert(kept.has_value() && near(kept->gain, at_14->gain));
+    A11yMatchState sounding_only = on_the_awning();
+    above_meets(sounding_only.wall_right, kOtherWall, 14.0f);
+    assert(held.tick(sounding_only, defaults).right.has_value());
 }
 
 void silence_forgets_the_sounding_sides() {
@@ -357,6 +409,7 @@ int main() {
     out_of_range_is_silent();
     a_sounding_side_is_kept_out_to_the_release_margin();
     the_margin_casts_keep_a_sounding_wall_but_never_start_one();
+    the_margin_casts_keep_only_the_sounding_face();
     silence_forgets_the_sounding_sides();
     in_the_air_as_on_the_ground();
     silent_while_hanging_on_a_ledge();

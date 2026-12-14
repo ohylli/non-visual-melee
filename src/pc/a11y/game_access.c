@@ -1608,19 +1608,43 @@ static bool match_wall_cast(bool right, float x, float y, float side, float end,
     return true;
 }
 
+/* A wall line's face (A11yWall.face): the lines of its kind joined to it
+ * end to end, followed both ways, named by the lowest id among them. Each
+ * walk stops at a line of another kind, at no line or back at the start,
+ * and within the line count, so a ring of lines cannot hold it. */
+static int match_wall_face(int line, int line_count) {
+    enum_t kind = mpLineGetKind(line);
+    int face = line;
+    for (int way = 0; way < 2; way++) {
+        int at = line;
+        for (int steps = 0; steps < line_count; steps++) {
+            at = way == 0 ? mpLineGetPrev(at) : mpLineGetNext(at);
+            if (at < 0 || at >= line_count || at == line || mpLineGetKind(at) != kind) {
+                break;
+            }
+            if (at < face) {
+                face = at;
+            }
+        }
+    }
+    return face;
+}
+
 /* The nearest wall on one side of a fighter in play (A11yWall), within
  * range of its collision box's side, cast from its centre at three heights
  * of its box, the nearest hit kept; and, for the wall cue's release margin,
- * the nearest met by two casts margin above the box's top and below its
- * bottom. A wall on the left is a RightWall line, met by mpCheckRightWall
+ * what two casts margin below the box's bottom and above its top meet. A
+ * wall on the left is a RightWall line, met by mpCheckRightWall
  * cast leftwards; one on the right a LeftWall line, met by mpCheckLeftWall
  * cast rightwards. Both are safe between ticks as the floor cast is
  * (ADR-0006). */
 static void match_wall(const Fighter* fp, bool right, float range, float margin, A11yWall* out) {
     out->found = false;
     out->line = -1;
-    out->margin_found = false;
-    out->margin_distance = 0.0F;
+    out->face = -1;
+    for (int i = 0; i < A11Y_WALL_MARGIN_CASTS; i++) {
+        out->margin[i] = (A11yWallCast){false, -1, 0.0F};
+    }
     if (range <= 0.0F) {
         return;
     }
@@ -1653,26 +1677,27 @@ static void match_wall(const Fighter* fp, bool right, float range, float margin,
             out->y = hit.y;
         }
     }
+    if (out->found) {
+        out->face = match_wall_face(out->line, line_count);
+    }
     /* The box's top and bottom sway with the animation: a wall whose end is
      * level with either is met on one tick and missed on the next. These
      * two casts, from the box's very top and bottom out by the margin, keep
      * such a wall once it sounds (Hyrule Temple's leaning pillar over the
-     * slope below it). */
+     * slope below it), when they meet its face. */
     if (margin <= 0.0F) {
         return;
     }
-    const float margin_heights[] = {
+    const float margin_heights[A11Y_WALL_MARGIN_CASTS] = {
         fp->cur_pos.y + ecb->bottom.y - margin, fp->cur_pos.y + ecb->top.y + margin};
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < A11Y_WALL_MARGIN_CASTS; i++) {
         float distance;
         int line;
         Vec3 hit;
         if (match_wall_cast(
-                right, x, margin_heights[i], side, end, line_count, &distance, &line, &hit) &&
-            (!out->margin_found || distance < out->margin_distance))
+                right, x, margin_heights[i], side, end, line_count, &distance, &line, &hit))
         {
-            out->margin_found = true;
-            out->margin_distance = distance;
+            out->margin[i] = (A11yWallCast){true, match_wall_face(line, line_count), distance};
         }
     }
 }

@@ -8,10 +8,11 @@
  * floor at the wall, while the level rises from the level floor to full.
  * Silent while you hang on a ledge, where the stage's side is always
  * beside you. A side that sounds keeps sounding out to the release margin
- * past the range, and above the collision box's top or below its bottom;
- * which sides sound is its only state. The box sways with the animation, and without it a wall
- * at the range's edge, or one whose end is level with your head or feet,
- * chops the hiss on and off while you stand still. */
+ * past the range, and for the same wall's face above the collision box's
+ * top or below its bottom; which face each side sounds for is its only
+ * state. The box sways with the animation, and without it a wall at the
+ * range's edge, or one whose end is level with your head or feet, chops
+ * the hiss on and off while you stand still. */
 #pragma once
 #include "cue_engine.hpp"
 #include "game_access.h"
@@ -40,7 +41,7 @@ struct WallMapping {
      * bottom not at all on the ground; the box's own top cast is
      * A11Y_WALL_INSET (2) inside the top, so this need only pass 6.7. The
      * snapshot searches out to the range plus this, and casts this far
-     * beyond the box's top and bottom (A11yWall.margin_found). */
+     * beyond the box's top and bottom (A11yWall.margin). */
     float release_margin = 7.0f;
 
     /* How far from your side a side already sounding is kept: the range
@@ -56,7 +57,8 @@ struct WallTargets {
 };
 
 /* The driver: a voice for each side with a wall within the range, or still
- * within the release margin past it while that side sounds. */
+ * within the release margin past it while that side sounds, by the box's
+ * casts or by a margin cast meeting the face it sounds for. */
 class WallCue {
 public:
     /* Once a tick. Silent outside a match, while paused, before GO, while
@@ -68,8 +70,10 @@ public:
     void forget();
 
 private:
-    bool m_left = false; /* the left voice sounded last tick */
-    bool m_right = false;
+    /* The face each side's voice sounded for last tick (A11yWall.face),
+     * none while silent. */
+    std::optional<int> m_left;
+    std::optional<int> m_right;
 };
 
 /* The wall cue's preview: seconds a side, the part of them spent nearing,

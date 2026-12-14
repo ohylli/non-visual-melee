@@ -13,29 +13,42 @@ std::optional<VoiceTargets> wall_side(float distance, int side, const WallMappin
     return beside_targets(distance, side, mapping.range, mapping.pan_floor, mapping.level_floor);
 }
 
-/* One side this tick: within the range it sounds; once sounding, it keeps
- * sounding out to the release margin past the range, or found only by the
- * margin casts beyond the collision box's top or bottom, at the range's pan
- * and level at most. sounding is updated to match. */
+/* One side this tick: a wall the box's casts meet within the range sounds;
+ * once sounding, the box's wall keeps it out to the release margin past the
+ * range. A margin cast beyond the collision box's top or bottom counts only
+ * for the face sounded last tick or the box's wall's, never starting the
+ * hiss alone. The nearest of those decides, at the range's pan and level at
+ * most. sounding, the face sounded for, is updated to match. */
 std::optional<VoiceTargets> held_side(
-    const A11yWall& wall, int side, const WallMapping& mapping, bool& sounding) {
+    const A11yWall& wall, int side, const WallMapping& mapping, std::optional<int>& sounding) {
     const float release = mapping.release();
-    const bool kept_by_box = wall.found && wall.distance <= release;
-    const bool kept_by_margin = wall.margin_found && wall.margin_distance <= release;
-    sounding = (wall.found && wall.distance <= mapping.range) ||
-               (sounding && (kept_by_box || kept_by_margin));
-    if (!sounding) {
+    const bool box = wall.found && (wall.distance <= mapping.range ||
+                                       (sounding.has_value() && wall.distance <= release));
+    float distance = box ? wall.distance : release;
+    std::optional<int> face = box ? std::optional<int>(wall.face) : std::nullopt;
+    const auto ours = [&](int cast_face) {
+        return (sounding.has_value() && cast_face == *sounding) || (box && cast_face == wall.face);
+    };
+    for (const A11yWallCast& cast : wall.margin) {
+        if (cast.found && ours(cast.face) && cast.distance <= release &&
+            (!face.has_value() || cast.distance < distance))
+        {
+            distance = cast.distance;
+            face = cast.face;
+        }
+    }
+    sounding = face;
+    if (!face.has_value()) {
         return std::nullopt;
     }
-    const float distance = kept_by_box ? wall.distance : wall.margin_distance;
     return wall_side(std::min(distance, mapping.range), side, mapping);
 }
 
 }  // namespace
 
 void WallCue::forget() {
-    m_left = false;
-    m_right = false;
+    m_left.reset();
+    m_right.reset();
 }
 
 WallTargets WallCue::tick(const A11yMatchState& match, const WallMapping& mapping) {

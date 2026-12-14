@@ -50,3 +50,8 @@ For the play test to hear, from the review of issues 01 to 04:
 
 - **Heard.** With the edge casts and the margin at 7, the maintainer no longer met the flutter with Falco on Hyrule Temple's slope, nor noticed it with Bowser. The flutter is fixed.
 - **Still open.** The rest of this play test is not done: the maintainer may still tune how far out the wall cue starts (`wall_cue.range`), and the other points under "To judge" wait for their answers.
+
+### 2026-12-14, the margin casts tied to the sounding wall (agent, from the review)
+
+- **The change.** The casts above the head and below the feet now keep the hiss only for the wall it sounds for, by its face (the wall lines of one kind joined end to end), never another wall met there: an overhang's side above your head or the far face of a pit below your feet no longer keep a hiss whose wall has ended. Where the box's wall and the cast above meet the same face, the nearer decides on every tick, so the leaning pillar holds one level rather than swinging between two.
+- **For the play test:** Falco idling on Hyrule Temple's slope left of the broken pillar should still hold the hiss steady, as before.
