@@ -678,8 +678,8 @@ A11yMatchSearch MatchCues::search() const {
     search.above_height = std::max(above.platform.range, above.ceiling.range);
     /* A side already sounding is kept out to the release margin. */
     const WallMapping wall = m_wall.mapping();
-    search.wall_range = wall.range + std::max(wall.release_margin, 0.0f);
-    search.wall_margin = std::max(wall.release_margin, 0.0f);
+    search.wall_range = wall.release();
+    search.wall_margin = wall.release() - wall.range;
     return search;
 }
 
@@ -709,7 +709,7 @@ void MatchCues::silence() {
     m_opponent_position.forget();
     m_gap_warning.forget();
     m_above_cues.forget();
-    m_walls.forget();
+    m_wall_driver.forget();
     m_item_position.forget();
 }
 
@@ -937,7 +937,7 @@ void MatchCues::tick(const A11yMatchState& match) {
     const AboveTargets above = m_above_cues.tick(match, above_mapping());
     play(m_platform_above_voice, above.platform);
     play(m_ceiling_voice, above.ceiling);
-    const WallTargets wall = m_walls.tick(match, m_wall.mapping());
+    const WallTargets wall = m_wall_driver.tick(match, m_wall.mapping());
     play(m_wall_left_voice, wall.left);
     play(m_wall_right_voice, wall.right);
     if (match.running) {

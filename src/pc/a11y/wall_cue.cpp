@@ -15,19 +15,19 @@ std::optional<VoiceTargets> wall_side(float distance, int side, const WallMappin
 
 /* One side this tick: within the range it sounds; once sounding, it keeps
  * sounding out to the release margin past the range, or found only by the
- * edge casts beyond the collision box's top or bottom, at the range's pan
+ * margin casts beyond the collision box's top or bottom, at the range's pan
  * and level at most. sounding is updated to match. */
 std::optional<VoiceTargets> held_side(
     const A11yWall& wall, int side, const WallMapping& mapping, bool& sounding) {
-    const float release = mapping.range + std::max(mapping.release_margin, 0.0f);
+    const float release = mapping.release();
     const bool kept_by_box = wall.found && wall.distance <= release;
-    const bool kept_by_edge = wall.edge_found && wall.edge_distance <= release;
+    const bool kept_by_margin = wall.margin_found && wall.margin_distance <= release;
     sounding = (wall.found && wall.distance <= mapping.range) ||
-               (sounding && (kept_by_box || kept_by_edge));
+               (sounding && (kept_by_box || kept_by_margin));
     if (!sounding) {
         return std::nullopt;
     }
-    const float distance = kept_by_box ? wall.distance : wall.edge_distance;
+    const float distance = kept_by_box ? wall.distance : wall.margin_distance;
     return wall_side(std::min(distance, mapping.range), side, mapping);
 }
 

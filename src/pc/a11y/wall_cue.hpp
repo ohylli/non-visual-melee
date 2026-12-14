@@ -8,13 +8,14 @@
  * floor at the wall, while the level rises from the level floor to full.
  * Silent while you hang on a ledge, where the stage's side is always
  * beside you. A side that sounds keeps sounding out to the release margin
- * past the range, and above the collision box's top or below its bottom,
- * its only state: the box sways with the animation, and without it a wall
+ * past the range, and above the collision box's top or below its bottom;
+ * which sides sound is its only state. The box sways with the animation, and without it a wall
  * at the range's edge, or one whose end is level with your head or feet,
  * chops the hiss on and off while you stand still. */
 #pragma once
 #include "cue_engine.hpp"
 #include "game_access.h"
+#include <algorithm>
 #include <optional>
 
 namespace a11y {
@@ -39,8 +40,13 @@ struct WallMapping {
      * bottom not at all on the ground; the box's own top cast is
      * A11Y_WALL_INSET (2) inside the top, so this need only pass 6.7. The
      * snapshot searches out to the range plus this, and casts this far
-     * beyond the box's top and bottom (A11yWall.edge_found). */
+     * beyond the box's top and bottom (A11yWall.margin_found). */
     float release_margin = 7.0f;
+
+    /* How far from your side a side already sounding is kept: the range
+     * plus the release margin, never below the range. The snapshot's search
+     * reaches as far (MatchCues::search). */
+    float release() const { return range + std::max(release_margin, 0.0f); }
 };
 
 /* The wall cue's two voices this tick, each none while silent. */

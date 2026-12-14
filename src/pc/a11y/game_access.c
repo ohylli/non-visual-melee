@@ -1619,8 +1619,8 @@ static bool match_wall_cast(bool right, float x, float y, float side, float end,
 static void match_wall(const Fighter* fp, bool right, float range, float margin, A11yWall* out) {
     out->found = false;
     out->line = -1;
-    out->edge_found = false;
-    out->edge_distance = 0.0F;
+    out->margin_found = false;
+    out->margin_distance = 0.0F;
     if (range <= 0.0F) {
         return;
     }
@@ -1661,17 +1661,18 @@ static void match_wall(const Fighter* fp, bool right, float range, float margin,
     if (margin <= 0.0F) {
         return;
     }
-    const float edges[] = {
+    const float margin_heights[] = {
         fp->cur_pos.y + ecb->bottom.y - margin, fp->cur_pos.y + ecb->top.y + margin};
     for (int i = 0; i < 2; i++) {
         float distance;
         int line;
         Vec3 hit;
-        if (match_wall_cast(right, x, edges[i], side, end, line_count, &distance, &line, &hit) &&
-            (!out->edge_found || distance < out->edge_distance))
+        if (match_wall_cast(
+                right, x, margin_heights[i], side, end, line_count, &distance, &line, &hit) &&
+            (!out->margin_found || distance < out->margin_distance))
         {
-            out->edge_found = true;
-            out->edge_distance = distance;
+            out->margin_found = true;
+            out->margin_distance = distance;
         }
     }
 }

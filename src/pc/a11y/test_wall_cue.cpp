@@ -6,7 +6,7 @@
  * ground and in the air, silent while hanging on a ledge, knocked out,
  * paused, before GO and outside a match; the mapping's values; a side
  * sounding kept out to the release margin as the collision box sways, and
- * forgotten; a sounding side kept by the edge casts beyond the box's top
+ * forgotten; a sounding side kept by the margin casts beyond the box's top
  * and bottom, which never start one; and the preview's moments. */
 #include "wall_cue.hpp"
 #include "cue_preview.hpp"
@@ -188,43 +188,43 @@ void a_sounding_side_is_kept_out_to_the_release_margin() {
     assert(!strict.tick(wall_on_the_left(range + 0.1f), none_kept).left.has_value());
 }
 
-void the_edge_casts_keep_a_sounding_wall_but_never_start_one() {
+void the_margin_casts_keep_a_sounding_wall_but_never_start_one() {
     const WallMapping defaults;
     /* Hyrule Temple's leaning pillar over the slope below it: its bottom
      * end level with your head, met on one tick and missed on the next as
-     * the idle animation sways the box's top; the edge cast above the head
+     * the idle animation sways the box's top; the margin cast above the head
      * meets it every tick. */
     A11yMatchState met = wall_on_the_right(18.0f);
-    met.wall_right.edge_found = true;
-    met.wall_right.edge_distance = 17.0f;
+    met.wall_right.margin_found = true;
+    met.wall_right.margin_distance = 17.0f;
     A11yMatchState missed = on_the_awning();
-    missed.wall_right.edge_found = true;
-    missed.wall_right.edge_distance = 17.0f;
+    missed.wall_right.margin_found = true;
+    missed.wall_right.margin_distance = 17.0f;
     WallCue cue;
     /* Found by the box's own casts, its distance says how near. */
     auto first = cue.tick(met, defaults).right;
     auto inner = beside(wall_on_the_right(18.0f)).right;
     assert(first.has_value() && near(first->gain, inner->gain) && near(first->pan, inner->pan));
     for (int i = 0; i < 6; i++) {
-        /* Missed by the box: the edge cast keeps it, by its own distance. */
+        /* Missed by the box: the margin cast keeps it, by its own distance. */
         auto kept = cue.tick(missed, defaults).right;
         assert(kept.has_value());
-        auto at_edge = beside(wall_on_the_right(17.0f)).right;
-        assert(near(kept->gain, at_edge->gain) && near(kept->pan, at_edge->pan));
+        auto at_margin = beside(wall_on_the_right(17.0f)).right;
+        assert(near(kept->gain, at_margin->gain) && near(kept->pan, at_margin->pan));
         assert(cue.tick(met, defaults).right.has_value());
     }
-    /* Past the release margin, even the edge cast lets it go. */
+    /* Past the release margin, even the margin cast lets it go. */
     A11yMatchState far = on_the_awning();
-    far.wall_right.edge_found = true;
-    far.wall_right.edge_distance = defaults.range + defaults.release_margin + 0.5f;
+    far.wall_right.margin_found = true;
+    far.wall_right.margin_distance = defaults.range + defaults.release_margin + 0.5f;
     assert(!cue.tick(far, defaults).right.has_value());
-    /* The edge casts alone never start the hiss, however near. */
+    /* The margin casts alone never start the hiss, however near. */
     WallCue fresh;
-    A11yMatchState edge_only = on_the_awning();
-    edge_only.wall_right.edge_found = true;
-    edge_only.wall_right.edge_distance = 2.0f;
-    assert(!fresh.tick(edge_only, defaults).right.has_value());
-    assert(!fresh.tick(edge_only, defaults).right.has_value());
+    A11yMatchState margin_only = on_the_awning();
+    margin_only.wall_right.margin_found = true;
+    margin_only.wall_right.margin_distance = 2.0f;
+    assert(!fresh.tick(margin_only, defaults).right.has_value());
+    assert(!fresh.tick(margin_only, defaults).right.has_value());
     /* Nor keep one after a pause forgot it. */
     assert(fresh.tick(met, defaults).right.has_value());
     A11yMatchState paused = met;
@@ -356,7 +356,7 @@ int main() {
     pan_and_loudness_from_the_range_to_the_wall();
     out_of_range_is_silent();
     a_sounding_side_is_kept_out_to_the_release_margin();
-    the_edge_casts_keep_a_sounding_wall_but_never_start_one();
+    the_margin_casts_keep_a_sounding_wall_but_never_start_one();
     silence_forgets_the_sounding_sides();
     in_the_air_as_on_the_ground();
     silent_while_hanging_on_a_ledge();

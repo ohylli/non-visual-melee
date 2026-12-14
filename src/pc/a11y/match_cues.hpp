@@ -300,7 +300,7 @@ private:
     AboveCues m_above_cues;
     CueGroup m_wall_cue;
     WallValues m_wall;
-    WallCue m_walls;
+    WallCue m_wall_driver;
     CueGroup m_appearance_cue;
     NewItems m_new_items;
     AppearanceCue m_appearance;
