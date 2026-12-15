@@ -1,6 +1,6 @@
 # 09 Play test: everything together on Hyrule Temple
 
-Status: ready-for-human
+Status: resolved (2026-12-15)
 Type: task
 Blocked by: 05, 06, 07, 08
 
@@ -15,3 +15,11 @@ Spec: `.scratch/platform-wall-ceiling-cues/spec.md`. Hyrule Temple (`MELEE_DEBUG
 ## Done when
 
 Each point above is answered in a comment here, what needs a change is filed as an issue of its own, and `CLAUDE.md`'s status line for the feature says it was play-tested.
+
+## Comments
+
+### 2026-12-15, resolved (maintainer, written by the agent)
+
+- **Finding your way, or crowding.** The cues work nicely together: each stays distinct beside the others, and together they give a sense of what is around you on a large, complex stage. Open question 1 of the spec, the mix, is answered: nothing needs to yield.
+- **The cave.** Readable: the ceiling cue tells you that you are in the tunnel.
+- **Anything the single-cue play tests missed.** Nothing found; no issue filed.
