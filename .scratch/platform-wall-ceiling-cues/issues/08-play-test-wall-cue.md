@@ -1,6 +1,6 @@
 # 08 Play test: the wall cue
 
-Status: ready-for-human
+Status: resolved (2026-12-15)
 Type: task
 Blocked by: 04
 
@@ -73,3 +73,8 @@ For the play test to hear, from the review of issues 01 to 04:
 - **The cause, from the stage's lines.** The awning (line 24, a platform from -62.3 to -38.5) joins no other line and reaches 1.5 units into the Drugstore, whose right face (line 48) stands at x -60.8. The deadly test's downward cast, 5 units past the end, started inside the building, where the street stops at both walls and no floor lies below, so the end counted as deadly and the ledge warning sounded on the left anywhere on or above the awning. Every other floor end on Onett was judged right.
 - **The fix.** Before its downward cast the deadly test runs the game's wall cast just above the floor, from the edge offset inside the end to a unit past it; a wall facing the floor there stops the walk, so the end is safe (`match_floor_end` in `game_access.c`, primers `cues.md`, "The match snapshot", and `gameplay-state.md`, "How far to the edge?"). `match_wall_onett.drive` now fails on a left ledge warning.
 - **For the play test:** on Onett's awning only the wall cue should sound on the left.
+
+### 2026-12-15, resolved (maintainer, written by the agent)
+
+- **Heard.** After the tuning above (the flutter's margins, `wall_cue.range` 60 and `wall_cue.boost` 0.3) the maintainer finds the wall cue works well, and the false ledge warning on Onett's awning is gone.
+- **Left open, by the maintainer's choice.** What the play test did not single out stays unfiled, to be taken up only if it becomes a real problem for players: the short hiss on getting up from a ledge, the stepped-wall risk of the hold past the range (the comment of 2026-12-14, "the hold past the range"), and whether the cue is noise on the stage's underside while recovering. How it sounds beside the other three cues is for issue 09.
