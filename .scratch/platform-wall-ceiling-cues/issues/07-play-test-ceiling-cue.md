@@ -1,6 +1,6 @@
 # 07 Play test: the ceiling cue
 
-Status: ready-for-human
+Status: resolved (2026-12-15)
 Type: task
 Blocked by: 03
 
@@ -32,3 +32,9 @@ For the play test to hear, from the review of issues 01 to 04:
 ### 2026-12-15, play test (maintainer)
 
 - **How high a ceiling should become audible**: the range was too short to hear Mushroom Kingdom's higher bricks from the ground. `ceiling_cue.range` now defaults to 60 (was 50), as the platform-above cue's does, and they sound from the floor too.
+
+### 2026-12-15, resolved (maintainer, written by the agent)
+
+- **Every point to judge.** The cue works nicely: the volume tells the heights apart, the rumble reads as blocked beside the platform-above cue, under the stage it warns before a bonk in a readable mix, and its silence while Yoshi's Island's turn blocks are gone is understood. The range change above is the only tuning value changed.
+- **The ceiling cue never reaching full gain.** Left as it is: it can be taken up later if it becomes a problem. `A11yAbove.rise` stays in the snapshot for that.
+- **Small speakers.** Not heard: the maintainer has no small speakers. Left until a player reports the rumble vanishing on theirs.
