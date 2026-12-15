@@ -105,7 +105,7 @@ void a_ceiling_above_sounds_the_ceiling_cue() {
     assert(targets.ceiling->pan == 0.0f && targets.ceiling->pitch == 1.0f);
     /* From your feet, 34, not from the box's top, which moves as you land. */
     assert(near(a11y::above_height(under_the_blocks()), 34.0f));
-    assert(near(targets.ceiling->gain, 0.2f + 0.8f * (1.0f - 34.0f / 50.0f)));
+    assert(near(targets.ceiling->gain, 0.2f + 0.8f * (1.0f - 34.0f / 60.0f)));
     /* The box squatting on landing leaves the gain alone. */
     A11yMatchState landing = under_the_blocks();
     landing.above.rise = 26.0f;
@@ -138,13 +138,17 @@ void each_is_silent_out_of_its_range() {
     A11yMatchState high = with_floor_above(match_at(0.0f, 0.0f, false), kTopPlatform, 61.0f, true);
     AboveTargets targets = cues.tick(high, mapping);
     assert(!targets.platform.has_value() && !targets.ceiling.has_value());
-    /* A ceiling 55 up: inside the platform-above cue's range, past the
-     * ceiling cue's, and the platform-above cue says nothing of it. */
+    /* A ceiling 55 up with the ceiling cue's range cut to 50: inside the
+     * platform-above cue's range, past the ceiling cue's, and the
+     * platform-above cue says nothing of it. */
+    AboveMapping narrow = mapping;
+    narrow.ceiling.range = 50.0f;
     A11yMatchState ceiling = with_ceiling(match_at(0.0f, 0.0f, false), kBlocks, 55.0f);
-    targets = cues.tick(ceiling, mapping);
+    targets = cues.tick(ceiling, narrow);
     assert(!targets.platform.has_value() && !targets.ceiling.has_value());
     /* At the range itself, the level floor. */
-    A11yMatchState at_range = with_ceiling(match_at(0.0f, 0.0f, false), kBlocks, 50.0f);
+    A11yMatchState at_range =
+        with_ceiling(match_at(0.0f, 0.0f, false), kBlocks, mapping.ceiling.range);
     targets = cues.tick(at_range, mapping);
     assert(targets.ceiling.has_value() && near(targets.ceiling->gain, 0.2f));
     /* Nothing above. */
@@ -245,7 +249,8 @@ void both_sound_on_the_ground_and_in_the_air() {
     /* Recovering under a stage: its underside above, in the air. */
     A11yMatchState under = with_ceiling(match_at(60.0f, -30.0f, true), 10, -10.0f);
     targets = cues.tick(under, mapping);
-    assert(targets.ceiling.has_value() && near(targets.ceiling->gain, 0.2f + 0.8f * 0.6f));
+    assert(targets.ceiling.has_value() &&
+           near(targets.ceiling->gain, 0.2f + 0.8f * (1.0f - 20.0f / 60.0f)));
 }
 
 void silent_while_paused_before_go_out_and_outside_a_match() {

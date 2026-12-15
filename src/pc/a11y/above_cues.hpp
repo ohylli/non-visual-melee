@@ -31,8 +31,9 @@ struct AboveMapping {
     /* Reaching Battlefield's top platform from the main floor, 54.4 up. */
     AboveCueMapping platform{60.0f, 0.2f};
     /* Reaching Yoshi's Island's and Mushroom Kingdom's blocks, 34 above
-     * their floors, from the floor. */
-    AboveCueMapping ceiling{50.0f, 0.2f};
+     * their floors, from the floor, and in the play test Mushroom Kingdom's
+     * higher bricks too. */
+    AboveCueMapping ceiling{60.0f, 0.2f};
     /* Ticks a cue sounds on, at its last targets, once what was above stops
      * being found. */
     int hold_ticks = 10;

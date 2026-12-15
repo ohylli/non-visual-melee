@@ -1430,7 +1430,7 @@ void the_above_cues_sound_for_their_own_kind_and_give_way() {
     f.match_cues.tick(with_above(A11Y_ABOVE_CEILING, 34.0f));
     assert(!f.engine.playing(platform) && f.engine.playing(ceiling));
     assert(count_logged_starting("[a11y] cue platform above stop") == 1);
-    assert(count_logged_starting("[a11y] cue ceiling start pan 0.00 pitch 1.00 gain 0.46") == 1);
+    assert(count_logged_starting("[a11y] cue ceiling start pan 0.00 pitch 1.00 gain 0.55") == 1);
     /* Gone: the hold keeps it a tick, then it stops. */
     A11yMatchState clear = match_with(1, 60.0f);
     clear.below = A11yFloorBelow{true, 1, 0.0f};

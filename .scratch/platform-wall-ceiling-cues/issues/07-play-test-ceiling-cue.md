@@ -28,3 +28,7 @@ For the play test to hear, from the review of issues 01 to 04:
 ### 2026-12-12, review of the held sounds (agent)
 
 - **Small speakers.** Most of the rumble's energy is below 200 Hz and almost none above 500 Hz, where the old thud kept a band at 450 Hz for small speakers. Listen on laptop speakers or earbuds too: a boost cannot bring back what a speaker cannot play. If it vanishes there, the sound wants some content between 300 and 600 Hz.
+
+### 2026-12-15, play test (maintainer)
+
+- **How high a ceiling should become audible**: the range was too short to hear Mushroom Kingdom's higher bricks from the ground. `ceiling_cue.range` now defaults to 60 (was 50), as the platform-above cue's does, and they sound from the floor too.
