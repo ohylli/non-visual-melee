@@ -7,10 +7,8 @@
 # drops him through the awning to the street, where the same wall rises
 # from the floor beside him: the cue sounds on without a break, which
 # run_level.py checks by its counts, and a pause on the street shows it.
-# The awning's left end runs into the Drugstore, and the ledge warning
-# takes it for deadly (nothing below it inside the building), so it sounds
-# beside the wall cue on the awning: the ledge warning's, left for its own
-# issue.
+# The awning's left end runs 1.5 units into the Drugstore, where nothing
+# lies below it; the wall between keeps the ledge warning silent.
 # Run from Git Bash with the debug match switches (9 is Onett), cues on:
 #   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=9 \
 #     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_wall_onett.drive
@@ -24,6 +22,7 @@ press Start until "boot scene: state \d+ scene 2$"
 wait 'cue your position start ' 60
 wait 'cue wall left start pan -0\.2\d pitch 1\.00 gain 0\.8\d$' 5
 absent 'cue wall right'
+absent 'cue ledge left'
 sleep 1
 
 # A Left press: nearer the wall, louder and nearer the centre.

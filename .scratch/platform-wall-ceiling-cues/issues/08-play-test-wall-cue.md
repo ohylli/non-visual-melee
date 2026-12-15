@@ -67,3 +67,9 @@ For the play test to hear, from the review of issues 01 to 04:
 
 - **The change.** From the maintainer's play test, the wall cue now starts twice as far out, `wall_cue.range` 60 units instead of 30, and is quieter under its volume, `wall_cue.boost` 0.3 instead of 0.5.
 - **What it moves.** On Onett's awning the Drugstore wall, about 11 units from Link's start, now sounds nearer the centre and louder at GO, a little under a fifth into the range. At Princess Peach's Castle the tower's first step is already within the range from the left side platform, so the hiss starts at GO rather than once Link steps onto the roof. The drive scripts follow both.
+
+### 2026-12-15, the ledge warning on Onett's awning fixed (agent)
+
+- **The cause, from the stage's lines.** The awning (line 24, a platform from -62.3 to -38.5) joins no other line and reaches 1.5 units into the Drugstore, whose right face (line 48) stands at x -60.8. The deadly test's downward cast, 5 units past the end, started inside the building, where the street stops at both walls and no floor lies below, so the end counted as deadly and the ledge warning sounded on the left anywhere on or above the awning. Every other floor end on Onett was judged right.
+- **The fix.** Before its downward cast the deadly test runs the game's wall cast just above the floor, from the edge offset inside the end out to the cast's point; a wall facing the floor there stops the walk, so the end is safe (`match_floor_end` in `game_access.c`, primers `cues.md`, "The match snapshot", and `gameplay-state.md`, "How far to the edge?"). `match_wall_onett.drive` now fails on a left ledge warning.
+- **For the play test:** on Onett's awning only the wall cue should sound on the left.

@@ -1400,6 +1400,10 @@ static bool match_cast_floor(
     return true;
 }
 
+/* How far above a floor's end the deadly test's wall cast runs: clear of
+ * the floor itself, low enough that a wall it meets would stop a walk. */
+static const float A11Y_END_WALL_LIFT = 2.0F;
+
 /* An end of the floor line's surface (A11yFloorEnd), the right one or the
  * left, and whether a fall from it is deadly: edge_offset past it, the
  * cast from just above its height down to the bottom blast zone. */
@@ -1443,6 +1447,25 @@ static void match_floor_end(
         }
     }
     float x = right ? end.x + edge_offset : end.x - edge_offset;
+    /* A floor may run into a wall without joining it, its end inside the
+     * stage, where the cast below meets nothing (Onett's awning reaches 1.5
+     * units into the Drugstore, whose inside has no floor). A wall facing
+     * the floor across its end stops the walk, so the end is no edge: the
+     * game's own wall cast, from edge_offset inside the end, on the floor's
+     * walkable side of such a wall, out to the cast's point. Leftwards it
+     * meets RightWall lines, rightwards LeftWall ones (match_wall). */
+    float inside = right ? end.x - edge_offset : end.x + edge_offset;
+    float wall_y = end.y + A11Y_END_WALL_LIFT;
+    Vec3 hit;
+    int wall = -1;
+    u32 flags;
+    Vec3 normal;
+    bool walled =
+        right ? mpCheckLeftWall(inside, wall_y, x, wall_y, &hit, &wall, &flags, &normal, -1, -1) :
+                mpCheckRightWall(inside, wall_y, x, wall_y, &hit, &wall, &flags, &normal, -1, -1);
+    if (walled && wall >= 0 && wall < line_count) {
+        return;
+    }
     int below;
     float y;
     out->deadly = !match_cast_floor(x, end.y + A11Y_CAST_LIFT, bottom, -1, &below, &y);

@@ -17,6 +17,12 @@ What changed in each release of Non-Visual Melee, newest first.
   or in the air, louder and nearer the middle the closer the wall is. Its
   switch, volume and preview follow the ceiling cue's.
 
+### Fixed
+
+- **Ledge warning on Onett.** It no longer sounds on the awning where you
+  start, whose left end runs into the Drugstore's wall: you cannot walk off
+  there.
+
 ## 0.3.0 (2026-12-07)
 
 Plays online with Melee-PC v0.4.2.
