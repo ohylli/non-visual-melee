@@ -1584,8 +1584,12 @@ void the_wall_cue_sounds_on_each_side_as_two_sounds() {
     f.cues.apply(f.engine);
     const int left = f.match_cues.wall_left_voice();
     const int right = f.match_cues.wall_right_voice();
+    /* The distances follow the settings' defaults, so tuning them by ear
+     * leaves the test standing. */
+    const float range = f.model.find("wall_cue.range")->default_value;
+    const float margin = f.model.find("wall_cue.release_margin")->default_value;
     /* Halfway into the range on the left. */
-    f.match_cues.tick(between_walls(15.0f, -1.0f));
+    f.match_cues.tick(between_walls(range / 2.0f, -1.0f));
     assert(f.engine.playing(left) && !f.engine.playing(right));
     assert(count_logged_starting("[a11y] cue wall left start pan -0.55 pitch 1.00 gain 0.65") == 1);
     /* Nearer: only its targets change. */
@@ -1597,15 +1601,15 @@ void the_wall_cue_sounds_on_each_side_as_two_sounds() {
     double r = 0.0;
     energy(out, 0.05, l, r);
     assert(l > r * 1.2);
-    /* Out of range: it stops. */
-    f.match_cues.tick(between_walls(40.0f, -1.0f));
+    /* Past the range and its release margin: it stops. */
+    f.match_cues.tick(between_walls(range + margin + 10.0f, -1.0f));
     assert(!f.engine.playing(left));
     assert(count_logged_starting("[a11y] cue wall left stop") == 1);
     render(f.engine, 0.1f);
     /* Between two walls at the range, both started on one tick, each fully
      * to its side: both sound at once, the right half its loop in, so the
      * two sides are two sounds rather than one in the middle. */
-    f.match_cues.tick(between_walls(30.0f, 30.0f));
+    f.match_cues.tick(between_walls(range, range));
     assert(f.engine.playing(left) && f.engine.playing(right));
     out = render(f.engine, 0.5f);
     energy(out, 0.05, l, r);
