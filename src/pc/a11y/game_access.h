@@ -1010,9 +1010,9 @@ typedef struct A11yFloorEnd {
     float x;
     float y;
     /* A fall from it would cross the bottom blast zone: no wall rises from
-     * it, and the game's own cast finds no floor straight down from just
-     * above it, the edge offset outwards. A platform's end over the main
-     * floor is not deadly. */
+     * it or faces the floor across it, and the game's own cast finds no
+     * floor straight down from just above it, the edge offset outwards. A
+     * platform's end over the main floor is not deadly. */
     bool deadly;
 } A11yFloorEnd;
 
@@ -1067,6 +1067,19 @@ typedef struct A11yAbove {
     float y;
 } A11yAbove;
 
+/* What one margin cast met (A11yWall.margin). */
+typedef struct A11yWallCast {
+    bool found;
+    /* The face of the wall it met (A11yWall.face), -1 when not found. */
+    int face;
+    /* Measured as A11yWall.distance is, 0 when not found. */
+    float distance;
+} A11yWallCast;
+
+/* The two margin casts' places in A11yWall.margin: below the collision
+ * box's bottom and above its top. */
+enum { A11Y_WALL_MARGIN_BELOW, A11Y_WALL_MARGIN_ABOVE, A11Y_WALL_MARGIN_CASTS };
+
 /* The nearest wall on one side of a fighter (A11yMatchState.wall_left and
  * wall_right). */
 typedef struct A11yWall {
@@ -1082,6 +1095,15 @@ typedef struct A11yWall {
     /* Where the cast met it. */
     float x;
     float y;
+    /* The wall's face: the run of lines of its line's kind joined end to
+     * end (mpLineGetPrev, mpLineGetNext), named by its lowest line id, so
+     * a face drawn in several lines is one wall. -1 when not found. */
+    int face;
+    /* The two margin casts, the search's wall margin below the collision
+     * box's bottom and above its top, out to the wall range
+     * (A11yMatchSearch): what keeps the wall the wall cue sounds as the box
+     * sways up and down past its end. */
+    A11yWallCast margin[A11Y_WALL_MARGIN_CASTS];
 } A11yWall;
 
 /* How far the snapshot's casts search, which the cues hand in
@@ -1094,8 +1116,12 @@ typedef struct A11yMatchSearch {
      * rise (A11yAbove.rise). */
     float above_height;
     /* How far from your collision box's sides the wall search goes
-     * (A11yWall.distance). */
+     * (A11yWall.distance): the wall cue's range and release margin. */
     float wall_range;
+    /* How far above the collision box's top and below its bottom the
+     * wall search's margin casts go (A11yWall.margin): the wall cue's
+     * release margin. 0 casts none. */
+    float wall_margin;
 } A11yMatchSearch;
 
 /* Opponents the snapshot keeps: the nearest one for now. */

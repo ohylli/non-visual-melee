@@ -1,7 +1,7 @@
 # The ceiling cue in the debug VS match on Yoshi's Island: Link (player 1)
 # against Mario (player 2), a human slot with no input. At player 1's start
 # a row of blocks lies straight above Link, 34 units above his feet, and the
-# ceiling cue starts at GO, a little under half. A short hop raises its
+# ceiling cue starts at GO, a little over half. A short hop raises its
 # gain as he rises towards the blocks: a pause in the hop stops it louder
 # than it started. A short hop, since a full jump bumps his head on the
 # blocks, which switches the turn blocks off for a few seconds, as an attack
@@ -17,7 +17,7 @@ press Start until "boot scene: state \d+ scene 2$"
 
 # At GO, under the blocks: the ceiling cue at their height.
 wait 'cue your position start ' 60
-wait 'cue ceiling start pan 0\.00 pitch 1\.00 gain 0\.4\d interval 0\.450$' 5
+wait 'cue ceiling start pan 0\.00 pitch 1\.00 gain 0\.5\d$' 5
 sleep 1
 
 # A short hop straight up, the jump button let go within the jump's
@@ -26,16 +26,16 @@ sleep 1
 press X 50
 sleep 0.2
 press Start
-wait 'cue ceiling stop pan 0\.00 pitch 1\.00 gain 0\.([5-9]\d) interval 0\.450$' 5
+wait 'cue ceiling stop pan 0\.00 pitch 1\.00 gain 0\.([6-9]\d)$' 5
 sleep 0.5
 press Start
-wait 'cue ceiling start pan 0\.00 pitch 1\.00 gain 0\.([5-9]\d) ' 5
+wait 'cue ceiling start pan 0\.00 pitch 1\.00 gain 0\.([6-9]\d)$' 5
 sleep 1.5
 
 # Landed again under the blocks: back at their height, which a pause
 # shows.
 press Start
-wait 'cue ceiling stop pan 0\.00 pitch 1\.00 gain 0\.4\d interval 0\.450$' 5
+wait 'cue ceiling stop pan 0\.00 pitch 1\.00 gain 0\.5\d$' 5
 sleep 0.5
 press Start
 wait 'cue ceiling start '

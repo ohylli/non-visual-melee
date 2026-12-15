@@ -131,7 +131,7 @@ void a_missing_file_is_written_with_defaults_and_descriptions() {
             "# Gap warning\n",
             "# Turns the gap warning on or off. On or off, default on.\ngap.on = on\n",
             "0 to 100%, default 100%.\ngap.volume = 100\n",
-            "1 to 8 times, default 1.5 times.\ngap.boost = 1.5\n",
+            "0.1 to 8 times, default 1.5 times.\ngap.boost = 1.5\n",
         })
     {
         assert(text.find(expected) != std::string::npos);

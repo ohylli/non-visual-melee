@@ -221,7 +221,8 @@ def above_counts(platform_starts, ceiling_starts):
             (re.compile(r"\[a11y\] cue ceiling start "), ceiling_starts),
             (re.compile(r"\[a11y\] cue ceiling stop "), max(ceiling_starts - 1, 0))]
 # The wall cue: on Onett the left one at GO and after each of two pauses,
-# sounding on through the drop to the street, never the right; on Princess
+# sounding on through the drop to the street, never the right, with no left
+# ledge warning at the awning's end in the Drugstore; on Princess
 # Peach's Castle the right one as Link nears the tower's step and after the
 # pause, with no right ledge warning there; in the ledge hang at most one
 # blip of the left one as Link falls past the stage's side, none while he
@@ -255,7 +256,8 @@ COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge"
          "match_above_battlefield": above_counts(3, 0),
          "match_ceiling_yoshis_island": above_counts(0, 3),
          "match_above_kongo_jungle": above_counts(2, 0),
-         "match_wall_onett": wall_counts("left", 3),
+         "match_wall_onett": wall_counts("left", 3)
+         + [(re.compile(r"\[a11y\] cue ledge left start "), 0)],
          "match_wall_peachs_castle": wall_counts("right", 2)
          + [(re.compile(r"\[a11y\] cue ledge right start "), 0)],
          "match_wall_ledge_hang": WALL_LEDGE_HANG,

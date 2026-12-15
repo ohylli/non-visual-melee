@@ -121,25 +121,25 @@ wait '"Preview ledge warning: Play, button\. Plays a short sample of the ledge w
 key Down
 wait '"Ledge warning distance, slider, 40 units\. Left and right to adjust\. How far from the edge the warning starts, in stage units\. Final Destination is about 170 wide\."$'
 key Down
-wait '"Platform cue, On, Left and right to change\. A quiet, slow knock while you stand on a platform you can drop through with a down press\."$'
+wait '"Platform cue, On, Left and right to change\. A quiet, hollow tone, like breath over a bottle, while you stand on a platform you can drop through with a down press\."$'
 key Down
 wait '"Platform cue volume, slider, 100%\. Left and right to adjust\. The loudness of the platform cue, under the cue volume\."$'
 key Down
 wait '"Preview platform cue: Play, button\. Plays a short sample of the platform cue, as it sounds in a match\."$'
 key Down
-wait '"Platform-above cue, On, Left and right to change\. A knock like the platform cue.s, higher, while a platform or other floor you could jump up through is straight above you, louder the nearer it is\."$'
+wait '"Platform-above cue, On, Left and right to change\. The platform cue.s tone, higher, while a platform or other floor you could jump up through is straight above you, louder the nearer it is\."$'
 key Down
 wait '"Platform-above cue volume, slider, 100%\. Left and right to adjust\. The loudness of the platform-above cue, under the cue volume\."$'
 key Down
 wait '"Preview platform-above cue: Play, button\. Plays a short sample of the platform-above cue, as it sounds in a match\."$'
 key Down
-wait '"Ceiling cue, On, Left and right to change\. A dull thud while solid stage that would stop a jump is straight above you, louder the nearer it is\."$'
+wait '"Ceiling cue, On, Left and right to change\. A deep rumble while solid stage that would stop a jump is straight above you, louder the nearer it is\."$'
 key Down
 wait '"Ceiling cue volume, slider, 100%\. Left and right to adjust\. The loudness of the ceiling cue, under the cue volume\."$'
 key Down
 wait '"Preview ceiling cue: Play, button\. Plays a short sample of the ceiling cue, as it sounds in a match\."$'
 key Down
-wait '"Wall cue, On, Left and right to change\. A knock on the left or right while a wall is beside you, on the ground or in the air, louder and closer to the centre the nearer it is\."$'
+wait '"Wall cue, On, Left and right to change\. A steady hiss on the left or right while a wall is beside you, on the ground or in the air, louder and closer to the centre the nearer it is\."$'
 key Down
 wait '"Wall cue volume, slider, 100%\. Left and right to adjust\. The loudness of the wall cue, under the cue volume\."$'
 key Down

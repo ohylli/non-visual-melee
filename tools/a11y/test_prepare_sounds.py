@@ -108,9 +108,34 @@ def flac_at_22050(folder):
     check("or longer at its own pitch;" in out, f"flac: {out}")
 
 
+def loop_at_44100(folder):
+    """A loop of whole periods at 44.1 kHz: 48 kHz, as long, untrimmed, its
+    peak at PEAK, and its seam, last sample to first, no bigger a step than
+    the steps inside it."""
+    rate = 44100
+    original = os.path.join(folder, "loop.wav")
+    # 1 s of 441 Hz: a whole count of periods, so it loops.
+    samples = tone(rate, 1.0, 441, 0.5)
+    soundfile.write(original, samples, rate, subtype="FLOAT")
+    code, out, err = run(original, "loop", "--out-dir", folder, "--loop")
+    check(code == 0, f"loop: exit {code}, {err}")
+    sound, out_rate = soundfile.read(os.path.join(folder, "loop.wav"))
+    check(out_rate == 48000 and len(sound) == 48000, f"loop: {len(sound)} frames at {out_rate}")
+    check(abs(np.max(np.abs(sound)) - prepare_sounds.PEAK) < 0.001,
+          f"loop: peak {np.max(np.abs(sound)):.4f}")
+    steps = np.abs(np.diff(sound))
+    seam = abs(sound[0] - sound[-1])
+    check(seam <= steps.max() + 1e-3, f"loop: seam {seam:.4f}, largest step {steps.max():.4f}")
+    check(abs(frequency(sound, 48000) - 441) < 2, f"loop: {frequency(sound, 48000):.1f} Hz")
+    check("a loop of 1.000 s (48000 frames), played with no lead-in" in out, f"loop: {out}")
+    code, _, err = run(original, "x", "--out-dir", folder, "--loop", "--lowest-pitch", "1")
+    check(code == 2 and "a loop has no pace" in err, f"loop pitch: {code} {err}")
+
+
 def refusals(folder):
-    """A missing original, one that is no sound, one of silence alone and a
-    name with a path in it are refused with a clear message."""
+    """A missing original, one that is no sound, one of silence alone, a loop
+    shorter than a frame at 48 kHz and a name with a path in it are refused
+    with a clear message."""
     missing = os.path.join(folder, "missing.wav")
     code, _, err = run(missing, "x", "--out-dir", folder)
     check(code == 2 and f"no such file: {missing}" in err, f"missing: {code} {err}")
@@ -123,6 +148,10 @@ def refusals(folder):
     soundfile.write(silent, np.zeros(4800), 48000)
     code, _, err = run(silent, "x", "--out-dir", folder)
     check(code == 2 and "it holds only silence" in err, f"silent: {code} {err}")
+    blip = os.path.join(folder, "blip.wav")
+    soundfile.write(blip, np.full(1, 0.5), 192000)
+    code, _, err = run(blip, "x", "--out-dir", folder, "--loop")
+    check(code == 2 and "it is too short to loop" in err, f"short loop: {code} {err}")
     code, _, err = run(silent, "../x", "--out-dir", folder)
     check(code == 2 and "the name must be" in err, f"name: {code} {err}")
     check(not os.path.exists(os.path.join(folder, "x.wav")), "a refusal wrote a file")
@@ -132,6 +161,7 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         stereo_at_44100(folder)
         flac_at_22050(folder)
+        loop_at_44100(folder)
         refusals(folder)
     if failures:
         for failure in failures:

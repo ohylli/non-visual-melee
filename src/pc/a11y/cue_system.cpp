@@ -138,6 +138,10 @@ std::unique_ptr<CueSystem> CueSystem::open(
     MatchCueSounds sounds;
     sounds.item_appearance = load_sound(cue_sound_folder() + "item_appearance.wav");
     sounds.item_position = load_sound(cue_sound_folder() + "item_position.wav");
+    sounds.platform = load_loop(cue_sound_folder() + "platform_cue.wav");
+    sounds.platform_above = load_loop(cue_sound_folder() + "platform_above_cue.wav");
+    sounds.ceiling = load_loop(cue_sound_folder() + "ceiling_cue.wav");
+    sounds.wall = load_loop(cue_sound_folder() + "wall_cue.wav");
     system->m_match_cues =
         std::make_unique<MatchCues>(*system->m_cue_settings, *system->m_engine, std::move(sounds));
     ValueGroup sfx_group =

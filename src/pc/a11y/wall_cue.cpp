@@ -1,6 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "wall_cue.hpp"
-#include "cue_preview.hpp"
 #include "ledge_warning.hpp"
 #include "match_state.hpp"
 #include <algorithm>
@@ -11,53 +10,77 @@ namespace {
 /* A voice for a wall the given distance from your collision box's side on
  * one side (-1 left, 1 right), or none beyond the range. */
 std::optional<VoiceTargets> wall_side(float distance, int side, const WallMapping& mapping) {
-    return beside_targets(
-        distance, side, mapping.range, mapping.pan_floor, mapping.level_floor, mapping.interval);
+    return beside_targets(distance, side, mapping.range, mapping.pan_floor, mapping.level_floor);
 }
 
-/* How many pulses the preview plays on each side. */
-int preview_side_pulses(const WallMapping& mapping) {
-    return std::max(2, preview_pulses(mapping.interval) / 2);
+/* One side this tick: a wall the box's casts meet within the range sounds;
+ * once sounding, the same face met by the box's casts keeps it out to the
+ * release margin past the range, never another wall there. A margin cast
+ * beyond the collision box's top or bottom counts only for the face sounded
+ * last tick or the box's wall's when that counts, never starting the hiss
+ * alone. The nearest of those decides, at the range's pan and level at
+ * most. sounding, the face sounded for, is updated to match. */
+std::optional<VoiceTargets> held_side(
+    const A11yWall& wall, int side, const WallMapping& mapping, std::optional<int>& sounding) {
+    const float release = mapping.release();
+    const bool box_counts = wall.found && (wall.distance <= mapping.range ||
+                                              (sounding == wall.face && wall.distance <= release));
+    std::optional<int> face;
+    float distance = 0.0f; /* the face's, once there is one */
+    if (box_counts) {
+        face = wall.face;
+        distance = wall.distance;
+    }
+    const auto keeps = [&](int cast_face) {
+        return sounding == cast_face || (box_counts && cast_face == wall.face);
+    };
+    for (const A11yWallCast& cast : wall.margin) {
+        if (cast.found && keeps(cast.face) && cast.distance <= release &&
+            (!face.has_value() || cast.distance < distance))
+        {
+            distance = cast.distance;
+            face = cast.face;
+        }
+    }
+    sounding = face;
+    if (!face.has_value()) {
+        return std::nullopt;
+    }
+    return wall_side(std::min(distance, mapping.range), side, mapping);
 }
 
 }  // namespace
 
-WallTargets wall_cue(const A11yMatchState& match, const WallMapping& mapping) {
+void WallCue::forget() {
+    m_left.reset();
+    m_right.reset();
+}
+
+WallTargets WallCue::tick(const A11yMatchState& match, const WallMapping& mapping) {
     /* Hanging from a ledge the stage's side is always beside you, and the
      * gap warning says what matters there. */
     if (!you_in_play(match) || match.you.on_ledge) {
+        forget();
         return WallTargets{};
     }
     WallTargets targets;
-    if (match.wall_left.found) {
-        targets.left = wall_side(match.wall_left.distance, -1, mapping);
-    }
-    if (match.wall_right.found) {
-        targets.right = wall_side(match.wall_right.distance, 1, mapping);
-    }
+    targets.left = held_side(match.wall_left, -1, mapping, m_left);
+    targets.right = held_side(match.wall_right, 1, mapping, m_right);
     return targets;
 }
 
 std::optional<WallTargets> wall_cue_preview(double seconds, const WallMapping& mapping) {
-    const int pulses = preview_side_pulses(mapping);
-    const double interval = mapping.interval;
-    const double side = pulses_seconds(mapping.interval, pulses);
-    const double right_from = (pulses + 1) * interval;
-    if (seconds >= right_from + side) {
+    const double right_from = kWallPreviewSide + kWallPreviewPause;
+    if (seconds >= right_from + kWallPreviewSide) {
         return std::nullopt;
     }
-    /* From the range on a side's first pulse to the wall on its last, a
-     * step a pulse: each pulse's place holds until the next, so a side
-     * starts at the range whichever frame first finds it. */
+    /* From the range at a side's start to touching, then held there. */
     const auto nearing = [&](double into) {
-        /* A hair over, so a pulse's own moment, summed in doubles, counts
-         * as its own. */
-        const int pulse = std::clamp(static_cast<int>(into / interval + 1e-6), 0, pulses - 1);
-        const float share = static_cast<float>(pulse) / static_cast<float>(pulses - 1);
-        return mapping.range * (1.0f - share);
+        const double share = std::clamp(into / kWallPreviewNearing, 0.0, 1.0);
+        return mapping.range * static_cast<float>(1.0 - share);
     };
     WallTargets targets;
-    if (seconds < side) {
+    if (seconds < kWallPreviewSide) {
         targets.left = wall_side(nearing(seconds), -1, mapping);
     } else if (seconds >= right_from) {
         targets.right = wall_side(nearing(seconds - right_from), 1, mapping);

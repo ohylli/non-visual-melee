@@ -20,7 +20,7 @@ press Start until "boot scene: state \d+ scene 2$"
 # At GO, under the top platform: your cue, then the platform-above cue at
 # about a quarter.
 wait 'cue your position start pan 0\.00 pitch 0\.93 ' 60
-wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.2\d interval 0\.600$' 5
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.2\d$' 5
 sleep 1
 
 # A jump left onto the left platform: once he has risen through it,
@@ -35,15 +35,15 @@ sleep 1
 # nearly full.
 press Down 100
 wait 'cue platform stop ' 2
-wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.9\d interval 0\.600$' 2
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.9\d$' 2
 sleep 1.5
 
 # Landed on the main floor: a pause stops it at the platform's height,
 # 27.2 up, about two thirds.
 press Start
 wait 'cue your position stop pan -0\.\d+ pitch 0\.93 '
-wait 'cue platform above stop pan 0\.00 pitch 1\.00 gain 0\.6\d interval 0\.600$' 2
+wait 'cue platform above stop pan 0\.00 pitch 1\.00 gain 0\.6\d$' 2
 sleep 0.5
 press Start
-wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.6\d '
+wait 'cue platform above start pan 0\.00 pitch 1\.00 gain 0\.6\d$'
 sleep 1

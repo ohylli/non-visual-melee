@@ -7,10 +7,8 @@
 # drops him through the awning to the street, where the same wall rises
 # from the floor beside him: the cue sounds on without a break, which
 # run_level.py checks by its counts, and a pause on the street shows it.
-# The awning's left end runs into the Drugstore, and the ledge warning
-# takes it for deadly (nothing below it inside the building), so it sounds
-# beside the wall cue on the awning: the ledge warning's, left for its own
-# issue.
+# The awning's left end runs 1.5 units into the Drugstore, where nothing
+# lies below it; the wall between keeps the ledge warning silent.
 # Run from Git Bash with the debug match switches (9 is Onett), cues on:
 #   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=9 \
 #     MELEE_A11Y_CUES=1 python tools/a11y/drive.py tools/a11y/match_wall_onett.drive
@@ -19,11 +17,12 @@
 wait "state 0 scene 0$"
 press Start until "boot scene: state \d+ scene 2$"
 
-# At GO, on the awning: the wall on the left, a little over a third into
+# At GO, on the awning: the wall on the left, a little under a fifth into
 # the range.
 wait 'cue your position start ' 60
-wait 'cue wall left start pan -0\.4\d pitch 1\.00 gain 0\.7\d interval 0\.300$' 5
+wait 'cue wall left start pan -0\.2\d pitch 1\.00 gain 0\.8\d$' 5
 absent 'cue wall right'
+absent 'cue ledge left'
 sleep 1
 
 # A Left press: nearer the wall, louder and nearer the centre.
@@ -31,7 +30,7 @@ press Left 100
 sleep 0.8
 press Start
 wait 'cue your position stop pan -0\.\d+ pitch 0\.9\d '
-wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00) interval 0\.300$' 2
+wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00)$' 2
 sleep 0.5
 press Start
 wait 'cue wall left start '
@@ -45,7 +44,7 @@ wait 'cue platform stop ' 2
 sleep 1.5
 press Start
 wait 'cue your position stop pan -0\.\d+ pitch 0\.8\d '
-wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00) interval 0\.300$' 2
+wait 'cue wall left stop pan -0\.[0-3]\d pitch 1\.00 gain (0\.[89]\d|1\.00)$' 2
 sleep 0.5
 press Start
 wait 'cue wall left start '

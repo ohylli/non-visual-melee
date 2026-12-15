@@ -7,6 +7,7 @@
 """Prepare a cue's sound file from an original recording.
 
   uv run tools/a11y/prepare_sounds.py ORIGINAL NAME [--lowest-pitch OCTAVES]
+  uv run tools/a11y/prepare_sounds.py ORIGINAL NAME --loop
 
 Reads ORIGINAL (WAV or FLAC, any rate, any channel count) and writes
 resources/a11y/NAME.wav, mono, 48 kHz, 16-bit, as the cue engine plays it:
@@ -24,6 +25,13 @@ resources/a11y/NAME.wav, mono, 48 kHz, 16-bit, as the cue engine plays it:
 No lead-in is added: the engine puts its own silence before the sound
 (kLeadInSeconds in src/pc/a11y/cue_sounds.hpp), so the file starts at its
 first sound.
+
+--loop prepares a looped voice's sound instead, an original that already
+loops without a seam, its end running on into its start: the channels
+averaged and the peak normalized as above, but nothing trimmed or faded,
+and the resampling wraps around the end, so the seam stays seamless at
+48 kHz. The engine plays such a file with no lead-in (load_loop in
+cue_sounds.hpp).
 
 The report gives the result's length, with and without the engine's
 lead-in, and the fastest pace at which a pulse plays whole: the length with
@@ -74,16 +82,23 @@ class Refused(Exception):
     """An input the script will not prepare, with the reason."""
 
 
-def resample(samples, rate, to_rate):
+def resample(samples, rate, to_rate, loop=False):
     """Mono samples at rate as samples at to_rate: a windowed sinc, low-passed
-    below the lower rate's Nyquist frequency."""
+    below the lower rate's Nyquist frequency. A loop is taken as repeating,
+    so the filter reaches around its ends, and is stretched to a whole count
+    of frames."""
     if rate == to_rate or len(samples) == 0:
         return samples.astype(np.float64)
-    ratio = to_rate / rate
+    count = int(round(len(samples) * to_rate / rate))
+    ratio = count / len(samples) if loop else to_rate / rate
     cutoff = RESAMPLE_CUTOFF * min(1.0, ratio)  # of the input's Nyquist
     half = int(math.ceil(RESAMPLE_ZERO_CROSSINGS / cutoff))
-    padded = np.concatenate([np.zeros(half), samples.astype(np.float64), np.zeros(half + 1)])
-    count = int(round(len(samples) * ratio))
+    samples = samples.astype(np.float64)
+    if loop:
+        wrapped = np.tile(samples, half // len(samples) + 2)
+        padded = np.concatenate([wrapped[len(wrapped) - half:], samples, wrapped[:half + 1]])
+    else:
+        padded = np.concatenate([np.zeros(half), samples, np.zeros(half + 1)])
     out = np.empty(count)
     offsets = np.arange(-half + 1, half + 1)
     beta_norm = np.i0(RESAMPLE_KAISER_BETA)
@@ -100,15 +115,24 @@ def resample(samples, rate, to_rate):
     return out
 
 
-def prepare(samples, rate):
-    """The prepared sound and what was trimmed: (sound, seconds trimmed at
-    the start, seconds trimmed at the end), at RATE."""
+def mono_at_rate(samples, rate, loop=False):
+    """The channels averaged and resampled to RATE, with its peak; refused if
+    only silence, or as a loop, shorter than a frame at RATE."""
     if samples.ndim > 1:
         samples = samples.mean(axis=1)
-    sound = resample(samples, rate, RATE)
+    if loop and round(len(samples) * RATE / rate) < 1:
+        raise Refused("it is too short to loop")
+    sound = resample(samples, rate, RATE, loop=loop)
     peak = float(np.max(np.abs(sound))) if len(sound) else 0.0
     if peak == 0.0:
         raise Refused("it holds only silence")
+    return sound, peak
+
+
+def prepare(samples, rate):
+    """The prepared sound and what was trimmed: (sound, seconds trimmed at
+    the start, seconds trimmed at the end), at RATE."""
+    sound, peak = mono_at_rate(samples, rate)
     threshold = peak * 10.0 ** (TRIM_BELOW_PEAK_DB / 20.0)
     loud = np.nonzero(np.abs(sound) >= threshold)[0]
     first, last = int(loud[0]), int(loud[-1])
@@ -122,6 +146,21 @@ def prepare(samples, rate):
         sound[-fade:] *= 0.5 + 0.5 * np.cos(np.pi * steps)
     sound *= PEAK / float(np.max(np.abs(sound)))
     return sound, trimmed_start, trimmed_end
+
+
+def prepare_loop(samples, rate):
+    """The prepared loop at RATE: nothing trimmed or faded, so its end still
+    runs on into its start."""
+    sound, peak = mono_at_rate(samples, rate, loop=True)
+    return sound * (PEAK / peak)
+
+
+def report_loop(path, sound):
+    """The line the script prints about a loop it wrote."""
+    return [
+        f"Wrote {path}: mono, {RATE} Hz, a loop of {len(sound) / RATE:.3f} s "
+        f"({len(sound)} frames), played with no lead-in.",
+    ]
 
 
 def report(path, sound, trimmed_start, trimmed_end, octaves_down):
@@ -151,6 +190,8 @@ def main(argv=None):
     parser.add_argument("name", help="the output's name, written as resources/a11y/NAME.wav")
     parser.add_argument("--lowest-pitch", type=float, default=0.0, metavar="OCTAVES",
                         help="the cue's lowest pitch in octaves down, for the report (default 0)")
+    parser.add_argument("--loop", action="store_true",
+                        help="a looped voice's sound: no trim, no fade, resampled as a loop")
     parser.add_argument("--out-dir", default=DEFAULT_OUT_DIR,
                         help="where to write NAME.wav (default resources/a11y)")
     args = parser.parse_args(argv)
@@ -159,6 +200,8 @@ def main(argv=None):
         parser.error(f"the name must be letters, digits, _ and - alone: {args.name}")
     if args.lowest_pitch < 0:
         parser.error("--lowest-pitch is in octaves down, 0 or more")
+    if args.loop and args.lowest_pitch != 0:
+        parser.error("--lowest-pitch is for a pulse's report; a loop has no pace")
     if not os.path.isfile(args.original):
         parser.error(f"no such file: {args.original}")
     try:
@@ -166,14 +209,21 @@ def main(argv=None):
     except RuntimeError as error:
         parser.error(f"cannot read {args.original}: {error}")
     try:
-        sound, trimmed_start, trimmed_end = prepare(samples, rate)
+        if args.loop:
+            sound = prepare_loop(samples, rate)
+        else:
+            sound, trimmed_start, trimmed_end = prepare(samples, rate)
     except Refused as why:
         parser.error(f"{args.original}: {why}")
     os.makedirs(args.out_dir, exist_ok=True)
     path = os.path.join(args.out_dir, name + ".wav")
     soundfile.write(path, sound, RATE, subtype="PCM_16")
     shown = os.path.relpath(path, ROOT) if path.startswith(ROOT) else path
-    for line in report(shown, sound, trimmed_start, trimmed_end, args.lowest_pitch):
+    if args.loop:
+        lines = report_loop(shown, sound)
+    else:
+        lines = report(shown, sound, trimmed_start, trimmed_end, args.lowest_pitch)
+    for line in lines:
         print(line)
     return 0
 

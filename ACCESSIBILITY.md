@@ -140,23 +140,24 @@ settings.
   floor below you that has a lethal gap past it, louder and nearer the middle
   as you get closer to it. An edge with more floor below it, such as a
   platform's, gives no warning.
-- **Platform cue.** A quiet, slow knock in the middle while you stand on a
-  platform you can drop through with a down press. It stops as you leave
-  the platform, by dropping through it or jumping off.
-- **Platform-above cue.** The platform cue's knock, higher, while a
+- **Platform cue.** A quiet, hollow tone in the middle, like breath over a
+  bottle, while you stand on a platform you can drop through with a down
+  press. It stops as you leave the platform, by dropping through it or
+  jumping off.
+- **Platform-above cue.** The platform cue's tone, higher, while a
   platform or other floor you could jump up through and land on is straight
   above you, louder the nearer it is.
-- **Ceiling cue.** A dull thud while solid stage that would stop a jump is
+- **Ceiling cue.** A deep rumble while solid stage that would stop a jump is
   straight above you, louder the nearer it is, such as the blocks above you
   at the start on Yoshi's Island or the stage's underside as you recover
   from below it. Only the nearest thing above you counts, so you hear one
   of the two above cues at a time, never both.
-- **Wall cue.** A dry knock on the side of a wall beside you, on the ground
+- **Wall cue.** A steady hiss on the side of a wall beside you, on the ground
   or in the air, louder and nearer the middle as you get closer to it, such
   as the Drugstore's wall beside you at the start on Onett, a step of the
   tower on Princess Peach's Castle, or the stage's side as you recover
   below it. At a step up, where the floor meets a wall rising from it, you
-  hear the knock and no ledge warning. While you hang from a ledge it
+  hear the hiss and no ledge warning. While you hang from a ledge it
   stays silent.
 - **Item appearance cue.** A sound where each item appears, from you by
   default: panned to the side it is on and higher in pitch when it is

@@ -4,7 +4,7 @@
  * issues/01-above-and-beside-you.md): standing on a side platform, on the
  * main floor, in the air above a platform, dropping through one, on a bare
  * floor with no platform flag, and silent while paused, before GO, while
- * knocked out and outside a match; the mapping's pace and level, and the
+ * knocked out and outside a match; the mapping's level, and the
  * preview's moments. */
 #include "platform_cue.hpp"
 #include "cue_preview.hpp"
@@ -58,21 +58,20 @@ bool near(float a, float b) {
     return std::fabs(a - b) < 1e-4f;
 }
 
-void a_platform_underfoot_sounds_centred_at_its_pace_and_level() {
+void a_platform_underfoot_sounds_centred_at_its_level() {
     assert(a11y::on_platform(on_the_platform()));
     auto targets = a11y::platform_cue(on_the_platform(), PlatformMapping{});
     assert(targets.has_value());
     const PlatformMapping defaults;
     assert(targets->pan == 0.0f && targets->pitch == 1.0f);
-    assert(targets->gain == defaults.level && targets->interval == defaults.interval);
-    /* The mapping's own pace and level, the same wherever on the
-     * platform. */
-    const PlatformMapping tuned{1.5f, 0.3f};
+    assert(targets->gain == defaults.level);
+    /* The mapping's own level, the same wherever on the platform. */
+    const PlatformMapping tuned{0.3f};
     A11yMatchState end = on_the_platform();
     end.you.x = -57.0f;
     auto at_end = a11y::platform_cue(end, tuned);
     assert(at_end.has_value() && at_end->pan == 0.0f);
-    assert(near(at_end->interval, 1.5f) && near(at_end->gain, 0.3f));
+    assert(near(at_end->gain, 0.3f));
 }
 
 void solid_floor_is_silent() {
@@ -121,34 +120,26 @@ void silent_while_paused_before_go_out_and_outside_a_match() {
     assert(a11y::platform_cue(held, PlatformMapping{}).has_value());
 }
 
-void the_preview_pulses_at_its_pace_and_level() {
-    const PlatformMapping mapping{0.5f, 0.4f};
-    const int pulses = a11y::preview_pulses(mapping.interval);
-    assert(pulses >= 2);
-    const double end = a11y::pulses_seconds(mapping.interval, pulses);
-    for (double seconds : {0.0, 0.3, end - 0.01}) {
+void the_preview_plays_at_its_level() {
+    const PlatformMapping mapping{0.4f};
+    for (double seconds : {0.0, 0.3, a11y::kPreviewSeconds - 0.01}) {
         auto targets = a11y::platform_cue_preview(seconds, mapping);
         assert(targets.has_value());
         assert(targets->pan == 0.0f && targets->pitch == 1.0f);
-        assert(near(targets->gain, 0.4f) && near(targets->interval, 0.5f));
+        assert(near(targets->gain, 0.4f));
     }
-    assert(!a11y::platform_cue_preview(end, mapping).has_value());
+    assert(!a11y::platform_cue_preview(a11y::kPreviewSeconds, mapping).has_value());
     assert(!a11y::platform_cue_preview(a11y::kPreviewSeconds + 1.0, mapping).has_value());
-    /* At its default pace, at least two pulses, ending by about two
-     * seconds. */
-    const PlatformMapping defaults;
-    assert(a11y::platform_cue_preview(defaults.interval, defaults).has_value());
-    assert(!a11y::platform_cue_preview(a11y::kPreviewSeconds + 0.5, defaults).has_value());
 }
 
 }  // namespace
 
 int main() {
-    a_platform_underfoot_sounds_centred_at_its_pace_and_level();
+    a_platform_underfoot_sounds_centred_at_its_level();
     solid_floor_is_silent();
     the_air_is_silent();
     silent_while_paused_before_go_out_and_outside_a_match();
-    the_preview_pulses_at_its_pace_and_level();
+    the_preview_plays_at_its_level();
     std::cout << "platform_cue: all tests passed\n";
     return 0;
 }

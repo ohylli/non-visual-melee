@@ -45,9 +45,9 @@ struct LedgeMapping {
  * given distance away, none beyond `range`. Pan fully to that side at the
  * range, towards the centre down to `pan_floor` at no distance; gain from
  * `level_floor` at the range to full at no distance; both linear. At the
- * given pace and the cue's own pitch. */
+ * cue's own pitch; a pulsed cue sets its own pace. */
 std::optional<VoiceTargets> beside_targets(
-    float distance, int side, float range, float pan_floor, float level_floor, float interval);
+    float distance, int side, float range, float pan_floor, float level_floor);
 
 /* The ledge warning's two voices this tick, each none while silent. */
 struct LedgeTargets {

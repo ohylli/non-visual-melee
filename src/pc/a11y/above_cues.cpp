@@ -7,11 +7,10 @@
 namespace a11y {
 namespace {
 
-/* Centred, at the cue's own pitch and pace, at a gain. */
-VoiceTargets above_targets(float gain, const AboveCueMapping& mapping) {
+/* Centred, at the cue's own pitch, at a gain. */
+VoiceTargets above_targets(float gain) {
     VoiceTargets targets;
     targets.gain = gain;
-    targets.interval = mapping.interval;
     return targets;
 }
 
@@ -57,7 +56,7 @@ AboveTargets AboveCues::tick(const A11yMatchState& match, const AboveMapping& ma
     if (cue != nullptr && height <= cue->range) {
         /* Found: it takes over at once, ending any hold of the other. */
         m_last = found;
-        m_last_targets = above_targets(above_gain(height, *cue), *cue);
+        m_last_targets = above_targets(above_gain(height, *cue));
         m_hold = mapping.hold_ticks;
     } else if (m_last != Kind::none && m_hold > 0) {
         m_hold--;
@@ -71,15 +70,13 @@ AboveTargets AboveCues::tick(const A11yMatchState& match, const AboveMapping& ma
 }
 
 std::optional<VoiceTargets> above_cue_preview(double seconds, const AboveCueMapping& mapping) {
-    const int pulses = preview_pulses(mapping.interval);
-    if (seconds >= pulses_seconds(mapping.interval, pulses)) {
+    if (seconds >= kPreviewSeconds) {
         return std::nullopt;
     }
-    /* From the range on the first pulse to right above on the last. */
-    const double last = (pulses - 1) * static_cast<double>(mapping.interval);
-    const double share = last > 0.0 ? std::clamp(seconds / last, 0.0, 1.0) : 1.0;
+    /* From the range at the start to right above, then held there. */
+    const double share = std::clamp(seconds / kAbovePreviewRise, 0.0, 1.0);
     const float height = mapping.range * static_cast<float>(1.0 - share);
-    return above_targets(above_gain(height, mapping), mapping);
+    return above_targets(above_gain(height, mapping));
 }
 
 }  // namespace a11y
