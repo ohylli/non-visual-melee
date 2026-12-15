@@ -25,7 +25,7 @@ namespace a11y {
 struct WallMapping {
     /* World units from your collision box's side at which a wall's voice
      * starts. Onett's Drugstore wall is about 11 from player 1's start. */
-    float range = 30.0f;
+    float range = 60.0f;
     /* Pan at the wall itself, short of the centre. */
     float pan_floor = 0.1f;
     /* Gain at the range, so the start is heard rather than a fade from

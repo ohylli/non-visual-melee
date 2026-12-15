@@ -19,10 +19,10 @@
 wait "state 0 scene 0$"
 press Start until "boot scene: state \d+ scene 2$"
 
-# At GO, on the awning: the wall on the left, a little over a third into
+# At GO, on the awning: the wall on the left, a little under a fifth into
 # the range.
 wait 'cue your position start ' 60
-wait 'cue wall left start pan -0\.4\d pitch 1\.00 gain 0\.7\d$' 5
+wait 'cue wall left start pan -0\.2\d pitch 1\.00 gain 0\.8\d$' 5
 absent 'cue wall right'
 sleep 1
 

@@ -42,11 +42,11 @@ constexpr float kLedgeBoost = 1.6f;
  * above it, its level keeping it under; the platform-above cue's about 2 dB
  * above, its level floor lowering it further from you; the ceiling cue's
  * low rumble lifted level with it; the wall cue's hiss, about 6 dB above at
- * a boost of 1, lowered level with it. */
+ * a boost of 1, lowered below it by ear. */
 constexpr float kPlatformBoost = 1.0f;
 constexpr float kPlatformAboveBoost = 1.0f;
 constexpr float kCeilingBoost = 2.3f;
-constexpr float kWallBoost = 0.5f;
+constexpr float kWallBoost = 0.3f;
 /* A prepared file peaks just under full scale (prepare_sounds.py): the
  * appearance sound lifted as tuned by ear beside the others, the item's
  * position cue not yet. */
