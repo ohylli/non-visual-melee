@@ -19,9 +19,9 @@ What changed in each release of Non-Visual Melee, newest first.
 
 ### Fixed
 
-- **Ledge warning on Onett.** It no longer sounds on the awning where you
-  start, whose left end runs into the Drugstore's wall: you cannot walk off
-  there.
+- **Ledge warning on Onett.** It no longer sounds on the awning by the
+  Drugstore, whose left end runs into the Drugstore's wall: you cannot walk
+  off there.
 
 ## 0.3.0 (2026-12-07)
 

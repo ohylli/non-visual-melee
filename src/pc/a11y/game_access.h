@@ -1010,9 +1010,9 @@ typedef struct A11yFloorEnd {
     float x;
     float y;
     /* A fall from it would cross the bottom blast zone: no wall rises from
-     * it, and the game's own cast finds no floor straight down from just
-     * above it, the edge offset outwards. A platform's end over the main
-     * floor is not deadly. */
+     * it or faces the floor across it, and the game's own cast finds no
+     * floor straight down from just above it, the edge offset outwards. A
+     * platform's end over the main floor is not deadly. */
     bool deadly;
 } A11yFloorEnd;
 
