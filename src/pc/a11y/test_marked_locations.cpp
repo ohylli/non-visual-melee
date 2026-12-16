@@ -39,6 +39,60 @@ void battlefield_lines() {
     }
 }
 
+/* Pokémon Stadium by its ground and by its tile, the same entry. */
+void stadium_by_ground_and_tile() {
+    const a11y::MarkedStage* by_ground = a11y::marked_stage(A11Y_Gr_Kind_PStadium);
+    const a11y::MarkedStage* by_tile = a11y::marked_stage(A11Y_St_Kind_PStadium);
+    assert(by_ground != nullptr && by_ground == by_tile);
+    assert(by_ground->ground == A11Y_Gr_Kind_PStadium && by_ground->stage == A11Y_St_Kind_PStadium);
+}
+
+/* Pokémon Stadium's neutral form: the main floor five lines, the end pieces
+ * the transformed forms keep included, and two platforms. */
+void stadium_lines() {
+    const a11y::MarkedStage& stage = *a11y::marked_stage(A11Y_Gr_Kind_PStadium);
+    assert(stage.locations.size() == 3);
+    for (int line : {51, 52, 34, 53, 54}) {
+        assert(name_at(stage, line) == "main");
+    }
+    assert(name_at(stage, 35) == "left");
+    assert(name_at(stage, 36) == "right");
+    for (int line : {-1, 0, 33, 37, 50, 55, 135}) {
+        assert(stage.location_of(line) == -1);
+    }
+}
+
+/* Pokémon Stadium's marks stand while its neutral layout does: waiting
+ * neutral, and through a transformation's loading and preview, until the
+ * layout sinks; not while it sinks, the new form stands or the neutral
+ * layout rises again; again once it has risen. Every other stage's
+ * always stand. */
+void stadium_marks_stand() {
+    constexpr A11yGround kStadium = A11Y_Gr_Kind_PStadium;
+    constexpr int kNeutral = 5;
+    constexpr int kRock = 6;
+    /* Neutral waiting, then a transformation to rock: loading, preview,
+     * sinking, rising, tidying, rock waiting. */
+    assert(a11y::marks_stand(kStadium, kNeutral, 0));
+    assert(a11y::marks_stand(kStadium, kRock, 1));
+    assert(a11y::marks_stand(kStadium, kRock, 2));
+    assert(a11y::marks_stand(kStadium, kRock, 3));
+    assert(!a11y::marks_stand(kStadium, kRock, 4));
+    assert(!a11y::marks_stand(kStadium, kRock, 5));
+    assert(!a11y::marks_stand(kStadium, kRock, 6));
+    assert(!a11y::marks_stand(kStadium, kRock, 0));
+    /* The return: preview, rock sinking, neutral rising, tidying. */
+    assert(!a11y::marks_stand(kStadium, kNeutral, 2));
+    assert(!a11y::marks_stand(kStadium, kNeutral, 3));
+    assert(!a11y::marks_stand(kStadium, kNeutral, 4));
+    assert(!a11y::marks_stand(kStadium, kNeutral, 5));
+    assert(a11y::marks_stand(kStadium, kNeutral, 6));
+    /* Other stages, and a stadium with no part 2 read. */
+    assert(a11y::marks_stand(A11Y_Gr_Kind_Battle, kRock, 4));
+    assert(a11y::marks_stand(A11Y_Gr_Kind_Battle, -1, -1));
+    assert(a11y::marks_stand(kStadium, -1, -1));
+}
+
 /* Unmarked stages, and none, by either key. */
 void unmarked() {
     assert(a11y::marked_stage(A11Y_Gr_Kind_Last) == nullptr);
@@ -72,6 +126,9 @@ void every_stage() {
 int main() {
     battlefield_by_ground_and_tile();
     battlefield_lines();
+    stadium_by_ground_and_tile();
+    stadium_lines();
+    stadium_marks_stand();
     unmarked();
     every_stage();
     std::cout << "marked_locations: all tests passed\n";

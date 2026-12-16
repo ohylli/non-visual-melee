@@ -1,0 +1,32 @@
+# Location announcements of four CPUs in the debug VS match on Pokémon
+# Stadium with its transformations on, nobody "you": the starting locations
+# and the CPUs' landings on the neutral form, labelled, in the opponents'
+# voice; then a transformation, which the announcer logs as it starts to
+# sink the neutral layout ("locations silent") and once neutral has fully
+# risen again ("locations again"), with no location line between; then
+# the burst of everyone standing on a marked floor. The stage transforms
+# about a minute in and returns about half a minute after, so the run
+# takes about two minutes. run_level.py fails it on a location line
+# between the two log lines, or one in your voice or with no label.
+# Run from Git Bash with the debug match switches (3 is Pokémon Stadium),
+# muted, so the voices render and log their "plays" lines (run_level.py
+# sets the switches):
+#   MELEE_DEBUG_VS=cpu4 MELEE_DEBUG_VS_STAGE=3 MELEE_FROZEN_STADIUM=0 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_stadium.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO and the fighting on the neutral form: locations, labelled.
+wait 'voice opponents: "CPU \d (main|left|right)"$' 60
+wait 'voice opponents plays: "CPU \d (main|left|right)" ' 10
+
+# The neutral layout starts to sink: silence until it has risen again.
+wait 'locations silent: the stage transforms$' 180
+wait 'locations again: the stage stands neutral$' 120
+
+# The burst: the CPUs standing on the neutral form, said at once (a CPU in
+# the air has its landing said a moment later).
+wait 'voice opponents: "CPU \d (main|left|right)"$' 3
+sleep 1

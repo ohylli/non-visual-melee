@@ -29,3 +29,23 @@ between them.
 - **left**: the left platform.
 - **right**: the right platform.
 - **top**: the top platform, over the middle.
+
+## Pokémon Stadium
+
+A stadium floor with a ledge at each end, wider than Battlefield's main
+floor, and two platforms above it, one over each half, which you can jump up
+through and drop down through. Now and then the stage transforms: the big
+screen shows what is coming, the platforms and the middle of the floor sink,
+and a Fire, Grass, Rock or Water layout rises in their place, with its own
+floors, walls and hazards, before the stage turns back. It never
+transforms in Training Mode, nor with Hazardless stages on, in the Gameplay
+category of the launcher's Settings or of the port menu.
+
+Only the stage's own form, the one it starts in, is marked. From the moment
+its platforms start to sink until it has fully risen again, nothing is said
+about locations and everyone's location is forgotten; once it stands again,
+everyone standing on it has their location said at once.
+
+- **main**: the main floor, from ledge to ledge.
+- **left**: the left platform.
+- **right**: the right platform.

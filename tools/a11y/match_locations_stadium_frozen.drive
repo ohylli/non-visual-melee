@@ -1,0 +1,36 @@
+# Location announcements in the debug VS match on Pokémon Stadium held
+# neutral (Hazardless): Link (player 1) against Mario (player 2), a human
+# slot with no input. Both start on the platforms: at GO "left" in your
+# voice and "right" in the opponents' voice, with no label, as the match
+# has one opponent. Down drops Link through to the main floor, "main", and
+# a jump straight up lands him on the left platform again, "left". The
+# stage never transforms: run_level.py fails it on the announcer's
+# "locations silent" line. About 15 seconds.
+# Run from Git Bash with the debug match switches (3 is Pokémon Stadium),
+# muted, so the voices render and log their "plays" lines (run_level.py
+# sets the switches):
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=3 \
+#     MELEE_FROZEN_STADIUM=1 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_stadium_frozen.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: both starting locations, each in its voice.
+wait 'voice yours: "left"$' 60
+wait 'voice opponents: "right"$' 1
+wait 'voice yours plays: "left" '
+sleep 1
+
+# Down drops through the left platform to the main floor.
+press Down 100
+wait 'voice yours: "main"$' 5
+wait 'voice yours plays: "main" '
+sleep 1
+
+# A jump straight up lands on the left platform above.
+press X 100
+wait 'voice yours: "left"$' 5
+wait 'voice yours plays: "left" '
+sleep 1

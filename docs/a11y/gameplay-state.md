@@ -381,7 +381,16 @@ The stages' own code is in `src/melee/gr/`, one file per stage. A stage is made 
 | Mute City, Big Blue (`grmutecity.c`, `grbigblue.c`) | platforms and a race track with cars | Mute City also rewrites its camera box and blast zones mid-match |
 | Others | cars, Arwings, Klaptraps, Shy Guys and more | many are items; see [Items](#items) |
 
-Pokémon Stadium's state: in part 2's `u.stadium`, `xDE` is the form, which changes as a transformation begins: 5 neutral, 3 fire, 4 grass, 9 water, 6 rock. `xDC` is the phase: 0 waiting, 1 loading the next layout from the disc, 2 and 3 the big screen previewing the coming form, 4 the old layout sinking, 5 the new one rising, 6 a final tick of tidying up. A return to neutral skips the loading.
+Pokémon Stadium's state: in part 2's `u.stadium`, `xDE` is the form, which changes as a transformation begins: 5 neutral, 3 fire, 4 grass, 9 water, 6 rock. `xDC` is the phase: 0 waiting, 1 loading the next layout from the disc, 2 and 3 the big screen previewing the coming form, 4 the old layout sinking, 5 the new one rising, 6 a final tick of tidying up. A return to neutral skips the loading. The HUD snapshot gives both (`stadium_form`, `stadium_phase`).
+
+Measured on 2026-12-16 with temporary logging in the tick hook, a debug match with four CPUs, the neutral form's lines' heights through a transformation to rock and back:
+
+- **Phases 1 to 3** (about 5 seconds): the old layout stands untouched while the big screen previews the coming form; the form already names the coming one.
+- **Phase 4** (about 3 seconds): the old layout sinks. Leaving neutral, the platforms (35, 36) sink first, from 25 to about 1, while the main floor's middle (34) stays at 0; leaving rock, neutral's lines are off throughout.
+- **Phase 5** (about 2 seconds): the new layout rises while the old one sinks under the floor. Leaving neutral, 34 and the platforms go down to about -10 and joint 4 switches off at the phase's end; returning, joint 4 comes on at its start, 34 is level at 0 a little past halfway through, and the platforms reach 25 at its end.
+- **Phase 6**, one tick: the new layout stands whole; then 0, waiting. The transformed form lasted about 23 seconds before the return began.
+
+So the neutral layout stands whole while the phase is 0 or 6 with the form neutral, or 1 to 3 with the form another (the transformation away from neutral not yet sinking); `marks_stand` in `marked_locations.cpp` decides this for the marked locations.
 
 The game's CPU players already reason about stage danger: `ftCo_800A229C` (`ftCo_0A01.c`, private to that file, so to read rather than call) lists danger areas for Rainbow Cruise, Big Blue, Icicle Mountain, Great Bay, Peach's Castle and Brinstar: prior art for warnings. The base port's frozen Pokémon Stadium option (`pc_is_frozen_stadium_enabled()`) turns the transformations off.
 
@@ -394,6 +403,8 @@ A marked location is a named part of a stage, one or more whole floors ("main", 
 - **GO is the HUD coming on**, as for every match announcement, and the fighters can move a little before it: input comes on as GO appears (`fn_8016B7F8`) and the HUD only as the GO graphic ends (`fn_8016B784`). With four CPUs on Battlefield, in each of the runs measured, one of them was already in the air at the HUD's tick and another stood on a different platform from its start point, so the starting locations are where the fighters stand as the HUD comes on.
 
 The marks are a fork-owned table, `marked_locations.cpp`: each stage an entry with its `A11yGround`, its stage select tile's `A11yStage` and its locations, each a name and its line ids, so a match finds it by the ground it plays and stage select by the tile. The match announcer (`MatchAnnouncer::locations`) follows each followed player's location and says a change in their voice, under the player's location subject (`location_subject`, `speech.hpp`), a range of its own beside the pickups', so a newer location replaces one still waiting in the voice and never a damage, stock or pickup line. The measured line ids are in [Sizes measured](#sizes-measured); `STAGES.md` describes each marked stage to players.
+
+Pokémon Stadium is marked in its neutral form only, and its main floor's end pieces stay through every transformation, joined to the transformed form's floors, so a fighter on them would still read as "main". The announcer therefore forgets every location and says nothing while the neutral layout is not standing whole (`marks_stand`, from the form and phase, [Stages that move](#stages-that-move)), logging each end for the drive scripts; once neutral stands again everyone on a marked floor differs from none and is said at once.
 
 ## Items
 
@@ -566,6 +577,19 @@ From the probe, in world units.
 - Player 1's respawn platform: appears at (12.8, 135.1).
 - Camera box: x from -160 to 160, y from -47.2 to 136.
 - Blast zones: x from -224 to 224, y from -108.8 to 200.
+
+### Pokémon Stadium
+
+- Lines: 136, 8 joints; the neutral form has joints 4 and 6 on. Its floors, as the marked locations name them (measured on 2026-12-16 in debug matches with four CPUs):
+
+  | Location | Lines | x | y |
+  |---|---|---|---|
+  | main | 51, 52 (left end pieces, ledge, joint 6), 34 (middle, joint 4), 53, 54 (right end pieces, ledge, joint 6) | -87.75 to 87.75 | 0 |
+  | left | 35 (platform, joint 4) | -55 to -25 | 25 |
+  | right | 36 (platform, joint 4) | 25 to 55 | 25 |
+
+- A transformation switches joint 4 off, so lines 34, 35 and 36 are gone, and the new form's floors join the end pieces 51 to 54, which stay, into a new main surface ([Stages that move](#stages-that-move) has the timeline).
+- Debug match starts: slots 0 and 1 on the left and right platforms, slots 2 and 3 on the main floor near its ends.
 
 ### Final Destination
 

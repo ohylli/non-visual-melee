@@ -44,6 +44,13 @@ const MarkedStage* marked_stage(A11yGround ground);
 /* The stage of a stage select tile, or nullptr for an unmarked one. */
 const MarkedStage* marked_stage(A11yStage stage);
 
+/* Whether the stage's marks name the floors standing now: false while
+ * Pokémon Stadium is transformed, from the moment its neutral layout, the
+ * one marked, starts to sink until it has fully risen again, by its form
+ * and phase (A11yMatchHud.stadium_form and stadium_phase); true on every
+ * other stage. */
+bool marks_stand(A11yGround ground, int stadium_form, int stadium_phase);
+
 /* Every marked stage, in the order they were marked. */
 std::span<const MarkedStage> marked_stages();
 

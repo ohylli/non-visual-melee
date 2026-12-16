@@ -19,10 +19,32 @@ constexpr std::array<MarkedLocation, 4> kBattlefield{{
     {"top", kBattlefieldTop},
 }};
 
+/* Pokémon Stadium's neutral form: the main floor and two platforms. The
+ * main floor's end pieces stay in every form, joined to the transformed
+ * forms' floors, so the marks are silenced while it is transformed
+ * (marks_stand). Line ids as measured (primer, "Sizes measured", "Pokémon
+ * Stadium"). */
+/* The left end pieces, the middle and the right end pieces. */
+constexpr std::array kStadiumMain{51, 52, 34, 53, 54};
+constexpr std::array kStadiumLeft{35};
+constexpr std::array kStadiumRight{36};
+constexpr std::array<MarkedLocation, 3> kStadium{{
+    {"main", kStadiumMain},
+    {"left", kStadiumLeft},
+    {"right", kStadiumRight},
+}};
+
 /* In the order they were marked, as STAGES.md lists them. */
 constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Battle, A11Y_St_Kind_Battle, kBattlefield},
+    MarkedStage{A11Y_Gr_Kind_PStadium, A11Y_St_Kind_PStadium, kStadium},
 };
+
+/* Pokémon Stadium's forms and phases (primer, "Stages that move"). */
+constexpr int kStadiumNeutral = 5;
+constexpr int kStadiumSinking = 4; /* the old layout sinking */
+constexpr int kStadiumRising = 5;  /* the new one rising */
+constexpr int kStadiumTidying = 6;
 
 }  // namespace
 
@@ -46,6 +68,27 @@ const MarkedStage* marked_stage(A11yGround ground) {
 const MarkedStage* marked_stage(A11yStage stage) {
     const auto found = std::ranges::find(kStages, stage, &MarkedStage::stage);
     return found == kStages.end() || stage == A11Y_NO_STAGE ? nullptr : &*found;
+}
+
+bool marks_stand(A11yGround ground, int stadium_form, int stadium_phase) {
+    if (ground != A11Y_Gr_Kind_PStadium || stadium_form < 0) {
+        return true;
+    }
+    /* Measured live: the neutral platforms start sinking as the phase
+     * becomes 4, the main floor's middle in 5, and the return's neutral
+     * layout is whole again at 6. Before 4, while the next form loads and
+     * the big screen previews it, the old layout stands, which is neutral
+     * when the coming form is not; from 6 on the new form stands. */
+    switch (stadium_phase) {
+    case kStadiumSinking:
+    case kStadiumRising:
+        return false;
+    case 0:
+    case kStadiumTidying:
+        return stadium_form == kStadiumNeutral;
+    default:
+        return stadium_form != kStadiumNeutral;
+    }
 }
 
 std::span<const MarkedStage> marked_stages() {

@@ -83,6 +83,8 @@ A11yMatchHud before_go() {
     A11yMatchHud hud{};
     hud.match = true;
     hud.ground = A11Y_NO_GROUND;
+    hud.stadium_form = -1;
+    hud.stadium_phase = -1;
     hud.hud_enabled = false;
     hud.decided = false;
     hud.shows_stocks = true;
@@ -1566,6 +1568,116 @@ void locations_a_hidden_hud_holds() {
     assert((f.ticks() == Lines{location("yours", 0, "top")}));
 }
 
+/* Pokémon Stadium's neutral form: the main floor's end pieces, which the
+ * transformed forms keep, its middle, and the platforms. */
+constexpr int kStadiumMainLeftEnd = 51;
+constexpr int kStadiumMainMiddle = 34;
+constexpr int kStadiumMainRightEnd = 54;
+constexpr int kStadiumLeft = 35;
+constexpr int kStadiumRight = 36;
+/* A floor of a transformed form. */
+constexpr int kStadiumRockFloor = 60;
+constexpr int kNeutral = 5;
+constexpr int kRock = 6;
+
+/* A fixture on Pokémon Stadium, neutral and waiting, with everyone in the
+ * air at GO, so GO says nothing. */
+void on_stadium(Fixture& f) {
+    f.hud.ground = A11Y_Gr_Kind_PStadium;
+    f.hud.stadium_form = kNeutral;
+    f.hud.stadium_phase = 0;
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        airborne(f.hud, slot);
+    }
+}
+
+/* The stage's form and phase for the next ticks. */
+void stadium(Fixture& f, int form, int phase) {
+    f.hud.stadium_form = form;
+    f.hud.stadium_phase = phase;
+}
+
+/* Hazardless, the stage stays neutral and its marks behave as
+ * Battlefield's: starting locations, a landing on each, a join walked
+ * across. */
+void stadium_hazardless() {
+    Fixture f;
+    on_stadium(f);
+    stand(f.hud, 0, kStadiumMainLeftEnd);
+    stand(f.hud, 1, kStadiumRight);
+    assert((f.go() == Lines{location("yours", 0, "main"), location("opponents", 1, "right")}));
+    for (int line : {kStadiumMainMiddle, kStadiumMainRightEnd}) {
+        stand(f.hud, 0, line);
+        assert(f.ticks().empty());
+    }
+    airborne(f.hud, 0);
+    f.ticks(5);
+    stand(f.hud, 0, kStadiumLeft);
+    assert((f.ticks() == Lines{location("yours", 0, "left")}));
+    stand(f.hud, 1, kStadiumMainMiddle);
+    assert((f.ticks() == Lines{location("opponents", 1, "main")}));
+    assert(f.ticks(600).empty());
+}
+
+/* A transformation: the marks stand through its loading and preview; from
+ * the moment the neutral layout sinks every location is forgotten and
+ * nothing is said, the end pieces the transformed form keeps included,
+ * until neutral has fully risen again; then each player standing on a
+ * marked floor is said at once, even on the location they stood on
+ * before. A GAME! that a rollback takes back meanwhile says nothing. */
+void stadium_a_transformation() {
+    Fixture f;
+    on_stadium(f);
+    f.go();
+    stand(f.hud, 0, kStadiumMainMiddle);
+    stand(f.hud, 1, kStadiumLeft);
+    assert((f.ticks() == Lines{location("yours", 0, "main"), location("opponents", 1, "left")}));
+
+    /* Loading and the big screen's preview: the neutral layout stands. */
+    stadium(f, kRock, 1);
+    f.ticks();
+    stadium(f, kRock, 3);
+    stand(f.hud, 1, kStadiumRight);
+    assert((f.ticks() == Lines{location("opponents", 1, "right")}));
+
+    /* The neutral layout sinks, rock rises and stands, the stage returns,
+     * logged at each end for the drive scripts. */
+    s_lines.clear();
+    for (auto [form, phase] : {std::pair{kRock, 4}, {kRock, 5}, {kRock, 6}, {kRock, 0},
+             {kNeutral, 2}, {kNeutral, 3}, {kNeutral, 4}, {kNeutral, 5}})
+    {
+        stadium(f, form, phase);
+        stand(f.hud, 0, kStadiumMainLeftEnd);
+        stand(f.hud, 1, kStadiumRockFloor);
+        assert(f.ticks(5).empty());
+        airborne(f.hud, 1);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 1, kStadiumMainRightEnd);
+        assert(f.ticks(5).empty());
+        if (form == kRock && phase == 0) {
+            f.hud.decided = true;
+            f.ticks();
+            f.hud.decided = false;
+            assert(f.ticks(3).empty());
+        }
+    }
+    airborne(f.hud, 1);
+    stand(f.hud, 0, kStadiumMainMiddle);
+
+    /* Neutral has fully risen: the burst, the main floor said again. */
+    assert(logged("[a11y] locations silent: the stage transforms") &&
+           !logged("[a11y] locations again: the stage stands neutral"));
+    stadium(f, kNeutral, 6);
+    assert((f.ticks() == Lines{location("yours", 0, "main")}));
+    assert(logged("[a11y] locations again: the stage stands neutral"));
+    assert(std::count_if(s_lines.begin(), s_lines.end(),
+               [](const std::string& line) { return line.starts_with("[a11y] locations "); }) == 2);
+    stadium(f, kNeutral, 0);
+    assert(f.ticks(5).empty());
+    stand(f.hud, 1, kStadiumRight);
+    assert((f.ticks() == Lines{location("opponents", 1, "right")}));
+}
+
 /* The rows: the switch shown, on by default, read live; the settle time a
  * tuning value; the damage rows. */
 void the_rows() {
@@ -1821,6 +1933,8 @@ int main() {
     locations_no_you();
     locations_an_unmarked_stage();
     locations_a_hidden_hud_holds();
+    stadium_hazardless();
+    stadium_a_transformation();
     the_rows();
     std::cout << "match_announcer: all tests passed\n";
     return 0;

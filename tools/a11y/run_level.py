@@ -86,6 +86,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "match_damage": ["--muted"], "match_thresholds": ["--muted"], "match_stocks": ["--muted"],
         "match_stock_steal": ["--muted"], "match_time": ["--muted"], "match_items_vs": ["--muted"],
         "match_locations_battlefield": ["--muted"], "match_locations_cpu4": ["--muted"],
+        "match_locations_stadium": ["--muted"], "match_locations_stadium_frozen": ["--muted"],
         # Positional sound effects follow Accessibility, which --muted keeps on.
         "match_sfx": ["--muted"],
         "match_stage_sounds": ["--muted"],
@@ -136,6 +137,10 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
        "match_stocks": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "3"},
        "match_locations_battlefield": debug_vs("31"),
        "match_locations_cpu4": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "31"},
+       # Pokémon Stadium, transforming and held neutral.
+       "match_locations_stadium": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "3",
+                                   "MELEE_FROZEN_STADIUM": "0"},
+       "match_locations_stadium_frozen": {**debug_vs("3"), "MELEE_FROZEN_STADIUM": "1"},
        "match_opponent": debug_vs(),
        "match_gap": debug_vs(),
        "match_gap_battlefield": debug_vs("31"),
@@ -185,6 +190,11 @@ ABSENT = {"sss_skipped": re.compile(r'"Stage select\.'),
           # Four CPUs: nobody is "you", and every location line is labelled.
           "match_locations_cpu4": re.compile(r'\[a11y\] voice yours( \w+)?: |'
                                              r'\[a11y\] voice opponents: "(main|left|right|top)"'),
+          # The same on Pokémon Stadium.
+          "match_locations_stadium": re.compile(r'\[a11y\] voice yours( \w+)?: |'
+                                                r'\[a11y\] voice opponents: "(main|left|right)"'),
+          # Held neutral, the stage never silences the locations.
+          "match_locations_stadium_frozen": re.compile(r"\[a11y\] locations silent: "),
           # A one-minute match: its starting minute is never said.
           "match_time": re.compile(r'"\d+ minutes? left"'),
           # The prompts up for one frame only, replaced before they are said.
@@ -199,7 +209,13 @@ ABSENT = {"sss_skipped": re.compile(r'"Stage select\.'),
 PORT_MENU_CUES = (re.compile(r'\[a11y\] speak \w+.*: "PC settings\. '),
                   re.compile(r'\[a11y\] speak \w+.*: "Back to game"$'),
                   re.compile(r"\[a11y\] cue [a-z ]+ (start|stop) "), "while the port menu was open")
-BETWEEN = {"match_port_menu": PORT_MENU_CUES}
+# No location is said while Pokémon Stadium is transformed: from the
+# neutral layout starting to sink until it has fully risen again.
+STADIUM_SILENCE = (re.compile(r"\[a11y\] locations silent: the stage transforms$"),
+                   re.compile(r"\[a11y\] locations again: the stage stands neutral$"),
+                   re.compile(r'\[a11y\] voice opponents( \(\w+\))?: "CPU \d (main|left|right)"'),
+                   "while the stage was transformed")
+BETWEEN = {"match_port_menu": PORT_MENU_CUES, "match_locations_stadium": STADIUM_SILENCE}
 # Lines a passing run logs exactly so many times, or a number of times in a
 # range, for the same reason: the gap warning starts and stops once, at the
 # edge, and never on the floor or the platforms.
@@ -267,6 +283,14 @@ COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge"
                                          (re.compile(r'\[a11y\] voice yours: "(right|top)"$'), 0),
                                          (re.compile(r'\[a11y\] voice opponents: "top"$'), 1),
                                          (re.compile(r'\[a11y\] voice opponents: "(main|left|right)"$'), 0)],
+         # Link's starting location on the left platform, the main floor
+         # and the left platform again; Mario, idle on the right platform,
+         # his starting location alone.
+         "match_locations_stadium_frozen": [(re.compile(r'\[a11y\] voice yours: "left"$'), 2),
+                                            (re.compile(r'\[a11y\] voice yours: "main"$'), 1),
+                                            (re.compile(r'\[a11y\] voice yours: "right"$'), 0),
+                                            (re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
+                                            (re.compile(r'\[a11y\] voice opponents: "(main|left)"$'), 0)],
          "match_above_battlefield": above_counts(3, 0),
          "match_ceiling_yoshis_island": above_counts(0, 3),
          "match_above_kongo_jungle": above_counts(2, 0),

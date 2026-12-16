@@ -1366,6 +1366,14 @@ typedef struct A11yMatchHud {
      * locations the players' floors are looked up in (marked_locations.hpp);
      * A11Y_NO_GROUND for one ground_kinds.h does not list. */
     A11yGround ground;
+    /* Pokémon Stadium's form and phase, part 2's u.stadium.xDE and xDC
+     * (primer docs/a11y/gameplay-state.md, "Stages that move"): the form
+     * 5 neutral, 3 fire, 4 grass, 9 water, 6 rock, changed as a
+     * transformation begins; the phase 0 waiting, 1 loading, 2 and 3 the
+     * big screen's preview, 4 the old layout sinking, 5 the new one rising,
+     * 6 tidying. Both -1 on any other stage or with no part 2. */
+    int stadium_form;
+    int stadium_phase;
     A11yMatchHudPlayer players[A11Y_MATCH_SLOTS];
 } A11yMatchHud;
 

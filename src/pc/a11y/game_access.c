@@ -35,6 +35,7 @@
 #include <melee/gr/forward.h>
 #include <melee/gr/ground.h>
 #include <melee/gr/stage.h>
+#include <melee/gr/types.h>
 #include <melee/if/ifstatus.h>
 #include <melee/if/types.h>
 #include <melee/it/forward.h>
@@ -1988,10 +1989,34 @@ static A11yGround match_ground(int grkind) {
     }
 }
 
+/* Pokémon Stadium's form and phase from part 2, found by walking the
+ * stage's GObj list as slp.c does, since parts can share a map id; both -1
+ * on another stage or with no part 2. */
+static void match_stadium(int* form, int* phase) {
+    *form = -1;
+    *phase = -1;
+    if (stage_info.grkind != Gr_Kind_PStadium) {
+        return;
+    }
+    for (HSD_GObj* g = HSD_GObjPLinkHead[HSD_GOBJ_PLINK_GROUND]; g != NULL; g = g->next) {
+        if (g->classifier != HSD_GOBJ_CLASS_STAGE || g->user_data == NULL) {
+            continue;
+        }
+        const Ground* gp = g->user_data;
+        if (gp->gobj == g && gp->map_id == 2) {
+            *form = gp->u.stadium.xDE;
+            *phase = gp->u.stadium.xDC;
+            return;
+        }
+    }
+}
+
 void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
     memset(out, 0, sizeof(*out));
     out->online = online;
     out->ground = A11Y_NO_GROUND;
+    out->stadium_form = -1;
+    out->stadium_phase = -1;
     if (gm_GetCurrentGameMode() == GM_OPENING_MV) {
         /* The title screen's attract loop: its demo fights, CPUs with a HUD,
          * and the how-to-play movie are matches nobody plays, where only
@@ -2067,6 +2092,7 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
     out->timer_frames = scene->unk_2C;
     out->you = match_your_slot(local_port, online);
     out->ground = match_ground(stage_info.grkind);
+    match_stadium(&out->stadium_form, &out->stadium_phase);
 }
 
 void a11y_game_home_run(A11yHomeRun* out) {

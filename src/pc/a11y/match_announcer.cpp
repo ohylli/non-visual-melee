@@ -26,6 +26,7 @@ void MatchAnnouncer::scene_entered() {
     m_players = {};
     m_takes = {};
     m_time_left = -1;
+    m_marks_stand = true;
 }
 
 void MatchAnnouncer::tick(
@@ -261,6 +262,22 @@ void MatchAnnouncer::locations(const A11yMatchHud& hud, const MatchAnnouncementV
     if (stage == nullptr) {
         return;
     }
+    const bool stand = marks_stand(hud.ground, hud.stadium_form, hud.stadium_phase);
+    if (stand != m_marks_stand && log_enabled()) {
+        /* For the drive scripts, which see no other sign of it. */
+        pc_log_line(stand ? "[a11y] locations again: the stage stands neutral" :
+                            "[a11y] locations silent: the stage transforms");
+    }
+    m_marks_stand = stand;
+    if (!stand) {
+        /* Pokémon Stadium transformed: everyone forgotten, nothing said.
+         * Once neutral stands again each player on a marked floor differs
+         * from none, so all are said at once. */
+        for (Player& player : m_players) {
+            player.location = -1;
+        }
+        return;
+    }
     for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
         const A11yMatchHudPlayer& seen = hud.players[slot];
         Player& player = m_players[slot];
@@ -296,7 +313,9 @@ void MatchAnnouncer::locations(const A11yMatchHud& hud, const MatchAnnouncementV
 
 int MatchAnnouncer::location_at(const A11yMatchHud& hud, const A11yMatchHudPlayer& seen) {
     const MarkedStage* stage = marked_stage(hud.ground);
-    if (stage == nullptr || !seen.grounded) {
+    if (stage == nullptr || !seen.grounded ||
+        !marks_stand(hud.ground, hud.stadium_form, hud.stadium_phase))
+    {
         return -1;
     }
     return stage->location_of(seen.floor);
