@@ -93,6 +93,42 @@ void stadium_marks_stand() {
     assert(a11y::marks_stand(kStadium, -1, -1));
 }
 
+/* Princess Peach's Castle by its ground and by its tile, the same entry. */
+void castle_by_ground_and_tile() {
+    const a11y::MarkedStage* by_ground = a11y::marked_stage(A11Y_Gr_Kind_Castle);
+    const a11y::MarkedStage* by_tile = a11y::marked_stage(A11Y_St_Kind_Castle);
+    assert(by_ground != nullptr && by_ground == by_tile);
+    assert(by_ground->ground == A11Y_Gr_Kind_Castle && by_ground->stage == A11Y_St_Kind_Castle);
+}
+
+/* Princess Peach's Castle's seven locations, each roof with its red bridge,
+ * the tower three lines; every other switch block and the lines never seen
+ * unmarked. */
+void castle_lines() {
+    const a11y::MarkedStage& stage = *a11y::marked_stage(A11Y_Gr_Kind_Castle);
+    assert(stage.locations.size() == 7);
+    for (int line : {3, 4, 5, 23, 24}) {
+        assert(name_at(stage, line) == "left");
+    }
+    assert(name_at(stage, 6) == "left step");
+    for (int line : {7, 8, 9}) {
+        assert(name_at(stage, line) == "tower");
+    }
+    assert(name_at(stage, 10) == "right step");
+    for (int line : {11, 12, 13, 25, 26}) {
+        assert(name_at(stage, line) == "right");
+    }
+    assert(name_at(stage, 14) == "left lift");
+    assert(name_at(stage, 15) == "right lift");
+    /* The lines never seen, the green blocks and platforms, the red brick
+     * blocks, the walls and undersides, and no line. */
+    for (int line : {-1, 0, 1, 2, 16, 17, 18, 19, 20, 21, 22, 27, 50}) {
+        assert(stage.location_of(line) == -1);
+    }
+    /* Its switches and lifts move floors, but its marks always stand. */
+    assert(a11y::marks_stand(A11Y_Gr_Kind_Castle, -1, -1));
+}
+
 /* Unmarked stages, and none, by either key. */
 void unmarked() {
     assert(a11y::marked_stage(A11Y_Gr_Kind_Last) == nullptr);
@@ -129,6 +165,8 @@ int main() {
     stadium_by_ground_and_tile();
     stadium_lines();
     stadium_marks_stand();
+    castle_by_ground_and_tile();
+    castle_lines();
     unmarked();
     every_stage();
     std::cout << "marked_locations: all tests passed\n";

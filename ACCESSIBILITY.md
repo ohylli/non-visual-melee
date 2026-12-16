@@ -97,9 +97,9 @@ voice about everyone else, teammates included.
 - **Locations.** On a stage with marked locations, the part of the stage each
   player lands or walks onto, such as "left" for Battlefield's left platform,
   with each player's location at GO. Nothing is said in the air, and a floor
-  no location covers keeps the last one. Marked so far: Battlefield, and
-  Pokémon Stadium in its own form only: nothing is said while it is
-  transformed.
+  no location covers keeps the last one. Marked so far: Battlefield, Pokémon
+  Stadium in its own form only (nothing is said while it is transformed), and
+  Princess Peach's Castle.
   [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
   describes each marked stage and what each of its names covers; the zip holds
   it too, as `stages.html`. Your location, Opponents' location and Starting

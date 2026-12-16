@@ -1,0 +1,58 @@
+# Location announcements in the debug VS match on Princess Peach's Castle:
+# Link (player 1) against Mario (player 2), a human slot with no input.
+# Both start on the lifts: at GO "left lift" in your voice and "right lift"
+# in the opponents' voice, with no label, as the match has one opponent.
+# Down drops Link through the left lift onto the left roof, "left"; a
+# running jump to the right lands him on the tower's left shoulder, "left
+# step"; a jump straight up with a nudge right lands him on the tower top,
+# "tower"; walking right off the tower carries him past the right shoulder
+# down to the right roof, "right"; a running jump back to the left lands
+# him on the right shoulder, "right step". About 20 seconds.
+# Run from Git Bash with the debug match switches (4 is Princess Peach's
+# Castle), muted, so the voices render and log their "plays" lines
+# (run_level.py sets the switches):
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=4 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_castle.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: both starting locations, each in its voice.
+wait 'voice yours: "left lift"$' 60
+wait 'voice opponents: "right lift"$' 1
+wait 'voice yours plays: "left lift" '
+sleep 1
+
+# Down drops through the lift onto the left roof.
+press Down 100
+wait 'voice yours: "left"$' 5
+wait 'voice yours plays: "left" '
+sleep 1
+
+# Run right to the tower's wall and jump onto its left shoulder.
+press Right 1500
+press X+Right 400
+wait 'voice yours: "left step"$' 5
+wait 'voice yours plays: "left step" '
+sleep 1
+
+# A jump straight up, nudged right at its height, onto the tower top.
+press X 100
+sleep 0.25
+press Right 150
+wait 'voice yours: "tower"$' 5
+wait 'voice yours plays: "tower" '
+sleep 1
+
+# Walking right off the tower falls past the right shoulder to the roof.
+press Right until 'voice yours: "right"$' 10 0.6
+wait 'voice yours plays: "right" '
+sleep 1
+
+# Run left to the tower's wall and jump onto its right shoulder.
+press Left 1000
+press X+Left 400
+wait 'voice yours: "right step"$' 5
+wait 'voice yours plays: "right step" '
+sleep 1

@@ -1678,6 +1678,149 @@ void stadium_a_transformation() {
     assert((f.ticks() == Lines{location("opponents", 1, "right")}));
 }
 
+/* Princess Peach's Castle's roof, left to right: the left ledge, slope and
+ * flat roof, the left red bridge's two lines, the tower's shoulders and top,
+ * the right flat roof, slope and ledge and red bridge, and the lifts. */
+constexpr int kCastleLeftLedge = 3;
+constexpr int kCastleLeftSlope = 4;
+constexpr int kCastleLeftRoof = 5;
+constexpr int kCastleLeftBridge = 23;
+constexpr int kCastleLeftBridgeEnd = 24;
+constexpr int kCastleLeftStep = 6;
+constexpr int kCastleTowerLeft = 7;
+constexpr int kCastleTowerPeak = 8;
+constexpr int kCastleTowerRight = 9;
+constexpr int kCastleRightStep = 10;
+constexpr int kCastleRightRoof = 11;
+constexpr int kCastleRightSlope = 12;
+constexpr int kCastleRightLedge = 13;
+constexpr int kCastleRightBridge = 25;
+constexpr int kCastleRightBridgeEnd = 26;
+constexpr int kCastleLeftLift = 14;
+constexpr int kCastleRightLift = 15;
+/* The switch blocks left unmarked: the red brick blocks over the flat roofs,
+ * the green block row, the green platforms beside the tower. */
+constexpr int kCastleRedBlocks[]{21, 22};
+constexpr int kCastleGreenBlocks[]{16, 17};
+constexpr int kCastleGreenPlatforms[]{19, 20};
+
+/* A fixture on Princess Peach's Castle with everyone in the air at GO, so
+ * GO says nothing. */
+void on_castle(Fixture& f) {
+    f.hud.ground = A11Y_Gr_Kind_Castle;
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        airborne(f.hud, slot);
+    }
+}
+
+/* The Castle's marks: a landing on each location says its name, and every
+ * line of a location, its red bridge's included, is the same location. */
+void castle_landing_on_each() {
+    Fixture f;
+    on_castle(f);
+    f.go();
+    for (auto [line, name] : {std::pair{kCastleLeftRoof, "left"}, {kCastleLeftStep, "left step"},
+             {kCastleTowerPeak, "tower"}, {kCastleRightStep, "right step"},
+             {kCastleRightRoof, "right"}, {kCastleLeftLift, "left lift"},
+             {kCastleRightLift, "right lift"}, {kCastleRightBridgeEnd, "right"},
+             {kCastleLeftBridge, "left"}, {kCastleTowerLeft, "tower"}})
+    {
+        airborne(f.hud, 0);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 0, line);
+        assert((f.ticks() == Lines{location("yours", 0, name)}));
+    }
+    airborne(f.hud, 1);
+    f.ticks(5);
+    stand(f.hud, 1, kCastleRightLift);
+    assert((f.ticks() == Lines{location("opponents", 1, "right lift")}));
+}
+
+/* Walking the roof from a ledge, up its slope, along the flat roof and out
+ * onto its red bridge says nothing past the first line, on each side; the
+ * tower's three lines are one location too. */
+void castle_walking_onto_a_bridge() {
+    Fixture f;
+    on_castle(f);
+    f.go();
+    stand(f.hud, 0, kCastleLeftLedge);
+    assert((f.ticks() == Lines{location("yours", 0, "left")}));
+    for (int line : {kCastleLeftSlope, kCastleLeftRoof, kCastleLeftBridge, kCastleLeftBridgeEnd,
+             kCastleLeftBridge, kCastleLeftRoof})
+    {
+        stand(f.hud, 0, line);
+        assert(f.ticks(3).empty());
+    }
+    stand(f.hud, 1, kCastleRightLedge);
+    assert((f.ticks() == Lines{location("opponents", 1, "right")}));
+    for (int line : {kCastleRightSlope, kCastleRightRoof, kCastleRightBridge, kCastleRightBridgeEnd,
+             kCastleRightRoof})
+    {
+        stand(f.hud, 1, line);
+        assert(f.ticks(3).empty());
+    }
+    airborne(f.hud, 0);
+    f.ticks(5);
+    stand(f.hud, 0, kCastleTowerLeft);
+    assert((f.ticks() == Lines{location("yours", 0, "tower")}));
+    for (int line : {kCastleTowerPeak, kCastleTowerRight}) {
+        stand(f.hud, 0, line);
+        assert(f.ticks(3).empty());
+    }
+}
+
+/* A switch block other than the bridges keeps the last location: from the
+ * flat roof onto a red brick block and back, nothing; onto a green
+ * platform beside the tower from the tower and back, nothing; from a green
+ * block onto the left roof, its name, as from any other location. */
+void castle_a_switch_block_keeps_the_last() {
+    Fixture f;
+    on_castle(f);
+    f.go();
+    stand(f.hud, 0, kCastleLeftRoof);
+    assert((f.ticks() == Lines{location("yours", 0, "left")}));
+    for (int block : kCastleRedBlocks) {
+        airborne(f.hud, 0);
+        f.ticks(5);
+        stand(f.hud, 0, block);
+        assert(f.ticks(5).empty());
+        airborne(f.hud, 0);
+        f.ticks(5);
+        stand(f.hud, 0, kCastleLeftRoof);
+        assert(f.ticks(5).empty());
+    }
+    stand(f.hud, 0, kCastleTowerPeak);
+    assert((f.ticks() == Lines{location("yours", 0, "tower")}));
+    for (int platform : kCastleGreenPlatforms) {
+        stand(f.hud, 0, platform);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 0, kCastleTowerRight);
+        assert(f.ticks(5).empty());
+    }
+    for (int block : kCastleGreenBlocks) {
+        stand(f.hud, 0, block);
+        assert(f.ticks(5).empty());
+    }
+    stand(f.hud, 0, kCastleLeftLedge);
+    assert((f.ticks() == Lines{location("yours", 0, "left")}));
+}
+
+/* The debug match's starts: slots 0 and 1 on the lifts, 2 and 3 on the flat
+ * roofs, said at GO, labelled with two or more others. */
+void castle_starting_locations() {
+    Fixture f;
+    on_castle(f);
+    add(f.hud, 2, false, 2);
+    add(f.hud, 3, false, 3);
+    stand(f.hud, 0, kCastleLeftLift);
+    stand(f.hud, 1, kCastleRightLift);
+    stand(f.hud, 2, kCastleLeftRoof);
+    stand(f.hud, 3, kCastleRightRoof);
+    assert((f.go() ==
+            Lines{location("yours", 0, "left lift"), location("opponents", 1, "CPU 2 right lift"),
+                location("opponents", 2, "CPU 3 left"), location("opponents", 3, "CPU 4 right")}));
+}
+
 /* The rows: the switch shown, on by default, read live; the settle time a
  * tuning value; the damage rows. */
 void the_rows() {
@@ -1935,6 +2078,10 @@ int main() {
     locations_a_hidden_hud_holds();
     stadium_hazardless();
     stadium_a_transformation();
+    castle_landing_on_each();
+    castle_walking_onto_a_bridge();
+    castle_a_switch_block_keeps_the_last();
+    castle_starting_locations();
     the_rows();
     std::cout << "match_announcer: all tests passed\n";
     return 0;

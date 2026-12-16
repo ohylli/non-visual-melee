@@ -406,6 +406,8 @@ The marks are a fork-owned table, `marked_locations.cpp`: each stage an entry wi
 
 Pokémon Stadium is marked in its neutral form only, and its main floor's end pieces stay through every transformation, joined to the transformed form's floors, so a fighter on them would still read as "main". The announcer therefore forgets every location and says nothing while the neutral layout is not standing whole (`marks_stand`, from the form and phase, [Stages that move](#stages-that-move)), logging each end for the drive scripts; once neutral stands again everyone on a marked floor differs from none and is said at once.
 
+Princess Peach's Castle needs no such rule, though its floors move and switch: the lifts are always present and only rise and sink, and the switches' lines come and go under ids of their own. A mark may hold lines that are not always there: the red switch's bridges are in the roofs' marks, so walking from a flat roof onto its bridge says nothing, while the switch blocks left unmarked keep a fighter's last location like any unmarked floor.
+
 ## Items
 
 ### What an item is
@@ -590,6 +592,27 @@ From the probe, in world units.
 
 - A transformation switches joint 4 off, so lines 34, 35 and 36 are gone, and the new form's floors join the end pieces 51 to 54, which stay, into a new main surface ([Stages that move](#stages-that-move) has the timeline).
 - Debug match starts: slots 0 and 1 on the left and right platforms, slots 2 and 3 on the main floor near its ends.
+
+### Princess Peach's Castle
+
+- Lines: 51, 15 joints. The stage is the castle's roof, its flat parts at y = 84.25 rather than 0. Its floors, as the marked locations name them (measured on 2026-12-16 in debug matches with four CPUs):
+
+  | Location | Lines | x | y |
+  |---|---|---|---|
+  | left | 3 (ledge), 4 (slope), 5 (flat roof); with the red switch, 23 and 24 (the bridge) | -96.36 to -20.71 (the bridge to -108.75) | 68.29 up to 84.25 |
+  | left step | 6 (the tower's left shoulder, sloped) | -20.7 to -9.3 | 108.15 to 113.57 |
+  | tower | 7, 8, 9 (the tower top) | -9.3 to 9.3 | 133.76, peaking at 137.48 |
+  | right step | 10 (the right shoulder) | 9.3 to 20.7 | 113.57 to 108.15 |
+  | right | 11 (flat roof), 12 (slope), 13 (ledge); with the red switch, 25 and 26 | 20.7 to 96.33 (the bridge to 108.75) | 84.25 down to 68.29 |
+  | left lift | 14 (platform, joint 4) | -80.81 to -63.19 | rests at 106.1, rises to about 137 |
+  | right lift | 15 (platform, joint 5) | 63.19 to 80.81 | the same |
+
+- The tower's floors are separated by walls a jump must clear: 24 units from the roof to a shoulder, about 20 from a shoulder to the top. Link's running jump from the roof reaches a shoulder, and his jump straight up from a shoulder the top; walking off the top carries him past the other shoulder to the roof below (`match_locations_castle.drive`).
+- The lifts rise while a fighter stands on one and sink back after it is left, a cycle of about 6 to 7 seconds; they are always present.
+- The red switch (joints 11 to 14, about 21 seconds): a brick block above each flat roof (lines 21 and 22) and a bridge each side, lines 23 (platform) and 24 on the left, 25 and 26 on the right, at the flat roof's height, continuing it outwards past the ledge.
+- The green switch (joints 6, 7, 9, 10): a block row off the castle's left side (lines 16 and 17) and a platform each side of the tower at tower-top height (lines 19 and 20).
+- Never seen: lines 0, 1, 2 and 18 (joints 0, 1, 2, 8).
+- Debug match starts: slots 0 and 1 on the lifts, slots 2 and 3 on the flat roofs. A VS match from character select put player 1 on the left lift too (`match_stock_steal.drive`); the CPUs there had moved before the HUD came on.
 
 ### Final Destination
 

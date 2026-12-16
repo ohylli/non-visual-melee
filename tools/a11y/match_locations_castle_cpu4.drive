@@ -1,0 +1,28 @@
+# Location announcements of four CPUs in the debug VS match on Princess
+# Peach's Castle, nobody "you": every line in the opponents' voice, each
+# with its player label ("CPU 2 right lift"). The debug match starts
+# players 1 and 2 on the lifts and 3 and 4 on the flat roofs; at GO, as the
+# HUD comes on, the CPUs on a marked floor have their starting locations
+# said, but the CPUs move from the moment GO appears, a little before the
+# HUD, so which of them are still on their start points varies from run to
+# run and no line is pinned. Then the CPUs' landings as they fight. About
+# 15 seconds. run_level.py fails it on a line in your voice or a location
+# line with no label.
+# Run from Git Bash with the debug match switches (4 is Princess Peach's
+# Castle), muted, so the voices render and log their "plays" lines
+# (run_level.py sets the switches):
+#   MELEE_DEBUG_VS=cpu4 MELEE_DEBUG_VS_STAGE=4 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_castle_cpu4.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: the starting locations, labelled.
+wait 'voice opponents: "CPU \d (left|right)( lift)?"$' 60
+sleep 1
+
+# The CPUs fight: their landings, each said and played.
+wait 'voice opponents: "CPU \d (left|left step|tower|right step|right|left lift|right lift)"$' 20
+wait 'voice opponents plays: "CPU \d [a-z ]+" ' 10
+sleep 5

@@ -49,3 +49,33 @@ everyone standing on it has their location said at once.
 - **main**: the main floor, from ledge to ledge.
 - **left**: the left platform.
 - **right**: the right platform.
+
+## Princess Peach's Castle
+
+The stage is the roof of the castle, high above the ground, with a ledge at
+each outer end. From each ledge the roof slopes up to a flat stretch, and the
+two flat stretches meet the castle's central tower in the middle. The tower
+rises in steps: a shoulder on each side, a wall's height above the flat roof,
+then the tower top, another wall above the shoulders, slightly peaked. The
+tower is solid: a jump takes you from the roof up onto a shoulder, or from a
+shoulder up onto the top, never up through them. Above each side of the roof
+hangs a lift, a small platform you can jump up through and drop down through:
+it rises while someone stands on it and sinks back once it is left.
+
+Now and then a switch appears, and hitting it changes the stage for a while.
+The red switch adds a brick block above each flat roof and a bridge each
+side, level with the flat roof, running on outwards over the slope and past
+the ledge. The green switch adds a row of blocks off the castle's left side
+and a platform each side of the tower, level with its top. The bridges are
+part of the roofs; the other blocks and platforms the switches bring are not
+marked, so a fighter on one keeps their last location.
+
+- **left**: the roof left of the tower, from the left ledge up its slope and
+  along the flat roof, with the red switch's left bridge.
+- **left step**: the tower's left shoulder.
+- **tower**: the top of the tower.
+- **right step**: the tower's right shoulder.
+- **right**: the roof right of the tower, along the flat roof and down its
+  slope to the right ledge, with the red switch's right bridge.
+- **left lift**: the lift above the left roof.
+- **right lift**: the lift above the right roof.

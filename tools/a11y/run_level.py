@@ -87,6 +87,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "match_stock_steal": ["--muted"], "match_time": ["--muted"], "match_items_vs": ["--muted"],
         "match_locations_battlefield": ["--muted"], "match_locations_cpu4": ["--muted"],
         "match_locations_stadium": ["--muted"], "match_locations_stadium_frozen": ["--muted"],
+        "match_locations_castle": ["--muted"], "match_locations_castle_cpu4": ["--muted"],
         # Positional sound effects follow Accessibility, which --muted keeps on.
         "match_sfx": ["--muted"],
         "match_stage_sounds": ["--muted"],
@@ -141,6 +142,9 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
        "match_locations_stadium": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "3",
                                    "MELEE_FROZEN_STADIUM": "0"},
        "match_locations_stadium_frozen": {**debug_vs("3"), "MELEE_FROZEN_STADIUM": "1"},
+       # Princess Peach's Castle.
+       "match_locations_castle": debug_vs("4"),
+       "match_locations_castle_cpu4": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "4"},
        "match_opponent": debug_vs(),
        "match_gap": debug_vs(),
        "match_gap_battlefield": debug_vs("31"),
@@ -195,6 +199,9 @@ ABSENT = {"sss_skipped": re.compile(r'"Stage select\.'),
                                                 r'\[a11y\] voice opponents: "(main|left|right)"'),
           # Held neutral, the stage never silences the locations.
           "match_locations_stadium_frozen": re.compile(r"\[a11y\] locations silent: "),
+          # The same on Princess Peach's Castle.
+          "match_locations_castle_cpu4": re.compile(r'\[a11y\] voice yours( \w+)?: |'
+                                                    r'\[a11y\] voice opponents: "((left|right)( step| lift)?|tower)"'),
           # A one-minute match: its starting minute is never said.
           "match_time": re.compile(r'"\d+ minutes? left"'),
           # The prompts up for one frame only, replaced before they are said.
@@ -291,6 +298,16 @@ COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge"
                                             (re.compile(r'\[a11y\] voice yours: "right"$'), 0),
                                             (re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
                                             (re.compile(r'\[a11y\] voice opponents: "(main|left)"$'), 0)],
+         # Link's starting location on the left lift, then the left roof,
+         # the left step, the tower, the right roof and the right step,
+         # each said once; Mario, idle on the right lift, his starting
+         # location alone.
+         "match_locations_castle": [(re.compile(r'\[a11y\] voice yours: "%s"$' % name), 1)
+                                    for name in ("left lift", "left", "left step", "tower", "right",
+                                                 "right step")]
+         + [(re.compile(r'\[a11y\] voice yours: "right lift"$'), 0),
+            (re.compile(r'\[a11y\] voice opponents: "right lift"$'), 1),
+            (re.compile(r'\[a11y\] voice opponents: "((left|right)( step)?|left lift|tower)"$'), 0)],
          "match_above_battlefield": above_counts(3, 0),
          "match_ceiling_yoshis_island": above_counts(0, 3),
          "match_above_kongo_jungle": above_counts(2, 0),

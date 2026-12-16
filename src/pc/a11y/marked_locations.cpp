@@ -34,10 +34,36 @@ constexpr std::array<MarkedLocation, 3> kStadium{{
     {"right", kStadiumRight},
 }};
 
+/* Princess Peach's Castle: the castle's roof, its central tower in three
+ * floors, and a lift over each side. The red switch's bridges (23 to 26)
+ * continue the flat roofs outwards and are part of them; the other switch
+ * blocks (the red brick blocks 21 and 22, the green block row 16 and 17,
+ * the green platforms 19 and 20) stay unmarked, so a fighter on one keeps
+ * their last location. Line ids as measured (primer, "Sizes measured",
+ * "Princess Peach's Castle"). */
+/* The ledge, the slope, the flat roof, and the red bridge's two lines. */
+constexpr std::array kCastleLeft{3, 4, 5, 23, 24};
+constexpr std::array kCastleLeftStep{6}; /* the tower's left shoulder */
+constexpr std::array kCastleTower{7, 8, 9};
+constexpr std::array kCastleRightStep{10};
+constexpr std::array kCastleRight{11, 12, 13, 25, 26};
+constexpr std::array kCastleLeftLift{14};
+constexpr std::array kCastleRightLift{15};
+constexpr std::array<MarkedLocation, 7> kCastle{{
+    {"left", kCastleLeft},
+    {"left step", kCastleLeftStep},
+    {"tower", kCastleTower},
+    {"right step", kCastleRightStep},
+    {"right", kCastleRight},
+    {"left lift", kCastleLeftLift},
+    {"right lift", kCastleRightLift},
+}};
+
 /* In the order they were marked, as STAGES.md lists them. */
 constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Battle, A11Y_St_Kind_Battle, kBattlefield},
     MarkedStage{A11Y_Gr_Kind_PStadium, A11Y_St_Kind_PStadium, kStadium},
+    MarkedStage{A11Y_Gr_Kind_Castle, A11Y_St_Kind_Castle, kCastle},
 };
 
 /* Pokémon Stadium's forms and phases (primer, "Stages that move"). */
