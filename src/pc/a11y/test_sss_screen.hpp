@@ -18,6 +18,7 @@ constexpr int kBrinstarTile = 12;
 constexpr int kBrinstarDepthsTile = 13;
 constexpr int kOnettTile = 14;
 constexpr int kFoursideTile = 15;
+constexpr int kPokemonStadiumTile = 18;
 constexpr int kBattlefieldTile = 24;
 
 struct TileRow {

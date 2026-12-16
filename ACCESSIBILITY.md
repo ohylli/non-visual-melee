@@ -68,7 +68,10 @@ With the features below, these modes are accessible:
 - **Character select and stage select.** On these screens the game has you move
   a free cursor around the screen rather than step through a list. Here the
   D-pad steps the cursor from one thing on the screen to the next, saying where
-  it goes, and moves it there for you.
+  it goes, and moves it there for you. Stage select names each stage with a
+  short description of it, and says "No marked locations." between the two
+  for a stage without location announcements (Locations, under Match
+  announcements).
 - **Rules.** The Custom Rules screen, where you set up VS. matches (time or
   stock, the number of stocks, handicap and so on), and the screens under it,
   such as Item Switch.
@@ -99,7 +102,8 @@ voice about everyone else, teammates included.
   with each player's location at GO. Nothing is said in the air, and a floor
   no location covers keeps the last one. Marked so far: Battlefield, Pokémon
   Stadium in its own form only (nothing is said while it is transformed), and
-  Princess Peach's Castle.
+  Princess Peach's Castle; stage select says "No marked locations." for
+  every other stage.
   [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
   describes each marked stage and what each of its names covers; the zip holds
   it too, as `stages.html`. Your location, Opponents' location and Starting

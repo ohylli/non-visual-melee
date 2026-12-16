@@ -1,6 +1,8 @@
 # Stage select with the D-pad: steps over the stage tiles, each naming its
 # destination at the press, and the glides that take the stage cursor
-# there. Character select is set up by D-pad, as in sss_hover.drive.
+# there. A stage without marked locations says "No marked locations." after
+# its name; Princess Peach's Castle and Battlefield have them. Character
+# select is set up by D-pad, as in sss_hover.drive.
 # Run with the default --scene title:
 #   python tools/a11y/drive.py tools/a11y/sss_steps.drive
 # drive.py turns steering on (MELEE_A11Y_STEER=1). --no-card unlocks every
@@ -49,14 +51,14 @@ sleep 2
 # stage cursor's start below every tile; what the glide crosses (the random
 # tile) goes unsaid.
 press DDown
-wait ': "Icicle Mountain\. '
+wait ': "Icicle Mountain\. No marked locations\. '
 wait 'glide to "Icicle Mountain" ended after \d+ frames: arrived'
 
 # Along the top row, each name at its press.
 press DRight
-wait ': "Princess Peach.s Castle\. '
+wait ': "Princess Peach.s Castle\. (?!No marked)'
 press DRight
-wait ': "Kongo Jungle\. '
+wait ': "Kongo Jungle\. No marked locations\. '
 wait 'glide to "Kongo Jungle" ended after \d+ frames: arrived'
 
 # Down a column, then left along the second row back to Icicle Mountain,
@@ -66,7 +68,7 @@ wait ': "Jungle Japes\. '
 press DLeft
 wait ': "Rainbow Cruise\. '
 press DLeft
-wait ': "Icicle Mountain\. '
+wait ': "Icicle Mountain\. No marked locations\. '
 wait 'glide to "Icicle Mountain" ended after \d+ frames: arrived'
 press DRight
 wait ': "Rainbow Cruise\. '
@@ -81,10 +83,10 @@ wait ': "Brinstar\. '
 press DDown
 wait ': "Brinstar Depths\. '
 press DDown
-wait ': "Battlefield\. '
+wait ': "Battlefield\. (?!No marked)'
 wait 'glide to "Battlefield" ended after \d+ frames: arrived'
 press DDown
-wait ': "Battlefield\. '
+wait ': "Battlefield\. (?!No marked)'
 
 # Back up and along to the random tile, and A rolls a stage, said before
 # the match begins.

@@ -45,6 +45,9 @@ inline constexpr std::string_view kLockedStage = "Locked stage";
 /* A or Start on a locked tile, which the game refuses. */
 inline constexpr std::string_view kLocked = "Locked.";
 inline constexpr std::string_view kUnknownStage = "Unknown stage";
+/* A hovered stage without marked locations, between its name and its
+ * description (.scratch/marked-locations/spec.md, "Stage select"). */
+inline constexpr std::string_view kNoMarkedLocations = "No marked locations.";
 /* A pick of another stage than the one last named, made during a glide:
  * "Picked Fountain of Dreams." */
 inline constexpr std::string_view kPicked = "Picked";

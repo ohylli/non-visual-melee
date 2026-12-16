@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 /* Stage select speech against a fake screen reader bridge, fed snapshots of
  * the screen written by hand (test_sss_screen.hpp). Links sss_speech.cpp,
- * sss_names.cpp and speech.cpp only, so this file supplies the pc_log_line
- * that main.c normally provides. */
+ * sss_names.cpp, marked_locations.cpp and speech.cpp only, so this file
+ * supplies the pc_log_line that main.c normally provides. */
+#include "marked_locations.hpp"
 #include "speech.hpp"
 #include "sss_names.hpp"
 #include "sss_speech.hpp"
@@ -82,9 +83,13 @@ struct Fixture {
 
 using Texts = std::vector<std::string>;
 
-/* A stage tile's hover as spoken: its name, then its description. */
+A11ySssState skipped_scene(A11yStage stage);
+
+/* A stage tile's hover as spoken: its name, the note for a stage without
+ * marked locations, then its description. */
 std::string described(A11yStage stage) {
-    return std::string(*a11y::stage_name(stage)) + ". " +
+    std::string note = a11y::marked_stage(stage) ? "" : " No marked locations.";
+    return std::string(*a11y::stage_name(stage)) + "." + note + " " +
            std::string(*a11y::stage_description(stage));
 }
 
@@ -166,8 +171,53 @@ void hover_says_the_name_and_the_description_as_one() {
     Fixture f(state);
     hover(f, state, kCorneriaTile);
     assert((f.spoken() ==
-            Texts{"Corneria. A fight on the hull of a big ship flying over a city. Arwings fly "
-                  "past and fire, and so does the ship's cannon."}));
+            Texts{"Corneria. No marked locations. A fight on the hull of a big ship flying over "
+                  "a city. Arwings fly past and fire, and so does the ship's cannon."}));
+}
+
+void a_marked_stage_says_no_note() {
+    A11ySssState state = screen();
+    Fixture f(state);
+    hover(f, state, kBattlefieldTile);
+    hover(f, state, kPeachsCastleTile);
+    hover(f, state, kPokemonStadiumTile);
+    auto plain = [](std::string_view name, A11yStage stage) {
+        return std::string(name) + ". " + std::string(*a11y::stage_description(stage));
+    };
+    assert((f.spoken() == Texts{plain("Battlefield", A11Y_St_Kind_Battle),
+                              plain("Princess Peach's Castle", A11Y_St_Kind_Castle),
+                              plain("Pokémon Stadium", A11Y_St_Kind_PStadium)}));
+}
+
+void an_unmarked_stage_says_the_note_between_name_and_description() {
+    A11ySssState state = screen();
+    Fixture f(state);
+    hover(f, state, kOnettTile);
+    assert((f.spoken() == Texts{"Onett. No marked locations. " +
+                                std::string(*a11y::stage_description(A11Y_St_Kind_Onett))}));
+}
+
+void a_locked_tile_and_random_say_no_note() {
+    A11ySssState state = screen_with_locked_stages();
+    Fixture f(state);
+    hover(f, state, kFoursideTile);
+    hover(f, state, A11Y_SSS_RANDOM_TILE);
+    assert((f.spoken() == Texts{"Locked stage", "Random"}));
+}
+
+void random_and_a_skipped_scene_say_no_note() {
+    /* Random's roll names the stage alone, and so does the stage the rules
+     * chose. */
+    A11ySssState state = screen();
+    Fixture f(state);
+    hover(f, state, A11Y_SSS_RANDOM_TILE);
+    f.spoken();
+    pick(f, state, kOnettTile);
+    assert((f.spoken() == Texts{"Random: Onett."}));
+
+    Fixture g;
+    g.sss.frame(skipped_scene(A11Y_St_Kind_Onett));
+    assert((g.spoken() == Texts{"Stage: Onett."}));
 }
 
 void hover_names_the_random_tile() {
@@ -459,8 +509,9 @@ void missing_name_is_spoken_by_number_and_logged_once() {
     hover(f, state, kCorneriaTile);
     hover(f, state, kOnettTile);
     hover(f, state, kCorneriaTile);
-    assert((f.spoken() ==
-            Texts{"Unknown stage 21", described(A11Y_St_Kind_Onett), "Unknown stage 21"}));
+    assert((
+        f.spoken() == Texts{"Unknown stage 21. No marked locations.", described(A11Y_St_Kind_Onett),
+                          "Unknown stage 21. No marked locations."}));
     assert(count_logged("[a11y] stage 21: not in the stage names table") == 1);
 }
 
@@ -670,6 +721,10 @@ int main() {
     unchanged_snapshot_speaks_nothing();
     hover_names_each_stage_entered();
     hover_says_the_name_and_the_description_as_one();
+    a_marked_stage_says_no_note();
+    an_unmarked_stage_says_the_note_between_name_and_description();
+    a_locked_tile_and_random_say_no_note();
+    random_and_a_skipped_scene_say_no_note();
     hover_names_the_random_tile();
     hover_on_a_locked_tile_hides_its_stage();
     leaving_a_tile_into_empty_space_says_nothing();

@@ -3,8 +3,9 @@
  * taken once a frame (.scratch/stage-select/spec.md, "Speech"). The opening
  * says the screen and how to choose, and whose controller the stage cursor
  * answers to when it is not controller 1's. Each tile the stage cursor
- * enters says its stage and the stage's description, "Random" or "Locked
- * stage"; crossing empty space is silent. Offline, Random says the stage it
+ * enters says its stage, "No marked locations." for a stage without them
+ * (marked_locations.hpp), and the stage's description, or "Random" or
+ * "Locked stage"; crossing empty space is silent. Offline, Random says the stage it
  * rolled, and a pick on a locked tile that the game refuses says so; a pick
  * of a named stage is silent, since its name was just heard. With the
  * stage-select rule Random or Ordered the screen is skipped, and the stage
@@ -55,8 +56,9 @@ public:
 
     /* A tile as named: "Corneria", "Random", "Locked stage". */
     std::string tile_words(const A11ySssState& state, int tile);
-    /* A tile as spoken on entering it: its words, then a stage's
-     * description ("Corneria. A fight on the hull of ..."). */
+    /* A tile as spoken on entering it: its words, then for a stage without
+     * marked locations "No marked locations.", then a stage's description
+     * ("Corneria. No marked locations. A fight on the hull of ..."). */
     std::string hover_words(const A11ySssState& state, int tile);
 
 private:

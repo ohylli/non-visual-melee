@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-or-later */
 #include "sss_speech.hpp"
+#include "marked_locations.hpp"
 #include "sentences.hpp"
 #include "speech.hpp"
 #include "sss_names.hpp"
@@ -121,6 +122,10 @@ std::string SssSpeech::hover_words(const A11ySssState& state, int tile) {
     std::string out = tile_words(state, tile);
     if (tile == A11Y_SSS_RANDOM_TILE || state.tiles[tile].state == A11Y_SSS_LOCKED) {
         return out;
+    }
+    /* A stage with marks adds nothing: STAGES.md lists them. */
+    if (!marked_stage(state.tiles[tile].stage)) {
+        add_sentence(out, kNoMarkedLocations);
     }
     if (std::optional<std::string_view> description = stage_description(state.tiles[tile].stage)) {
         add_sentence(out, *description);

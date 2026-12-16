@@ -24,7 +24,8 @@ What changed in each release of Non-Visual Melee, newest first.
   only: while it is transformed nothing is said, and as it turns back
   everyone's location is said. Your location, Opponents' location and
   Starting locations in Match announcement settings switch each off. The new
-  stages.html in the zip describes the marked stages.
+  stages.html in the zip describes the marked stages, and stage select says
+  "No marked locations." for every other stage.
 
 ### Fixed
 
