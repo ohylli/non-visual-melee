@@ -112,6 +112,10 @@ _Avoid_: Callout, combat speech, match speech
 The match announcement of an item a player has taken, by picking it up, catching it or touching it, in your voice or the opponents' voice by who took it.
 _Avoid_: Item callout, grab announcement (a grab is a fighter seizing another)
 
+**Location announcement**:
+The match announcement of the marked location a fighter has come to stand in, by landing or walking, when it differs from the one they were last in, in your voice or the opponents' voice by whose it is. At GO, the **starting location** announcement says where each fighter begins.
+_Avoid_: Location callout, position announcement (a position cue is a cue)
+
 **Player label**:
 The words a match announcement names a player by when the voice alone does not tell whom it is about: the player's name tag where they have one, otherwise their port ("P2") or, for a computer player, "CPU" and their slot ("CPU 3"); a teammate's label starts with "teammate". The character's name is never used.
 _Avoid_: Player name, tag, port name
@@ -365,6 +369,10 @@ _Avoid_: Roof, overhang (an overhang is a ceiling with a wall beside it), unders
 **Wall**:
 A side of solid stage, which stops a fighter moving through it sideways, whether it rises from a floor or hangs below one on the stage's underside. A wall drawn in several lines joined end to end is one wall, its **face**.
 _Avoid_: Barrier, obstacle, side
+
+**Marked location**:
+A named part of a stage that location announcements report, kept short because the name alone is heard mid-fight: Battlefield's "main", "left", "right" and "top". A marked location is one or more whole floors; a floor no location names is unmarked, and standing on it changes nothing. A stage the fork has not marked yet has no marked locations.
+_Avoid_: Tag, location tag (a name tag is a player's), section, zone, area
 
 ### Items
 
