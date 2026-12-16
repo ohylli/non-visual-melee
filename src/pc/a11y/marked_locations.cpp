@@ -66,11 +66,13 @@ constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Castle, A11Y_St_Kind_Castle, kCastle},
 };
 
-/* Pokémon Stadium's forms and phases (primer, "Stages that move"). */
-constexpr int kStadiumNeutral = 5;
-constexpr int kStadiumSinking = 4; /* the old layout sinking */
-constexpr int kStadiumRising = 5;  /* the new one rising */
-constexpr int kStadiumTidying = 6;
+/* Pokémon Stadium's form (A11yMatchHud.stadium_form) and phases
+ * (stadium_phase), two different numberings (primer, "Stages that move"). */
+constexpr int kFormNeutral = 5;
+constexpr int kPhaseWaiting = 0;
+constexpr int kPhaseSinking = 4; /* the old layout sinking */
+constexpr int kPhaseRising = 5;  /* the new one rising */
+constexpr int kPhaseTidying = 6;
 
 }  // namespace
 
@@ -106,14 +108,14 @@ bool marks_stand(A11yGround ground, int stadium_form, int stadium_phase) {
      * the big screen previews it, the old layout stands, which is neutral
      * when the coming form is not; from 6 on the new form stands. */
     switch (stadium_phase) {
-    case kStadiumSinking:
-    case kStadiumRising:
+    case kPhaseSinking:
+    case kPhaseRising:
         return false;
-    case 0:
-    case kStadiumTidying:
-        return stadium_form == kStadiumNeutral;
+    case kPhaseWaiting:
+    case kPhaseTidying:
+        return stadium_form == kFormNeutral;
     default:
-        return stadium_form != kStadiumNeutral;
+        return stadium_form != kFormNeutral;
     }
 }
 

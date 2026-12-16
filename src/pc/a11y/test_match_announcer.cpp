@@ -1269,14 +1269,12 @@ constexpr int kUnmarked = 10;
 
 /* The player stands on the floor line. */
 void stand(A11yMatchHud& hud, int slot, int line) {
-    hud.players[slot].grounded = true;
     hud.players[slot].floor = line;
 }
 
 /* The player leaves the ground: a jump, a fall, a ledge, the respawn
  * platform. */
 void airborne(A11yMatchHud& hud, int slot) {
-    hud.players[slot].grounded = false;
     hud.players[slot].floor = -1;
 }
 
@@ -1355,8 +1353,7 @@ void locations_the_air_says_nothing() {
     f.go();
     stand(f.hud, 0, kMainMiddle);
     f.ticks();
-    f.hud.players[0].grounded = false;
-    f.hud.players[0].floor = kTopPlatform;
+    airborne(f.hud, 0);
     assert(f.ticks(10).empty());
     stand(f.hud, 0, kMainMiddle);
     assert(f.ticks().empty());

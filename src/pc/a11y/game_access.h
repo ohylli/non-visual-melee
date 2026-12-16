@@ -1247,9 +1247,11 @@ typedef struct A11yMatchState {
 void a11y_game_match_state(int local_port, bool online, uint64_t held_mask,
     const A11yMatchSearch* search, A11yMatchState* out);
 
-/* What the match's HUD shows of each player, and what each takes, read once
- * a tick by the match announcements (.scratch/match-announcements/spec.md;
- * primer docs/a11y/gameplay-state.md, "The HUD"). Slot i is player slot i;
+/* What the match's HUD shows of each player, what each takes and the floor
+ * each stands on, with the stage that floor is looked up in, read once a
+ * tick by the match announcements (.scratch/match-announcements/spec.md,
+ * .scratch/marked-locations/spec.md; primer docs/a11y/gameplay-state.md,
+ * "The HUD" and "Marked locations"), which follow every slot. Slot i is player slot i;
  * in VS and online slot n plays on port n. */
 enum { A11Y_MATCH_SLOTS = 6 };
 
@@ -1310,14 +1312,11 @@ typedef struct A11yMatchHudPlayer {
      * of a healing item, a Metal Box or a Cloaking Device uses it up within
      * the tick. Game state, so a rollback can lower it. */
     int taken[A11Y_ITEM_COMMON_KINDS];
-    /* The main fighter stands on the ground (ground_or_air GA_Ground): not
-     * in the air, on a ledge or on the respawn platform, all of which the
-     * game counts as air. */
-    bool grounded;
-    /* The floor line under the main fighter's feet while grounded
-     * (coll_data.floor.index, which keeps its last value in the air),
-     * checked against the stage's line count; -1 in the air or for a line
-     * out of range. A line id names the same floor in every run of one disc
+    /* The floor line under the main fighter's feet while on the ground
+     * (ground_or_air GA_Ground, coll_data.floor.index), checked against the
+     * stage's line count; -1 in the air, on a ledge or on the respawn
+     * platform, all of which the game counts as air, for a line out of range
+     * and for a demo fighter. A line id names the same floor in every run of one disc
      * (primer docs/a11y/gameplay-state.md, "Marked locations"). */
     int floor;
 } A11yMatchHudPlayer;

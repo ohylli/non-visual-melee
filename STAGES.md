@@ -9,9 +9,9 @@ guide's
 section has the rest, and the settings are in Match announcement settings:
 Your location, Opponents' location and Starting locations.
 
-A location is a floor you stand on. In the air, hanging on a ledge or on the
-respawn platform you keep your last location, and so does a floor no location
-covers; a KO forgets it, so your first landing after you come back is said.
+A location is a floor you stand on. In the air or hanging on a ledge you keep
+your last location, and so does a floor no location covers; a KO forgets it,
+so your first landing after you come back from the respawn platform is said.
 
 Each stage below lists its layout from left to right and bottom to top, then
 what each of its names covers. The stages not listed have no marked locations

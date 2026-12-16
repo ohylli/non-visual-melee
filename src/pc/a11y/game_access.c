@@ -1495,6 +1495,20 @@ static void match_floor_end(
     out->deadly = !match_cast_floor(x, end.y + A11Y_CAST_LIFT, bottom, -1, &below, &y);
 }
 
+/* The floor line a fighter stands on, checked against the stage's line
+ * count, or -1 in the air (a ledge and the respawn platform included),
+ * where coll_data.floor.index keeps its last value. The fighter's own
+ * collision step keeps it, so it needs no cast (gameplay-state.md, "How far
+ * to the edge?"). No stage's lines are loaded before the run's first match. */
+static int match_standing_line(const Fighter* fp) {
+    const MapCollData* coll = mpLib_8004D164();
+    if (coll == NULL || fp->ground_or_air != GA_Ground) {
+        return -1;
+    }
+    int line = fp->coll_data.floor.index;
+    return line >= 0 && line < coll->line_count ? line : -1;
+}
+
 /* The floor below a fighter in play (A11yMatchState.below), and its ends.
  * The bottom blast zone is where a fall would end. */
 static void match_floor_below(
@@ -1502,10 +1516,9 @@ static void match_floor_below(
     out->found = false;
     out->line = -1;
     out->platform = false;
-    int line_count = mpLib_8004D164()->line_count;
     if (fp->ground_or_air == GA_Ground) {
-        int line = fp->coll_data.floor.index;
-        if (line >= 0 && line < line_count) {
+        int line = match_standing_line(fp);
+        if (line >= 0) {
             out->found = true;
             out->line = line;
             out->y = fp->cur_pos.y;
@@ -2059,17 +2072,11 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
         for (int kind = 0; kind < A11Y_ITEM_COMMON_KINDS; kind++) {
             player->taken[kind] = (int)pl_8003E2CC(slot, (Pl_ItemLog)kind);
         }
-        /* The floor under the feet needs no cast: the fighter's own
-         * collision step keeps it (gameplay-state.md, "How far to the
-         * edge?"). */
-        player->grounded = fp->ground_or_air == GA_Ground;
-        player->floor = -1;
-        if (player->grounded) {
-            int line = fp->coll_data.floor.index;
-            if (line >= 0 && line < mpLib_8004D164()->line_count) {
-                player->floor = line;
-            }
-        }
+        /* A demo fighter (an intro splash's, a cutscene's, the results')
+         * stands on no stage: its ground state may never have been set,
+         * and the stage's lines may be another scene's, freed. */
+        player->floor =
+            Player_GetPlayerSlotType(slot) == Gm_PKind_Demo ? -1 : match_standing_line(fp);
     }
     if (!out->match) {
         return;

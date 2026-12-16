@@ -91,7 +91,7 @@ With the features below, these modes are accessible:
 ##### Match announcements
 
 During a match, two voices of their own, beside your screen reader, tell you
-what the game's display shows: your voice speaks about you, and the opponents'
+what happens in the match: your voice speaks about you, and the opponents'
 voice about everyone else, teammates included.
 
 - **Damage.** Each player's damage once it settles, either on every change or
@@ -102,11 +102,9 @@ voice about everyone else, teammates included.
   with each player's location at GO. Nothing is said in the air, and a floor
   no location covers keeps the last one. Marked so far: Battlefield, Pokémon
   Stadium in its own form only (nothing is said while it is transformed), and
-  Princess Peach's Castle; stage select says "No marked locations." for
-  every other stage.
+  Princess Peach's Castle.
   [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
-  describes each marked stage and what each of its names covers; the zip holds
-  it too, as `stages.html`. Your location, Opponents' location and Starting
+  describes each marked stage and what each of its names covers. Your location, Opponents' location and Starting
   locations, in Match announcement settings, turn each part off.
 - **Items.** Each item a player takes, in that player's voice. Your screen
   reader names each item as it appears.

@@ -313,9 +313,7 @@ void MatchAnnouncer::locations(const A11yMatchHud& hud, const MatchAnnouncementV
 
 int MatchAnnouncer::location_at(const A11yMatchHud& hud, const A11yMatchHudPlayer& seen) {
     const MarkedStage* stage = marked_stage(hud.ground);
-    if (stage == nullptr || !seen.grounded ||
-        !marks_stand(hud.ground, hud.stadium_form, hud.stadium_phase))
-    {
+    if (stage == nullptr || !marks_stand(hud.ground, hud.stadium_form, hud.stadium_phase)) {
         return -1;
     }
     return stage->location_of(seen.floor);
