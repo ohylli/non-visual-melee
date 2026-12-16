@@ -73,7 +73,7 @@ The draft is right when:
 
 - its name is `Non-Visual Melee <version> beta`, `isDraft` is true, `isPrerelease` false, and its one asset is `NonVisualMelee-Windows-x86_64.zip`;
 - `diff -B` prints nothing: the notes are the pre-flight's;
-- the zip's listing holds `melee-windows-x86_64/melee.exe` with `readme.html` and `changelog.html` beside it. The zip is listed, never extracted or run.
+- the zip's listing holds `melee-windows-x86_64/melee.exe` with `readme.html`, `changelog.html` and `stages.html` beside it. The zip is listed, never extracted or run.
 
 Then show the maintainer the notes as `gh release view a11y-v<version>` prints them, say what was checked, and ask whether to publish. Tell them too that a draft lives at a temporary `untagged-…` address, the `url` that command prints: until it is published, the notes' download link finds nothing, while their links to the guide and the changelog at the tag already work.
 

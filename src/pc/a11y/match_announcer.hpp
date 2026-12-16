@@ -42,10 +42,22 @@
  * player's label, "Ray Gun", "P3, Ray Gun", in the player's voice, each
  * player's pickups under a subject of their own (pickup_subject), so a
  * pickup never takes the place of a damage or stock line, nor they its.
+ *
+ * Locations (.scratch/marked-locations/spec.md) are said on the tick a
+ * player comes to stand on a floor of a different marked location
+ * (marked_locations.hpp), by landing or walking across a join: its name
+ * after the player's label, "top", "P2 top", in the player's voice, under a
+ * subject of their own (location_subject), so a newer location replaces one
+ * still waiting. A player on an unmarked floor keeps their last location, in
+ * the air, on a ledge or on the respawn platform too; a KO forgets it, so
+ * the first marked floor after the respawn is said, even the same one. At GO
+ * each player's location is said where they stand on a marked floor, with
+ * Starting locations on; off, it is taken as said.
  * Game thread only. */
 #pragma once
 #include "game_access.h"
 #include "item_takes.hpp"
+#include "marked_locations.hpp"
 #include "speech.hpp"
 #include <array>
 #include <chrono>
@@ -81,6 +93,14 @@ struct MatchAnnouncementValues {
     bool your_stocks = true;
     /* Everyone else's, teammates included. */
     bool opponents_stocks = true;
+    /* Off, the marked location you come to stand on is not said. */
+    bool your_location = true;
+    /* Off, nobody else's is: teammates included. */
+    bool opponents_location = true;
+    /* Off, the locations at GO are taken as said, so the first location
+     * said is the first change. A side whose own switch is off stays
+     * unsaid either way. */
+    bool starting_locations = true;
     /* Off, a teammate's damage and stocks are taken as said. */
     bool teammates = true;
     /* Off, each minute passes unsaid. */
@@ -143,6 +163,10 @@ private:
         int stocks = 0;
         /* "P2", "teammate Bob", or empty where no label is said. */
         std::string label;
+        /* The marked location stood on last, an index into the stage's
+         * locations, said or taken as said; -1 for none yet, or forgotten
+         * at a KO. */
+        int location = -1;
 
         Voice voice() const;
         /* A teammate behind the Teammates switch: nothing of theirs said. */
@@ -151,7 +175,8 @@ private:
         }
     };
 
-    void start(const A11yMatchHud& hud, Clock::time_point now);
+    void start(
+        const A11yMatchHud& hud, const MatchAnnouncementValues& values, Clock::time_point now);
     /* Starts following a player whose panel shows: the figure shown taken
      * as said. */
     void follow(const A11yMatchHud& hud, int slot, Clock::time_point now);
@@ -166,6 +191,7 @@ private:
     /* Off for a teammate behind the Teammates switch. */
     DamageMode damage_mode(const Player& player, const MatchAnnouncementValues& values) const;
     bool stocks_on(const Player& player, const MatchAnnouncementValues& values) const;
+    bool location_on(const Player& player, const MatchAnnouncementValues& values) const;
     /* Says the time left when the countdown reached a whole minute or 30
      * seconds since last tick. */
     void time_left(const A11yMatchHud& hud, const MatchAnnouncementValues& values);
@@ -177,6 +203,13 @@ private:
     /* Follows every present slot's takes, and says each followed player's
      * with Item pickups on, a tick's takes in one line. */
     void pickups(const A11yMatchHud& hud, const MatchAnnouncementValues& values);
+    /* Follows each followed player's marked location, and says a change to
+     * a different one by the switches. */
+    void locations(const A11yMatchHud& hud, const MatchAnnouncementValues& values);
+    /* The marked location the player stands on, an index into the stage's
+     * locations: -1 on an unmarked stage or floor, or off the ground. */
+    static int location_at(const A11yMatchHud& hud, const A11yMatchHudPlayer& seen);
+    void say_location(const MarkedStage& stage, int slot);
     /* Whether the player's figure shown now is to be said once it settles,
      * by the mode in force. */
     bool owed(const Player& player, const MatchAnnouncementValues& values) const;
@@ -186,6 +219,7 @@ private:
     std::string line(const Player& player, int figure) const;
     std::string stock_line(const Player& player, int stocks) const;
     std::string pickup_line(const Player& player, const std::vector<A11yItem>& kinds);
+    static std::string location_line(const Player& player, std::string_view name);
 
     Speech& m_speech;
     Stage m_stage = Stage::waiting;

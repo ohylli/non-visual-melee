@@ -35,7 +35,7 @@ void MatchAnnouncer::tick(
          * a predicted tick can reach GAME! and a rollback take it back: the
          * match goes on, followed afresh from what the HUD shows. */
         if (m_stage != Stage::gone && hud.match && hud.hud_enabled && !hud.decided) {
-            start(hud, now);
+            start(hud, values, now);
         }
         return;
     }
@@ -99,10 +99,14 @@ void MatchAnnouncer::tick(
             player.said = player.shown;
         }
     }
+    locations(hud, values);
     pickups(hud, values);
 }
 
-void MatchAnnouncer::start(const A11yMatchHud& hud, Clock::time_point now) {
+void MatchAnnouncer::start(
+    const A11yMatchHud& hud, const MatchAnnouncementValues& values, Clock::time_point now) {
+    /* GO itself, not a match going on after a rollback took GAME! back. */
+    const bool go = m_stage == Stage::waiting;
     m_stage = Stage::running;
     /* The starting minute is not said. */
     m_time_left = countdown(hud);
@@ -126,6 +130,17 @@ void MatchAnnouncer::start(const A11yMatchHud& hud, Clock::time_point now) {
             m_takes[slot].tick(seen);
         }
     }
+    /* The starting locations: each followed player's on a marked floor, in
+     * slot order. Off, each is taken as said (follow). */
+    const MarkedStage* stage = marked_stage(hud.ground);
+    if (go && stage != nullptr && values.on && values.starting_locations) {
+        for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+            const Player& player = m_players[slot];
+            if (player.tracked && player.location >= 0 && location_on(player, values)) {
+                say_location(*stage, slot);
+            }
+        }
+    }
 }
 
 void MatchAnnouncer::follow(const A11yMatchHud& hud, int slot, Clock::time_point now) {
@@ -140,6 +155,8 @@ void MatchAnnouncer::follow(const A11yMatchHud& hud, int slot, Clock::time_point
     player.said = seen.out ? 0 : seen.damage;
     player.since = now;
     player.label = player.yours || !m_labelled ? std::string() : label(hud, slot);
+    /* Where they stand, taken as said; out, nowhere. */
+    player.location = seen.out ? -1 : location_at(hud, seen);
 }
 
 bool MatchAnnouncer::newcomer(const A11yMatchHud& hud, int slot) const {
@@ -189,6 +206,12 @@ bool MatchAnnouncer::stocks_on(const Player& player, const MatchAnnouncementValu
            (player.yours ? values.your_stocks : values.opponents_stocks);
 }
 
+bool MatchAnnouncer::location_on(
+    const Player& player, const MatchAnnouncementValues& values) const {
+    return values.on && !player.left_out(values) &&
+           (player.yours ? values.your_location : values.opponents_location);
+}
+
 void MatchAnnouncer::stocks(
     const A11yMatchHud& hud, int slot, const MatchAnnouncementValues& values) {
     const int count = hud.players[slot].stocks;
@@ -231,6 +254,58 @@ void MatchAnnouncer::pickups(const A11yMatchHud& hud, const MatchAnnouncementVal
         }
         m_speech.announce_voice(player.voice(), pickup_subject(slot), pickup_line(player, kinds));
     }
+}
+
+void MatchAnnouncer::locations(const A11yMatchHud& hud, const MatchAnnouncementValues& values) {
+    const MarkedStage* stage = marked_stage(hud.ground);
+    if (stage == nullptr) {
+        return;
+    }
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        const A11yMatchHudPlayer& seen = hud.players[slot];
+        Player& player = m_players[slot];
+        if (!player.tracked) {
+            continue;
+        }
+        if (seen.out) {
+            /* Forgotten: the first marked floor after the respawn is said,
+             * even the one they were knocked off. */
+            player.location = -1;
+            continue;
+        }
+        if (!hud.hud_enabled) {
+            /* The HUD hidden mid-match: held until it shows again, as
+             * damage is. */
+            continue;
+        }
+        /* An unmarked floor, the air, a ledge or the respawn platform keep
+         * the last location. */
+        const int location = location_at(hud, seen);
+        if (location < 0 || location == player.location) {
+            continue;
+        }
+        player.location = location;
+        if (location_on(player, values)) {
+            /* At once, no settle time: a newer location replaces one still
+             * waiting, so fast platform hopping ends on the latest. Off, it
+             * is taken as said. */
+            say_location(*stage, slot);
+        }
+    }
+}
+
+int MatchAnnouncer::location_at(const A11yMatchHud& hud, const A11yMatchHudPlayer& seen) {
+    const MarkedStage* stage = marked_stage(hud.ground);
+    if (stage == nullptr || !seen.grounded) {
+        return -1;
+    }
+    return stage->location_of(seen.floor);
+}
+
+void MatchAnnouncer::say_location(const MarkedStage& stage, int slot) {
+    const Player& player = m_players[slot];
+    m_speech.announce_voice(player.voice(), location_subject(slot),
+        location_line(player, stage.locations[player.location].name));
 }
 
 void MatchAnnouncer::time_left(const A11yMatchHud& hud, const MatchAnnouncementValues& values) {
@@ -309,6 +384,16 @@ std::string MatchAnnouncer::pickup_line(const Player& player, const std::vector<
         }
         add_part(line, name.value_or(kUnknownItem));
     }
+    return line;
+}
+
+std::string MatchAnnouncer::location_line(const Player& player, std::string_view name) {
+    /* As a damage line, the label with no comma: "P2 top". */
+    std::string line = player.label;
+    if (!line.empty()) {
+        line += ' ';
+    }
+    line += name;
     return line;
 }
 

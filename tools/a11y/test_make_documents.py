@@ -46,13 +46,17 @@ def made(run):
         return make_documents.make_documents("repo", out, run)
 
 
+ALL_GOOD = {"readme.html": "<html>", "changelog.html": "<html>", "stages.html": "<html>"}
+
+
 def test_commands():
-    run, calls = fake_pandoc({"readme.html": "<html>", "changelog.html": "<html>"})
+    run, calls = fake_pandoc(ALL_GOOD)
     errors = made(run)
-    check(errors == [], f"two good files refused: {errors}")
-    check(len(calls) == 2, f"{len(calls)} pandoc runs, not 2")
-    for call, source, title in zip(calls, ("ACCESSIBILITY.md", "CHANGELOG.md"),
-                                   ("Non-Visual Melee", "Non-Visual Melee changes")):
+    check(errors == [], f"three good files refused: {errors}")
+    check(len(calls) == 3, f"{len(calls)} pandoc runs, not 3")
+    for call, source, title in zip(calls, ("ACCESSIBILITY.md", "CHANGELOG.md", "STAGES.md"),
+                                   ("Non-Visual Melee", "Non-Visual Melee changes",
+                                    "Non-Visual Melee stages")):
         check(call[:4] == ["pandoc", "-f", "gfm", "-s"], f"not gfm to a standalone page: {call}")
         check(f"pagetitle={title}" in call, f"{source}'s page not titled {title}: {call}")
         check("lang=en" in call, f"{source}'s page language not English: {call}")
@@ -61,19 +65,29 @@ def test_commands():
 
 
 def test_refusals():
-    run, _ = fake_pandoc({"readme.html": "<html>", "changelog.html": ""})
+    run, _ = fake_pandoc({**ALL_GOOD, "changelog.html": ""})
     errors = made(run)
     check(len(errors) == 1 and "changelog.html" in errors[0] and "empty" in errors[0],
           f"an empty changelog.html: {errors}")
 
-    run, _ = fake_pandoc({"changelog.html": "<html>"})
+    run, _ = fake_pandoc({"changelog.html": "<html>", "stages.html": "<html>"})
     errors = made(run)
     check(len(errors) == 1 and "readme.html" in errors[0] and "missing" in errors[0],
           f"a missing readme.html: {errors}")
 
-    run, _ = fake_pandoc({"readme.html": "<html>", "changelog.html": "<html>"}, returncode=64)
+    run, _ = fake_pandoc({"readme.html": "<html>", "changelog.html": "<html>"})
     errors = made(run)
-    check(len(errors) == 2 and all("pandoc failed" in e for e in errors),
+    check(len(errors) == 1 and "stages.html" in errors[0] and "missing" in errors[0],
+          f"a missing stages.html: {errors}")
+
+    run, _ = fake_pandoc({**ALL_GOOD, "stages.html": ""})
+    errors = made(run)
+    check(len(errors) == 1 and "stages.html" in errors[0] and "empty" in errors[0],
+          f"an empty stages.html: {errors}")
+
+    run, _ = fake_pandoc(ALL_GOOD, returncode=64)
+    errors = made(run)
+    check(len(errors) == 3 and all("pandoc failed" in e for e in errors),
           f"pandoc failing: {errors}")
 
     def no_pandoc(command, **_):

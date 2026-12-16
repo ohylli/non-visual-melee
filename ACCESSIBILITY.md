@@ -94,6 +94,14 @@ voice about everyone else, teammates included.
 - **Damage.** Each player's damage once it settles, either on every change or
   only when it passes a set interval.
 - **Stocks.** Each stock lost.
+- **Locations.** On a stage with marked locations, the part of the stage each
+  player lands or walks onto, such as "left" for Battlefield's left platform,
+  with each player's location at GO. Nothing is said in the air, and a floor
+  no location covers keeps the last one. Marked so far: Battlefield.
+  [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
+  describes each marked stage and what each of its names covers; the zip holds
+  it too, as `stages.html`. Your location, Opponents' location and Starting
+  locations, in Match announcement settings, turn each part off.
 - **Items.** Each item a player takes, in that player's voice. Your screen
   reader names each item as it appears.
 - **Time left.** In a timed match, your screen reader says the time left at
@@ -245,8 +253,9 @@ These parts of the game are not accessible yet:
 1. Download the latest release from the
    [releases page](https://github.com/ohylli/non-visual-melee/releases/latest).
 2. Extract the downloaded zip file into a folder of your choice. Beside
-   `melee.exe` the folder holds `readme.html`, this guide, and
-   `changelog.html`, what changed in each release.
+   `melee.exe` the folder holds `readme.html`, this guide,
+   `changelog.html`, what changed in each release, and `stages.html`, the
+   stages with marked locations.
 3. Run `melee.exe` from that folder. It opens the launcher, and on the first
    start it asks you to choose your disc image with Choose Disc.
 4. If you are unsure you have the right disc image, press Verify Disc to check

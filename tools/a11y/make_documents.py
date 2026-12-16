@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Make the zip's two documents, readme.html and changelog.html.
+"""Make the zip's documents, readme.html, changelog.html and stages.html.
 
   python3 tools/a11y/make_documents.py OUT_DIR
 
@@ -8,9 +8,10 @@ Writes, into OUT_DIR (made if missing), each as a standalone HTML page in
 English, made by pandoc from GitHub-flavoured Markdown:
 
   - readme.html from ACCESSIBILITY.md, titled "Non-Visual Melee";
-  - changelog.html from CHANGELOG.md, titled "Non-Visual Melee changes".
+  - changelog.html from CHANGELOG.md, titled "Non-Visual Melee changes";
+  - stages.html from STAGES.md, titled "Non-Visual Melee stages".
 
-Every zip CI makes carries both beside melee.exe or Melee.app
+Every zip CI makes carries all three beside melee.exe or Melee.app
 (.github/workflows/a11y.yml), each made from the commit it builds. Needs
 pandoc on PATH. Exits 1, naming the file, when pandoc fails or leaves a page
 missing or empty, so the job fails rather than ship a zip without it.
@@ -30,6 +31,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fi
 DOCUMENTS = (
     ("ACCESSIBILITY.md", "readme.html", "Non-Visual Melee"),
     ("CHANGELOG.md", "changelog.html", "Non-Visual Melee changes"),
+    ("STAGES.md", "stages.html", "Non-Visual Melee stages"),
 )
 
 
@@ -43,7 +45,7 @@ def pandoc_command(source, page, title):
 
 def make_documents(repo_root, out_dir, run=subprocess.run):
     """Make each page into out_dir; return an error line per page that
-    failed, empty when both were made."""
+    failed, empty when every page was made."""
     errors = []
     for source, name, title in DOCUMENTS:
         page = os.path.join(out_dir, name)

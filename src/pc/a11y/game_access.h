@@ -5,6 +5,7 @@
 #pragma once
 #include "character_kinds.h"
 #include "css_kinds.h"
+#include "ground_kinds.h"
 #include "item_kinds.h"
 #include "stage_kinds.h"
 #include <stdbool.h>
@@ -1309,6 +1310,16 @@ typedef struct A11yMatchHudPlayer {
      * of a healing item, a Metal Box or a Cloaking Device uses it up within
      * the tick. Game state, so a rollback can lower it. */
     int taken[A11Y_ITEM_COMMON_KINDS];
+    /* The main fighter stands on the ground (ground_or_air GA_Ground): not
+     * in the air, on a ledge or on the respawn platform, all of which the
+     * game counts as air. */
+    bool grounded;
+    /* The floor line under the main fighter's feet while grounded
+     * (coll_data.floor.index, which keeps its last value in the air),
+     * checked against the stage's line count; -1 in the air or for a line
+     * out of range. A line id names the same floor in every run of one disc
+     * (primer docs/a11y/gameplay-state.md, "Marked locations"). */
+    int floor;
 } A11yMatchHudPlayer;
 
 typedef struct A11yMatchHud {
@@ -1351,6 +1362,10 @@ typedef struct A11yMatchHud {
     int you;
     /* A netplay session. Set by the caller. */
     bool online;
+    /* The stage as the match plays it (stage_info.grkind), whose marked
+     * locations the players' floors are looked up in (marked_locations.hpp);
+     * A11Y_NO_GROUND for one ground_kinds.h does not list. */
+    A11yGround ground;
     A11yMatchHudPlayer players[A11Y_MATCH_SLOTS];
 } A11yMatchHud;
 

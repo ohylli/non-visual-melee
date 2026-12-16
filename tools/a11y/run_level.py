@@ -85,6 +85,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "port_menu_voices": ["--muted"], "match_port_menu": ["--muted"], "direct_call": ["--muted"],
         "match_damage": ["--muted"], "match_thresholds": ["--muted"], "match_stocks": ["--muted"],
         "match_stock_steal": ["--muted"], "match_time": ["--muted"], "match_items_vs": ["--muted"],
+        "match_locations_battlefield": ["--muted"], "match_locations_cpu4": ["--muted"],
         # Positional sound effects follow Accessibility, which --muted keeps on.
         "match_sfx": ["--muted"],
         "match_stage_sounds": ["--muted"],
@@ -133,6 +134,8 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
        "match_damage": {"MELEE_DEBUG_VS": "cpu", "MELEE_DEBUG_VS_STOCKS": "2"},
        "match_thresholds": {"MELEE_DEBUG_VS": "cpu", "MELEE_DEBUG_VS_STOCKS": "2"},
        "match_stocks": {"MELEE_DEBUG_VS": "1", "MELEE_DEBUG_VS_STOCKS": "3"},
+       "match_locations_battlefield": debug_vs("31"),
+       "match_locations_cpu4": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "31"},
        "match_opponent": debug_vs(),
        "match_gap": debug_vs(),
        "match_gap_battlefield": debug_vs("31"),
@@ -179,6 +182,9 @@ ABSENT = {"sss_skipped": re.compile(r'"Stage select\.'),
                                            + READY),
           # Four CPUs: nobody is "you", in speech or in your voice.
           "results_cpu4": re.compile(r'\[a11y\] speak .*, you\b|\[a11y\] voice yours\b|' + READY),
+          # Four CPUs: nobody is "you", and every location line is labelled.
+          "match_locations_cpu4": re.compile(r'\[a11y\] voice yours( \w+)?: |'
+                                             r'\[a11y\] voice opponents: "(main|left|right|top)"'),
           # A one-minute match: its starting minute is never said.
           "match_time": re.compile(r'"\d+ minutes? left"'),
           # The prompts up for one frame only, replaced before they are said.
@@ -253,6 +259,14 @@ LAUNCHER_VOICE_SAMPLES = [(YOUR_SAMPLE, 5), (THEIR_SAMPLE, 1)]
 COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge": GAP_ONCE + LEDGE,
          "match_ledge_battlefield": LEDGE_BATTLEFIELD,
          "match_platform_battlefield": PLATFORM_ONCE, "training_menu": TRAINING_NUMBERS,
+         # Link's starting location, the left platform and the main floor
+         # again, each said once; Mario, idle on the top platform, his
+         # starting location alone.
+         "match_locations_battlefield": [(re.compile(r'\[a11y\] voice yours: "main"$'), 2),
+                                         (re.compile(r'\[a11y\] voice yours: "left"$'), 1),
+                                         (re.compile(r'\[a11y\] voice yours: "(right|top)"$'), 0),
+                                         (re.compile(r'\[a11y\] voice opponents: "top"$'), 1),
+                                         (re.compile(r'\[a11y\] voice opponents: "(main|left|right)"$'), 0)],
          "match_above_battlefield": above_counts(3, 0),
          "match_ceiling_yoshis_island": above_counts(0, 3),
          "match_above_kongo_jungle": above_counts(2, 0),

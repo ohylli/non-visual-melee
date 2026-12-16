@@ -36,13 +36,13 @@ DamageMode damage_mode(const Choice& choice) {
 
 MatchAnnouncementSettings::MatchAnnouncementSettings(ValueModel& model)
     : m_on(group(model).add_switch(SwitchSpec{"on", "Match announcements",
-          "Says what happens in a match: your damage, stocks and pickups in your voice, everyone "
-          "else's in the opponents' voice, and the time left and the items that appear on the "
-          "screen reader.",
+          "Says what happens in a match: your damage, stocks, location and pickups in your voice, "
+          "everyone else's in the opponents' voice, and the time left and the items that appear "
+          "on the screen reader.",
           true, true})),
       m_menu(group(model).add_menu(MenuSpec{"settings", "Match announcement settings",
-          "The voices, and what is announced: damage, stocks, teammates, the time left and "
-          "items."})),
+          "The voices, and what is announced: damage, stocks, locations, teammates, the time "
+          "left and items."})),
       m_voice_menu(group(model, &m_menu)
               .add_menu(MenuSpec{"voices", "Voice settings",
                   "Your voice and the opponents' voice: each one's voice, rate, volume and a "
@@ -64,6 +64,20 @@ MatchAnnouncementSettings::MatchAnnouncementSettings(ValueModel& model)
               .add_switch(SwitchSpec{"opponents_stocks", "Opponents' stocks",
                   "Says everyone else's stocks left each time they change, teammates included.",
                   true, true})),
+      m_your_location(group(model, &m_menu)
+              .add_switch(SwitchSpec{"your_location", "Your location",
+                  "Says the part of the stage you land or walk onto, such as a platform, on a "
+                  "stage with marked locations.",
+                  true, true})),
+      m_opponents_location(group(model, &m_menu)
+              .add_switch(SwitchSpec{"opponents_location", "Opponents' location",
+                  "Says the part of the stage everyone else lands or walks onto, teammates "
+                  "included.",
+                  true, true})),
+      m_starting_locations(group(model, &m_menu)
+              .add_switch(SwitchSpec{"starting_locations", "Starting locations",
+                  "Says where each player stands at GO, as the two location rows set.", true,
+                  true})),
       m_ko_counter(group(model, &m_menu)
               .add_switch(SwitchSpec{"ko_counter", "KO counter",
                   "Says Multi-Man Melee's counter each time it changes, on the screen reader: "
@@ -71,8 +85,8 @@ MatchAnnouncementSettings::MatchAnnouncementSettings(ValueModel& model)
                   true, true})),
       m_teammates(group(model, &m_menu)
               .add_switch(SwitchSpec{"teammates", "Teammates",
-                  "Says your teammates' damage, stocks and pickups in a team match, as the "
-                  "opponents' rows set. Off, teammates are left out.",
+                  "Says your teammates' damage, stocks, locations and pickups in a team match, as "
+                  "the opponents' rows set. Off, teammates are left out.",
                   true, true})),
       m_time_left(group(model, &m_menu)
               .add_switch(SwitchSpec{"time_left", "Time left",
@@ -110,6 +124,9 @@ MatchAnnouncementValues MatchAnnouncementSettings::values() const {
     values.damage_interval = static_cast<int>(std::lround(m_interval.value()));
     values.your_stocks = m_your_stocks.on();
     values.opponents_stocks = m_opponents_stocks.on();
+    values.your_location = m_your_location.on();
+    values.opponents_location = m_opponents_location.on();
+    values.starting_locations = m_starting_locations.on();
     values.ko_counter = m_ko_counter.on();
     values.teammates = m_teammates.on();
     values.time_left = m_time_left.on();

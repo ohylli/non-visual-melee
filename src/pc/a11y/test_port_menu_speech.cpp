@@ -796,7 +796,7 @@ constexpr const char* kCueSettingsRow =
     "the game's own sounds: positional sound effects and stage sounds.";
 constexpr const char* kAnnouncementSettingsRow =
     "Match announcement settings, Enter to open. The voices, and what is announced: damage, "
-    "stocks, teammates, the time left and items.";
+    "stocks, locations, teammates, the time left and items.";
 constexpr const char* kVoiceSettingsRow =
     "Voice settings, Enter to open. Your voice and the opponents' voice: each one's voice, rate, "
     "volume and a preview.";
@@ -839,8 +839,8 @@ void accessibility_category_rows(Rml::Context& context) {
         "included.",
         "Cues, On, Left and right to change. Turns every cue on or off.", kCueSettingsRow,
         "Match announcements, On, Left and right to change. Says what happens in a match: your "
-        "damage, stocks and pickups in your voice, everyone else's in the opponents' voice, and "
-        "the time left and the items that appear on the screen reader.",
+        "damage, stocks, location and pickups in your voice, everyone else's in the opponents' "
+        "voice, and the time left and the items that appear on the screen reader.",
         kAnnouncementSettingsRow, kResume};
     for (const std::string& text : said) {
         menu.step(1);

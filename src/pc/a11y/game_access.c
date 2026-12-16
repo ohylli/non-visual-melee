@@ -3,6 +3,7 @@
 #include "pc/compat.h"
 #include "character_kinds.h"
 #include "game_access.h"
+#include "ground_kinds.h"
 #include "item_kinds.h"
 #include "menu_kinds.h"
 #include "pc/net_match.h"
@@ -65,7 +66,7 @@
 #include <sysdolphin/baselib/synth.h>
 
 /* The fork's copies of the decomp's numbers (scene_kinds.h, menu_kinds.h,
- * character_kinds.h, stage_kinds.h, item_kinds.h) against the decomp's own. */
+ * character_kinds.h, stage_kinds.h, ground_kinds.h, item_kinds.h) against the decomp's own. */
 #define A11Y_CHECK_NUMBER(name, number)                                                            \
     _Static_assert(name == (number), #name " no longer has the number the fork's copy gives it");
 A11Y_SCENE_KINDS(A11Y_CHECK_NUMBER)
@@ -76,6 +77,7 @@ A11Y_STAGE_SELECT_MODES(A11Y_CHECK_NUMBER)
 A11Y_CHARACTER_KINDS(A11Y_CHECK_NUMBER)
 A11Y_CSS_MATCH_TYPES(A11Y_CHECK_NUMBER)
 A11Y_STAGE_KINDS(A11Y_CHECK_NUMBER)
+A11Y_GROUND_KINDS(A11Y_CHECK_NUMBER)
 A11Y_ITEM_KINDS(A11Y_CHECK_NUMBER)
 #undef A11Y_CHECK_NUMBER
 _Static_assert(A11Y_CSS_VS_CAMERA == VS_CAMERA, "VS_CAMERA no longer has the fork's number");
@@ -1972,9 +1974,24 @@ void a11y_game_match_state(int local_port, bool online, uint64_t held_mask,
 
 _Static_assert(A11Y_MATCH_SLOTS == Gm_Player_NumMax, "the game keeps another number of slots");
 
+/* The fork's ground for a GrKind, or none for one ground_kinds.h leaves
+ * out. */
+static A11yGround match_ground(int grkind) {
+    switch (grkind) {
+#define A11Y_GROUND_CASE(name, number)                                                             \
+    case number:                                                                                   \
+        return A11Y_##name;
+        A11Y_GROUND_KINDS(A11Y_GROUND_CASE)
+#undef A11Y_GROUND_CASE
+    default:
+        return A11Y_NO_GROUND;
+    }
+}
+
 void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
     memset(out, 0, sizeof(*out));
     out->online = online;
+    out->ground = A11Y_NO_GROUND;
     if (gm_GetCurrentGameMode() == GM_OPENING_MV) {
         /* The title screen's attract loop: its demo fights, CPUs with a HUD,
          * and the how-to-play movie are matches nobody plays, where only
@@ -2017,6 +2034,17 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
         for (int kind = 0; kind < A11Y_ITEM_COMMON_KINDS; kind++) {
             player->taken[kind] = (int)pl_8003E2CC(slot, (Pl_ItemLog)kind);
         }
+        /* The floor under the feet needs no cast: the fighter's own
+         * collision step keeps it (gameplay-state.md, "How far to the
+         * edge?"). */
+        player->grounded = fp->ground_or_air == GA_Ground;
+        player->floor = -1;
+        if (player->grounded) {
+            int line = fp->coll_data.floor.index;
+            if (line >= 0 && line < mpLib_8004D164()->line_count) {
+                player->floor = line;
+            }
+        }
     }
     if (!out->match) {
         return;
@@ -2038,6 +2066,7 @@ void a11y_game_match_hud(int local_port, bool online, A11yMatchHud* out) {
     out->timer_seconds = scene->timer_seconds > 0x7FFFFFFFu ? -1 : (int)scene->timer_seconds;
     out->timer_frames = scene->unk_2C;
     out->you = match_your_slot(local_port, online);
+    out->ground = match_ground(stage_info.grkind);
 }
 
 void a11y_game_home_run(A11yHomeRun* out) {

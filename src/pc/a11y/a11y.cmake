@@ -145,6 +145,7 @@ target_sources(melee PRIVATE
         ${CMAKE_CURRENT_LIST_DIR}/training_speech.cpp
         ${CMAKE_CURRENT_LIST_DIR}/training_names.cpp
         ${CMAKE_CURRENT_LIST_DIR}/match_announcer.cpp
+        ${CMAKE_CURRENT_LIST_DIR}/marked_locations.cpp
         ${CMAKE_CURRENT_LIST_DIR}/item_takes.cpp
         ${CMAKE_CURRENT_LIST_DIR}/match_announcement_settings.cpp
         ${CMAKE_CURRENT_LIST_DIR}/home_run_speech.cpp
@@ -598,11 +599,12 @@ if (TARGET unit_tests)
     add_dependencies(unit_tests pause_speech_test)
 
     # The match announcements against hand-written HUD snapshots and a fake
-    # clock, over fake voices, pickups included, and their rows in a value
-    # model; a fake bridge and its own pc_log_line.
+    # clock, over fake voices, pickups and locations included, and their rows
+    # in a value model; a fake bridge and its own pc_log_line.
     add_executable(match_announcer_test EXCLUDE_FROM_ALL
             ${CMAKE_CURRENT_LIST_DIR}/test_match_announcer.cpp
             ${CMAKE_CURRENT_LIST_DIR}/match_announcer.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/marked_locations.cpp
             ${CMAKE_CURRENT_LIST_DIR}/item_takes.cpp
             ${CMAKE_CURRENT_LIST_DIR}/item_names.cpp
             ${CMAKE_CURRENT_LIST_DIR}/match_announcement_settings.cpp
@@ -614,6 +616,17 @@ if (TARGET unit_tests)
     add_test(NAME match_announcer COMMAND match_announcer_test)
     set_tests_properties(match_announcer PROPERTIES LABELS melee)
     add_dependencies(unit_tests match_announcer_test)
+
+    # The marked locations' table: each stage found by its ground and by its
+    # tile, and each floor line's location.
+    add_executable(marked_locations_test EXCLUDE_FROM_ALL
+            ${CMAKE_CURRENT_LIST_DIR}/test_marked_locations.cpp
+            ${CMAKE_CURRENT_LIST_DIR}/marked_locations.cpp)
+    target_include_directories(marked_locations_test PRIVATE ${PROJECT_SOURCE_DIR}/src ${CMAKE_CURRENT_LIST_DIR})
+    target_compile_options(marked_locations_test PRIVATE -UNDEBUG)
+    add_test(NAME marked_locations COMMAND marked_locations_test)
+    set_tests_properties(marked_locations PROPERTIES LABELS melee)
+    add_dependencies(unit_tests marked_locations_test)
 
     # Results speech against hand-written snapshots of the scene; a fake
     # bridge and its own pc_log_line.

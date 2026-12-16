@@ -7,9 +7,10 @@
  * submenu that holds the rest: first the row opening Voice settings, whose
  * rows the voices register (VoiceSettings); Your damage and Opponents' damage,
  * each a choice of Off, Every change or Thresholds; the Damage interval both
- * share; Your stocks, Opponents' stocks, KO counter (Multi-Man Melee's,
- * stadium_run_speech.hpp), Teammates, Time left, Item appearances and Item
- * pickups, switches; and the tuning values: the
+ * share; Your stocks, Opponents' stocks, Your location, Opponents' location,
+ * Starting locations (.scratch/marked-locations/spec.md), KO counter
+ * (Multi-Man Melee's, stadium_run_speech.hpp), Teammates, Time left, Item
+ * appearances and Item pickups, switches; and the tuning values: the
  * settle time, and the Home-Run Contest's distance announcements' switch and
  * pace (home_run_speech.hpp).
  * The announcer reads them as they stand each tick, so a change takes effect
@@ -40,6 +41,9 @@ public:
     static constexpr const char* kDamageIntervalKey = "match_announcements.damage_interval";
     static constexpr const char* kYourStocksKey = "match_announcements.your_stocks";
     static constexpr const char* kOpponentsStocksKey = "match_announcements.opponents_stocks";
+    static constexpr const char* kYourLocationKey = "match_announcements.your_location";
+    static constexpr const char* kOpponentsLocationKey = "match_announcements.opponents_location";
+    static constexpr const char* kStartingLocationsKey = "match_announcements.starting_locations";
     static constexpr const char* kKoCounterKey = "match_announcements.ko_counter";
     static constexpr const char* kTeammatesKey = "match_announcements.teammates";
     static constexpr const char* kTimeLeftKey = "match_announcements.time_left";
@@ -57,6 +61,9 @@ private:
     Number m_interval;
     Switch m_your_stocks;
     Switch m_opponents_stocks;
+    Switch m_your_location;
+    Switch m_opponents_location;
+    Switch m_starting_locations;
     Switch m_ko_counter;
     Switch m_teammates;
     Switch m_time_left;

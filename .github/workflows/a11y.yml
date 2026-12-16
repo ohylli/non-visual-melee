@@ -29,9 +29,10 @@
 # release's draft, only on a tag. Every build job sets the app version
 # (MELEE_VERSION) from the root VERSION file, on every trigger, so a tag
 # build plays online with the base port's release and never takes the tag's
-# name as its version. Every zip holds readme.html and changelog.html beside
-# the game, made by pandoc from ACCESSIBILITY.md and CHANGELOG.md at the
-# commit built (tools/a11y/make_documents.py).
+# name as its version. Every zip holds readme.html, changelog.html and
+# stages.html beside the game, made by pandoc from ACCESSIBILITY.md,
+# CHANGELOG.md and STAGES.md at the commit built
+# (tools/a11y/make_documents.py).
 #
 # The Windows zip is the one that must ship: publish needs the Windows job to
 # pass, and takes whichever macOS zips were built. A failed macOS job leaves
@@ -145,14 +146,16 @@ jobs:
           cd dist
           zip -q Melee-Windows-x86_64.zip melee-windows-x86_64/melee-netcheck.exe
 
-      # readme.html (ACCESSIBILITY.md) and changelog.html (CHANGELOG.md),
-      # beside melee.exe. make_documents.py fails the job on a page pandoc
-      # left missing or empty, and unzip -l on one missing from the zip.
-      - name: Add readme.html and changelog.html
+      # readme.html (ACCESSIBILITY.md), changelog.html (CHANGELOG.md) and
+      # stages.html (STAGES.md), beside melee.exe. make_documents.py fails
+      # the job on a page pandoc left missing or empty, and unzip -l on one
+      # missing from the zip.
+      - name: Add readme.html, changelog.html and stages.html
         run: |
           python3 tools/a11y/make_documents.py dist/melee-windows-x86_64
           cd dist
           docs="melee-windows-x86_64/readme.html melee-windows-x86_64/changelog.html"
+          docs="${docs} melee-windows-x86_64/stages.html"
           zip -q Melee-Windows-x86_64.zip ${docs}
           unzip -l Melee-Windows-x86_64.zip ${docs}
 
@@ -277,14 +280,15 @@ jobs:
           otool -D Melee.app/Contents/Frameworks/libprism.dylib
           ls prism-*/LICENSES prism-*/NOTICE
 
-      # readme.html (ACCESSIBILITY.md) and changelog.html (CHANGELOG.md),
-      # into the zip's folder beside Melee.app. make_documents.py fails the
-      # job on a page pandoc left missing or empty.
-      - name: Make readme.html and changelog.html
+      # readme.html (ACCESSIBILITY.md), changelog.html (CHANGELOG.md) and
+      # stages.html (STAGES.md), into the zip's folder beside Melee.app.
+      # make_documents.py fails the job on a page pandoc left missing or
+      # empty.
+      - name: Make readme.html, changelog.html and stages.html
         run: python3 tools/a11y/make_documents.py "dist/${STAGE}"
 
       # The zip holds one folder, as the Windows zip does: Melee.app, the
-      # connection checker beside it, the two documents made above, and
+      # connection checker beside it, the three documents made above, and
       # Prism's and Signalsmith Stretch's licences. package_macos.sh builds
       # the melee target alone, so the checker is built here in the same
       # build directory. It links only the system's libraries; it is stripped
@@ -308,7 +312,7 @@ jobs:
           ditto -c -k --keepParent "${STAGE}" "${MAC_ZIP}"
           ls -lh "${MAC_ZIP}"
 
-      # The zip as a player gets it: unpacked, its folder listed with the two
+      # The zip as a player gets it: unpacked, its folder listed with the three
       # documents required in it, signatures verified, the oldest
       # macOS each binary loads on (minos: the base port sets no deployment
       # target, so it is the runner's macOS, and Homebrew's dylibs are built
@@ -321,7 +325,7 @@ jobs:
           mkdir zip-check
           ditto -x -k "dist/${MAC_ZIP}" zip-check
           find zip-check -maxdepth 2 | sort
-          for doc in readme.html changelog.html; do
+          for doc in readme.html changelog.html stages.html; do
             if [[ ! -s "zip-check/${STAGE}/${doc}" ]]; then
               echo "error: ${doc} missing or empty in the zip" >&2
               exit 1

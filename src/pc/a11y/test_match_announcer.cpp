@@ -2,9 +2,9 @@
 /* The match announcements against hand-written HUD snapshots and a fake
  * clock, speech over a fake screen reader with fake voices that record each
  * line, and the rows in a value model. Links match_announcer.cpp,
- * match_announcement_settings.cpp, value_model.cpp, game_text.cpp and
- * speech.cpp only, so this file supplies the pc_log_line that main.c
- * normally provides. */
+ * marked_locations.cpp, match_announcement_settings.cpp, value_model.cpp,
+ * game_text.cpp and speech.cpp only, so this file supplies the pc_log_line
+ * that main.c normally provides. */
 #include "match_announcement_settings.hpp"
 #include "match_announcer.hpp"
 #include "speech.hpp"
@@ -82,6 +82,7 @@ void empty_hands(A11yMatchHudPlayer& player) {
 A11yMatchHud before_go() {
     A11yMatchHud hud{};
     hud.match = true;
+    hud.ground = A11Y_NO_GROUND;
     hud.hud_enabled = false;
     hud.decided = false;
     hud.shows_stocks = true;
@@ -1253,6 +1254,318 @@ void pickups_the_switches() {
     assert(g.ticks().empty());
 }
 
+/* Battlefield's floor lines (marked_locations.cpp): the main floor's left
+ * end, middle and right end, and the three platforms. */
+constexpr int kMainLeftEnd = 0;
+constexpr int kMainMiddle = 1;
+constexpr int kLeftPlatform = 2;
+constexpr int kTopPlatform = 3;
+constexpr int kRightPlatform = 4;
+constexpr int kMainRightEnd = 5;
+/* A floor no location marks. */
+constexpr int kUnmarked = 10;
+
+/* The player stands on the floor line. */
+void stand(A11yMatchHud& hud, int slot, int line) {
+    hud.players[slot].grounded = true;
+    hud.players[slot].floor = line;
+}
+
+/* The player leaves the ground: a jump, a fall, a ledge, the respawn
+ * platform. */
+void airborne(A11yMatchHud& hud, int slot) {
+    hud.players[slot].grounded = false;
+    hud.players[slot].floor = -1;
+}
+
+/* A location line as the fake voices record it: its subject is the
+ * player's location subject. */
+std::string location(const char* voice, int slot, const std::string& text) {
+    return std::string(voice) + " " + std::to_string(a11y::location_subject(slot)) + " " + text;
+}
+
+/* A fixture on Battlefield with everyone in the air at GO, so GO says
+ * nothing. */
+void on_battlefield(Fixture& f) {
+    f.hud.ground = A11Y_Gr_Kind_Battle;
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        airborne(f.hud, slot);
+    }
+}
+
+/* Landing on each location says its name, yours in your voice, the
+ * opponent's in theirs, each under the player's location subject. */
+void locations_landing_on_each() {
+    Fixture f;
+    on_battlefield(f);
+    assert(f.go().empty());
+    for (auto [line, name] : {std::pair{kMainMiddle, "main"}, {kLeftPlatform, "left"},
+             {kTopPlatform, "top"}, {kRightPlatform, "right"}, {kMainRightEnd, "main"}})
+    {
+        airborne(f.hud, 0);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 0, line);
+        assert((f.ticks() == Lines{location("yours", 0, name)}));
+        assert(f.ticks(5).empty());
+    }
+    stand(f.hud, 1, kTopPlatform);
+    assert((f.ticks() == Lines{location("opponents", 1, "top")}));
+}
+
+/* Walking across a join between two lines of one location says nothing:
+ * the main floor is three lines. */
+void locations_walking_across_a_join() {
+    Fixture f;
+    on_battlefield(f);
+    f.go();
+    stand(f.hud, 0, kMainLeftEnd);
+    assert((f.ticks() == Lines{location("yours", 0, "main")}));
+    stand(f.hud, 0, kMainMiddle);
+    assert(f.ticks().empty());
+    stand(f.hud, 0, kMainRightEnd);
+    assert(f.ticks().empty());
+}
+
+/* An unmarked floor keeps the last location, and an unreadable one: back
+ * on the same location nothing is said, on another it is. */
+void locations_an_unmarked_floor_keeps_the_last() {
+    Fixture f;
+    on_battlefield(f);
+    f.go();
+    stand(f.hud, 0, kLeftPlatform);
+    assert((f.ticks() == Lines{location("yours", 0, "left")}));
+    stand(f.hud, 0, kUnmarked);
+    assert(f.ticks(3).empty());
+    stand(f.hud, 0, -1);
+    assert(f.ticks(3).empty());
+    stand(f.hud, 0, kLeftPlatform);
+    assert(f.ticks(3).empty());
+    stand(f.hud, 0, kUnmarked);
+    f.ticks();
+    stand(f.hud, 0, kMainMiddle);
+    assert((f.ticks() == Lines{location("yours", 0, "main")}));
+}
+
+/* The air says nothing, whatever floor line the fighter last stood on. */
+void locations_the_air_says_nothing() {
+    Fixture f;
+    on_battlefield(f);
+    f.go();
+    stand(f.hud, 0, kMainMiddle);
+    f.ticks();
+    f.hud.players[0].grounded = false;
+    f.hud.players[0].floor = kTopPlatform;
+    assert(f.ticks(10).empty());
+    stand(f.hud, 0, kMainMiddle);
+    assert(f.ticks().empty());
+}
+
+/* A KO forgets the location: the respawn platform says nothing, and the
+ * landing after it is said, even on the floor knocked off. */
+void locations_a_ko_forgets() {
+    Fixture f;
+    on_battlefield(f);
+    f.go();
+    stand(f.hud, 1, kMainMiddle);
+    assert((f.ticks() == Lines{location("opponents", 1, "main")}));
+    airborne(f.hud, 1);
+    f.ticks(5);
+    f.hud.players[1].out = true;
+    assert(f.ticks(5).empty());
+    f.hud.players[1].out = false;
+    assert(f.ticks(5).empty());
+    stand(f.hud, 1, kMainMiddle);
+    assert((f.ticks() == Lines{location("opponents", 1, "main")}));
+}
+
+/* A newer location replaces one still waiting in the voice, about the same
+ * player only, and never a damage line, nor it them. */
+void locations_a_newer_replaces_a_waiting_one() {
+    Fixture f;
+    on_battlefield(f);
+    f.go();
+    f.voices.playing = true;
+    f.hud.players[0].damage = 12;
+    f.settle();
+    stand(f.hud, 0, kLeftPlatform);
+    f.ticks();
+    airborne(f.hud, 0);
+    f.ticks(3);
+    stand(f.hud, 0, kTopPlatform);
+    f.ticks();
+    f.hud.players[0].damage = 20;
+    f.settle();
+    assert((f.voices.waiting == Lines{"yours 0 20", location("yours", 0, "top")}));
+}
+
+/* With two or more others each line starts with the player's label, a
+ * teammate's marked; your own never. */
+void locations_labels() {
+    Fixture f;
+    on_battlefield(f);
+    f.hud.teams = true;
+    add(f.hud, 2, true, 2);
+    airborne(f.hud, 2);
+    f.hud.players[0].team = 1;
+    f.hud.players[1].team = 1;
+    f.hud.players[2].team = 0;
+    f.go();
+    stand(f.hud, 0, kTopPlatform);
+    stand(f.hud, 1, kLeftPlatform);
+    stand(f.hud, 2, kRightPlatform);
+    assert((f.ticks() == Lines{location("yours", 0, "top"),
+                             location("opponents", 1, "teammate CPU 2 left"),
+                             location("opponents", 2, "P3 right")}));
+}
+
+/* With the Teammates switch off a teammate's location is not said, but
+ * followed: turned on again, only a later change is. */
+void locations_the_teammates_switch() {
+    Fixture f;
+    on_battlefield(f);
+    f.hud.teams = true;
+    add(f.hud, 2, false, 2);
+    airborne(f.hud, 2);
+    f.hud.players[0].team = 1;
+    f.hud.players[1].team = 1;
+    f.hud.players[2].team = 0;
+    f.go();
+    f.values.teammates = false;
+    stand(f.hud, 1, kLeftPlatform);
+    stand(f.hud, 2, kRightPlatform);
+    assert((f.ticks() == Lines{location("opponents", 2, "CPU 3 right")}));
+    f.values.teammates = true;
+    assert(f.ticks(3).empty());
+    stand(f.hud, 1, kMainMiddle);
+    assert((f.ticks() == Lines{location("opponents", 1, "teammate CPU 2 main")}));
+}
+
+/* Each side's switch, and Match announcements over both: off, the
+ * locations are followed unsaid, and turned on again only a later change
+ * is said. */
+void locations_the_switches() {
+    Fixture f;
+    on_battlefield(f);
+    f.go();
+    f.values.your_location = false;
+    stand(f.hud, 0, kMainMiddle);
+    stand(f.hud, 1, kMainMiddle);
+    assert((f.ticks() == Lines{location("opponents", 1, "main")}));
+    f.values.your_location = true;
+    assert(f.ticks(3).empty());
+    f.values.opponents_location = false;
+    stand(f.hud, 0, kLeftPlatform);
+    stand(f.hud, 1, kRightPlatform);
+    assert((f.ticks() == Lines{location("yours", 0, "left")}));
+    f.values.opponents_location = true;
+    assert(f.ticks(3).empty());
+    f.values.on = false;
+    stand(f.hud, 0, kMainMiddle);
+    stand(f.hud, 1, kMainMiddle);
+    assert(f.ticks(3).empty());
+    f.values.on = true;
+    assert(f.ticks(3).empty());
+    stand(f.hud, 0, kTopPlatform);
+    assert((f.ticks() == Lines{location("yours", 0, "top")}));
+}
+
+/* At GO each player standing on a marked floor has their starting location
+ * said, by their side's switch; one in the air at GO has their first
+ * landing said. A GAME! that a rollback takes back says them no second
+ * time. */
+void starting_locations_at_go() {
+    Fixture f;
+    on_battlefield(f);
+    add(f.hud, 2, false, 2);
+    add(f.hud, 3, false, 3);
+    airborne(f.hud, 3);
+    stand(f.hud, 0, kMainMiddle);
+    stand(f.hud, 1, kTopPlatform);
+    stand(f.hud, 2, kLeftPlatform);
+    assert(f.ticks(5).empty());
+    assert((f.go() == Lines{location("yours", 0, "main"), location("opponents", 1, "CPU 2 top"),
+                          location("opponents", 2, "CPU 3 left")}));
+    assert(f.ticks(5).empty());
+    stand(f.hud, 3, kRightPlatform);
+    assert((f.ticks() == Lines{location("opponents", 3, "CPU 4 right")}));
+
+    f.hud.decided = true;
+    f.ticks();
+    f.hud.decided = false;
+    assert(f.ticks(3).empty());
+
+    /* A side whose own switch is off stays unsaid at GO. */
+    Fixture g;
+    on_battlefield(g);
+    stand(g.hud, 0, kMainMiddle);
+    stand(g.hud, 1, kTopPlatform);
+    g.values.opponents_location = false;
+    assert((g.go() == Lines{location("yours", 0, "main")}));
+    g.values.opponents_location = true;
+    assert(g.ticks(3).empty());
+}
+
+/* With Starting locations off, the locations at GO are taken as said: the
+ * first line is the first change. */
+void starting_locations_off() {
+    Fixture f;
+    on_battlefield(f);
+    f.values.starting_locations = false;
+    stand(f.hud, 0, kMainMiddle);
+    stand(f.hud, 1, kTopPlatform);
+    assert(f.go().empty());
+    stand(f.hud, 0, kMainRightEnd);
+    assert(f.ticks(3).empty());
+    stand(f.hud, 1, kMainLeftEnd);
+    assert((f.ticks() == Lines{location("opponents", 1, "main")}));
+}
+
+/* With no "you" (four CPUs) everyone is in the opponents' voice, labelled. */
+void locations_no_you() {
+    Fixture f;
+    on_battlefield(f);
+    f.hud.you = -1;
+    f.hud.players[0].human = false;
+    add(f.hud, 2, false, 2);
+    add(f.hud, 3, false, 3);
+    stand(f.hud, 0, kMainMiddle);
+    stand(f.hud, 1, kTopPlatform);
+    stand(f.hud, 2, kLeftPlatform);
+    airborne(f.hud, 3);
+    assert((f.go() == Lines{location("opponents", 0, "CPU 1 main"),
+                          location("opponents", 1, "CPU 2 top"),
+                          location("opponents", 2, "CPU 3 left")}));
+    stand(f.hud, 3, kRightPlatform);
+    assert((f.ticks() == Lines{location("opponents", 3, "CPU 4 right")}));
+}
+
+/* An unmarked stage says nothing, at GO or after, whatever the floors. */
+void locations_an_unmarked_stage() {
+    Fixture f;
+    f.hud.ground = A11Y_Gr_Kind_Last;
+    stand(f.hud, 0, kMainMiddle);
+    stand(f.hud, 1, kTopPlatform);
+    assert(f.go().empty());
+    stand(f.hud, 0, kLeftPlatform);
+    stand(f.hud, 1, kRightPlatform);
+    assert(f.ticks(3).empty());
+    f.hud.ground = A11Y_NO_GROUND;
+    stand(f.hud, 0, kTopPlatform);
+    assert(f.ticks(3).empty());
+}
+
+/* The HUD hidden mid-match holds a change until it shows again. */
+void locations_a_hidden_hud_holds() {
+    Fixture f;
+    on_battlefield(f);
+    f.go();
+    f.hud.hud_enabled = false;
+    stand(f.hud, 0, kTopPlatform);
+    assert(f.ticks(3).empty());
+    f.hud.hud_enabled = true;
+    assert((f.ticks() == Lines{location("yours", 0, "top")}));
+}
+
 /* The rows: the switch shown, on by default, read live; the settle time a
  * tuning value; the damage rows. */
 void the_rows() {
@@ -1295,7 +1608,7 @@ void the_rows() {
     assert(interval != nullptr && interval->shown && interval->kind == a11y::ValueKind::number);
     assert(yours->label == "Your damage" && theirs->label == "Opponents' damage");
     assert(interval->label == "Damage interval");
-    assert(model.shown().size() == 13 && model.shown()[3].value == yours &&
+    assert(model.shown().size() == 16 && model.shown()[3].value == yours &&
            model.shown()[4].value == theirs && model.shown()[5].value == interval);
     const a11y::ChoiceOptions modes = a11y::choice_options(*yours);
     assert(modes.size() == 3 && modes[0].shown() == "Off" && modes[1].shown() == "Every change" &&
@@ -1334,30 +1647,46 @@ void the_rows() {
     assert(read.values().opponents_damage == a11y::DamageMode::thresholds);
     assert(read.values().damage_interval == 70);
 
-    /* The stocks rows, KO counter and Teammates after the interval:
-     * switches, on by default, each read live; the settle time stays last in
-     * the file. */
+    /* The stocks rows, the three location rows, KO counter and Teammates
+     * after the interval: switches, on by default, each read live; the
+     * settle time stays last in the file. */
     const char* const keys[] = {a11y::MatchAnnouncementSettings::kYourStocksKey,
         a11y::MatchAnnouncementSettings::kOpponentsStocksKey,
+        a11y::MatchAnnouncementSettings::kYourLocationKey,
+        a11y::MatchAnnouncementSettings::kOpponentsLocationKey,
+        a11y::MatchAnnouncementSettings::kStartingLocationsKey,
         a11y::MatchAnnouncementSettings::kKoCounterKey,
         a11y::MatchAnnouncementSettings::kTeammatesKey};
-    const char* const labels[] = {"Your stocks", "Opponents' stocks", "KO counter", "Teammates"};
-    for (int i = 0; i < 4; i++) {
+    const char* const labels[] = {"Your stocks", "Opponents' stocks", "Your location",
+        "Opponents' location", "Starting locations", "KO counter", "Teammates"};
+    for (int i = 0; i < 7; i++) {
         const a11y::NamedValue* row = model.find(keys[i]);
         assert(row != nullptr && row->shown && row->kind == a11y::ValueKind::toggle);
         assert(row->label == labels[i] && row->default_value == 1.0f);
         assert(model.shown()[6 + i].value == row);
     }
+    assert(text.find("match_announcements.opponents_stocks = ") <
+               text.find("match_announcements.your_location = ") &&
+           text.find("match_announcements.starting_locations = ") <
+               text.find("match_announcements.ko_counter = "));
     assert(text.find("match_announcements.teammates = ") < text.find("damage_settle = "));
     assert(settings.values().your_stocks && settings.values().opponents_stocks &&
-           settings.values().ko_counter && settings.values().teammates);
+           settings.values().your_location && settings.values().opponents_location &&
+           settings.values().starting_locations && settings.values().ko_counter &&
+           settings.values().teammates);
     model.set(*model.find(keys[0]), 0.0f);
     assert(!settings.values().your_stocks && settings.values().opponents_stocks);
     model.set(*model.find(keys[1]), 0.0f);
-    assert(!settings.values().opponents_stocks && settings.values().ko_counter);
+    assert(!settings.values().opponents_stocks && settings.values().your_location);
     model.set(*model.find(keys[2]), 0.0f);
-    assert(!settings.values().ko_counter && settings.values().teammates);
+    assert(!settings.values().your_location && settings.values().opponents_location);
     model.set(*model.find(keys[3]), 0.0f);
+    assert(!settings.values().opponents_location && settings.values().starting_locations);
+    model.set(*model.find(keys[4]), 0.0f);
+    assert(!settings.values().starting_locations && settings.values().ko_counter);
+    model.set(*model.find(keys[5]), 0.0f);
+    assert(!settings.values().ko_counter && settings.values().teammates);
+    model.set(*model.find(keys[6]), 0.0f);
     assert(!settings.values().teammates);
 
     /* Time left, a switch on by default, read live, before the settle
@@ -1365,7 +1694,7 @@ void the_rows() {
     const a11y::NamedValue* time_left = model.find(a11y::MatchAnnouncementSettings::kTimeLeftKey);
     assert(time_left != nullptr && time_left->shown && time_left->kind == a11y::ValueKind::toggle);
     assert(time_left->label == "Time left" && time_left->default_value == 1.0f);
-    assert(model.shown()[10].value == time_left);
+    assert(model.shown()[13].value == time_left);
     assert(text.find("match_announcements.teammates = ") <
                text.find("match_announcements.time_left = ") &&
            text.find("match_announcements.time_left = ") < text.find("damage_settle = "));
@@ -1379,7 +1708,7 @@ void the_rows() {
     assert(appearances != nullptr && appearances->shown &&
            appearances->kind == a11y::ValueKind::toggle);
     assert(appearances->label == "Item appearances" && appearances->default_value == 1.0f);
-    assert(model.shown()[11].value == appearances);
+    assert(model.shown()[14].value == appearances);
     assert(text.find("match_announcements.time_left = ") <
                text.find("match_announcements.item_appearances = ") &&
            text.find("match_announcements.item_appearances = ") < text.find("damage_settle = "));
@@ -1391,7 +1720,7 @@ void the_rows() {
     const a11y::NamedValue* pickups = model.find(a11y::MatchAnnouncementSettings::kItemPickupsKey);
     assert(pickups != nullptr && pickups->shown && pickups->kind == a11y::ValueKind::toggle);
     assert(pickups->label == "Item pickups" && pickups->default_value == 1.0f);
-    assert(model.shown()[12].value == pickups && model.shown().size() == 13);
+    assert(model.shown()[15].value == pickups && model.shown().size() == 16);
     assert(text.find("match_announcements.item_appearances = ") <
                text.find("match_announcements.item_pickups = ") &&
            text.find("match_announcements.item_pickups = ") < text.find("damage_settle = "));
@@ -1478,6 +1807,20 @@ int main() {
     pickups_from_go_to_game();
     pickups_have_their_own_subject();
     pickups_the_switches();
+    locations_landing_on_each();
+    locations_walking_across_a_join();
+    locations_an_unmarked_floor_keeps_the_last();
+    locations_the_air_says_nothing();
+    locations_a_ko_forgets();
+    locations_a_newer_replaces_a_waiting_one();
+    locations_labels();
+    locations_the_teammates_switch();
+    locations_the_switches();
+    starting_locations_at_go();
+    starting_locations_off();
+    locations_no_you();
+    locations_an_unmarked_stage();
+    locations_a_hidden_hud_holds();
     the_rows();
     std::cout << "match_announcer: all tests passed\n";
     return 0;
