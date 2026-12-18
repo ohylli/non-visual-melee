@@ -31,3 +31,7 @@ Left for the maintainer from the review of the four implementation commits; the 
 ### 2026-12-18, settings descriptions fixed (agent)
 
 The first point of the review is fixed: Your location and Opponents' location now open with "On a stage with marked locations, says ...", and Starting locations says "Says which marked location each player stands on at GO, as the two location rows set." The play test can still judge them by ear.
+
+### 2026-12-18, CLAUDE.md's Docs section (agent)
+
+The review's third point is done as proposed: the Docs section now keeps `STAGES.md` in step when a marked stage changes, and names it among the player documents that link only by full URL.
