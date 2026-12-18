@@ -278,11 +278,11 @@ wait '"Your stocks, On, Left and right to change\. Says your stocks left each ti
 key Down
 wait "\"Opponents' stocks, On, Left and right to change\. Says everyone else's stocks left each time they change, teammates included\.\"$"
 key Down
-wait '"Your location, On, Left and right to change\. Says the part of the stage you land or walk onto, such as a platform, on a stage with marked locations\."$'
+wait '"Your location, On, Left and right to change\. On a stage with marked locations, says the part of the stage you land or walk onto, such as a platform\."$'
 key Down
-wait "\"Opponents' location, On, Left and right to change\. Says the part of the stage everyone else lands or walks onto, teammates included\.\"$"
+wait "\"Opponents' location, On, Left and right to change\. On a stage with marked locations, says the part of the stage everyone else lands or walks onto, teammates included\.\"$"
 key Down
-wait '"Starting locations, On, Left and right to change\. Says where each player stands at GO, as the two location rows set\."$'
+wait '"Starting locations, On, Left and right to change\. Says which marked location each player stands on at GO, as the two location rows set\."$'
 key Down
 wait "\"KO counter, On, Left and right to change\. Says Multi-Man Melee's counter each time it changes, on the screen reader: the enemies left in 10-Man and 100-Man Melee, your KOs in the others\.\"$"
 key Down

@@ -66,18 +66,19 @@ MatchAnnouncementSettings::MatchAnnouncementSettings(ValueModel& model)
                   true, true})),
       m_your_location(group(model, &m_menu)
               .add_switch(SwitchSpec{"your_location", "Your location",
-                  "Says the part of the stage you land or walk onto, such as a platform, on a "
-                  "stage with marked locations.",
+                  "On a stage with marked locations, says the part of the stage you land or walk "
+                  "onto, such as a platform.",
                   true, true})),
       m_opponents_location(group(model, &m_menu)
               .add_switch(SwitchSpec{"opponents_location", "Opponents' location",
-                  "Says the part of the stage everyone else lands or walks onto, teammates "
-                  "included.",
+                  "On a stage with marked locations, says the part of the stage everyone else "
+                  "lands or walks onto, teammates included.",
                   true, true})),
       m_starting_locations(group(model, &m_menu)
               .add_switch(SwitchSpec{"starting_locations", "Starting locations",
-                  "Says where each player stands at GO, as the two location rows set.", true,
-                  true})),
+                  "Says which marked location each player stands on at GO, as the two location "
+                  "rows set.",
+                  true, true})),
       m_ko_counter(group(model, &m_menu)
               .add_switch(SwitchSpec{"ko_counter", "KO counter",
                   "Says Multi-Man Melee's counter each time it changes, on the screen reader: "
