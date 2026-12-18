@@ -2,10 +2,11 @@
 # Peach's Castle, nobody "you": every line in the opponents' voice, each
 # with its player label ("CPU 2 right lift"). The debug match starts
 # players 1 and 2 on the lifts and 3 and 4 on the flat roofs; at GO, as the
-# HUD comes on, the CPUs on a marked floor have their starting locations
-# said, but the CPUs move from the moment GO appears, a little before the
-# HUD, so which of them are still on their start points varies from run to
-# run and no line is pinned. Then the CPUs' landings as they fight. About
+# HUD comes on, each CPU's starting location is said: the marked floor it
+# stands on, or the last it stood on if it has jumped already. The CPUs move
+# from the moment GO appears, a little before the HUD, so one may stand on
+# another floor by then, which varies from run to run, and no line is
+# pinned. Then the CPUs' landings as they fight. About
 # 15 seconds. run_level.py fails it on a line in your voice or a location
 # line with no label.
 # Run from Git Bash with the debug match switches (4 is Princess Peach's

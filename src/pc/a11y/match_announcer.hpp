@@ -51,8 +51,10 @@
  * still waiting. A player on an unmarked floor keeps their last location, in
  * the air, on a ledge or on the respawn platform too; a KO forgets it, so
  * the first marked floor after the respawn is said, even the same one. At GO
- * each player's location is said where they stand on a marked floor, with
- * Starting locations on; off, it is taken as said. While Pokémon Stadium is
+ * each player's location is said, with Starting locations on; off, it is
+ * taken as said. It is the marked floor they stand on, or off one the last
+ * they stood on before GO: fighters move a little before the HUD comes on,
+ * and a CPU has often jumped by then. While Pokémon Stadium is
  * transformed (marks_stand) everyone's location is forgotten and nothing
  * is said; once neutral stands again, everyone on a marked floor is said.
  * Game thread only. */
@@ -179,6 +181,8 @@ private:
 
     void start(
         const A11yMatchHud& hud, const MatchAnnouncementValues& values, Clock::time_point now);
+    /* Before GO: each player's marked floor, kept in m_before_go. */
+    void remember_floors(const A11yMatchHud& hud);
     /* Starts following a player whose panel shows: the figure shown taken
      * as said. */
     void follow(const A11yMatchHud& hud, int slot, Clock::time_point now);
@@ -238,6 +242,10 @@ private:
     /* The stage's marks stood last tick (marks_stand), for the log line at
      * each change. */
     bool m_marks_stand = true;
+    /* Each slot's last marked location stood on before GO, an index into
+     * the stage's locations, or -1: the starting location of a player
+     * already off it as the HUD comes on. */
+    std::array<int, A11Y_MATCH_SLOTS> m_before_go{-1, -1, -1, -1, -1, -1};
 };
 
 }  // namespace a11y

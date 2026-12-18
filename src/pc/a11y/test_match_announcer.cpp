@@ -1504,6 +1504,55 @@ void starting_locations_at_go() {
     assert(g.ticks(3).empty());
 }
 
+/* Fighters move from the moment GO appears, a little before the HUD comes
+ * on: a CPU that jumped off its start point has that location said at GO,
+ * the last marked floor it stood on, and it is kept through the air, so
+ * landing back on it says nothing and landing elsewhere is said. One that
+ * stood on a marked floor and then on an unmarked one keeps it too. A
+ * GAME! that a rollback takes back goes by where each stands then, never
+ * by the floors before GO. */
+void starting_locations_before_the_hud() {
+    Fixture f;
+    on_battlefield(f);
+    add(f.hud, 2, false, 2);
+    stand(f.hud, 0, kMainMiddle);
+    stand(f.hud, 1, kTopPlatform);
+    stand(f.hud, 2, kRightPlatform);
+    assert(f.ticks(5).empty());
+    airborne(f.hud, 1);
+    stand(f.hud, 2, kUnmarked);
+    assert(f.ticks(3).empty());
+    assert((f.go() == Lines{location("yours", 0, "main"), location("opponents", 1, "CPU 2 top"),
+                          location("opponents", 2, "CPU 3 right")}));
+    stand(f.hud, 1, kTopPlatform);
+    assert(f.ticks(3).empty());
+    airborne(f.hud, 1);
+    f.ticks();
+    stand(f.hud, 1, kMainLeftEnd);
+    assert((f.ticks() == Lines{location("opponents", 1, "CPU 2 main")}));
+
+    f.hud.decided = true;
+    f.ticks();
+    airborne(f.hud, 2);
+    f.hud.decided = false;
+    assert(f.ticks(3).empty());
+    stand(f.hud, 2, kRightPlatform);
+    assert((f.ticks() == Lines{location("opponents", 2, "CPU 3 right")}));
+
+    /* With Starting locations off, the floor before GO is taken as said. */
+    Fixture g;
+    on_battlefield(g);
+    g.values.starting_locations = false;
+    stand(g.hud, 1, kTopPlatform);
+    g.ticks(5);
+    airborne(g.hud, 1);
+    assert(g.go().empty());
+    stand(g.hud, 1, kTopPlatform);
+    assert(g.ticks(3).empty());
+    stand(g.hud, 1, kMainMiddle);
+    assert((g.ticks() == Lines{location("opponents", 1, "main")}));
+}
+
 /* With Starting locations off, the locations at GO are taken as said: the
  * first line is the first change. */
 void starting_locations_off() {
@@ -2069,6 +2118,7 @@ int main() {
     locations_the_teammates_switch();
     locations_the_switches();
     starting_locations_at_go();
+    starting_locations_before_the_hud();
     starting_locations_off();
     locations_no_you();
     locations_an_unmarked_stage();
