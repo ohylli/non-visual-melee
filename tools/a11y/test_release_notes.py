@@ -165,6 +165,23 @@ def test_good_release():
           f"release check: {calls[1]}")
 
 
+def test_introduction():
+    intro = ("I call this the stage size update. Stage select\n"
+             "now reads each stage's size.")
+    with_intro = GOOD_CHANGELOG.replace("Plays online with Melee-PC v0.4.2.\n\n",
+                                        f"Plays online with Melee-PC v0.4.2.\n\n{intro}\n\n", 1)
+    result = run_script(["a11y-v0.2.0"], changelog=with_intro)
+    check(result.code == 0, f"a section with an introduction refused: {result.err}")
+    notes = result.notes or ""
+    check(f"## Changes\n\n{intro}\n\n### New\n" in notes,
+          f"the introduction does not open the changes, kept as written:\n{notes}")
+    intro_first = GOOD_CHANGELOG.replace("Plays online with Melee-PC v0.4.2.\n\n",
+                                         f"{intro}\n\nPlays online with Melee-PC v0.4.2.\n\n", 1)
+    refused(run_script(["a11y-v0.2.0"], changelog=intro_first), "changelog",
+            ["I call this", "Plays online with Melee-PC v0.4.2."],
+            "an introduction above the pairing line")
+
+
 def test_notes_on_stdout_and_options():
     run, calls = fake_tools()
     with tempfile.TemporaryDirectory() as other:
@@ -269,7 +286,8 @@ def test_every_failure_named():
 
 
 def main():
-    for test in (test_good_release, test_notes_on_stdout_and_options, test_title, test_tag,
+    for test in (test_good_release, test_introduction, test_notes_on_stdout_and_options,
+                 test_title, test_tag,
                  test_changelog, test_master, test_release, test_every_failure_named):
         test()
     for failure in failures:

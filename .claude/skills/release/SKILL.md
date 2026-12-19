@@ -29,7 +29,7 @@ Ask for a minor bump (new features) or a patch bump (fixes alone), showing the v
 
 ### 3. Commit the release on dev
 
-- `CHANGELOG.md`: the line `## Unreleased` becomes `## <version> (<YYYY-MM-DD>)`, today's date, followed by a blank line, `Plays online with Melee-PC <base version>.` and a blank line, then the `###` sections as they were. No `## Unreleased` stays above it, so the release's `changelog.html` and `master`'s `CHANGELOG.md` open with the release itself; the next change a player meets adds the heading back (`CLAUDE.md`, "Docs").
+- `CHANGELOG.md`: the line `## Unreleased` becomes `## <version> (<YYYY-MM-DD>)`, today's date, followed by a blank line, `Plays online with Melee-PC <base version>.` and a blank line, then the section's body as it was: the maintainer's introduction to the release, when the section opens with one, then the `###` sections. The introduction stays below the "Plays online" line, which `release_notes.py` refuses anywhere but first, and opens the notes' "## Changes". No `## Unreleased` stays above it, so the release's `changelog.html` and `master`'s `CHANGELOG.md` open with the release itself; the next change a player meets adds the heading back (`CLAUDE.md`, "Docs").
 - `src/pc/a11y/FORK_VERSION`: the new version, alone on its line.
 - Commit both on `dev`: `A11y: Non-Visual Melee <version>`.
 
@@ -105,10 +105,10 @@ A no leaves the draft as it is, seen by no player: ask what should change, and g
 
 The maintainer announces each release in a topic on the AudioGames.net forum, which takes BBCode. Once the release is published, write the release's section of `CHANGELOG.md` as BBCode into `<scratch>/forum-<version>.txt`, copy it to the clipboard with PowerShell (`Get-Content -Raw -Encoding utf8 <file> | Set-Clipboard`), and give the maintainer the file's full path. The forum is not posted to: the maintainer posts it.
 
-- The first line is `[h][url=<release link>]Non-Visual Melee <version>[/url][/h]`, the link step 7 printed, followed by the section's date, the "Plays online with" line, and each `###` heading as `[h]New[/h]`, `[h]Changed[/h]` or `[h]Fixed[/h]`: the forum's `[h]` is a heading, the maintainer's way through the post.
+- The first line is `[h][url=<release link>]Non-Visual Melee <version>[/url][/h]`, the link step 7 printed, followed by the section's date, the "Plays online with" line, the introduction when the section has one, each of its paragraphs a line of its own, and each `###` heading as `[h]New[/h]`, `[h]Changed[/h]` or `[h]Fixed[/h]`: the forum's `[h]` is a heading, the maintainer's way through the post.
 - Each entry is a `[*]…[/*]` in a `[list]…[/list]`, the closing `[/*]` included, as the forum expects; a nested list becomes a `[list]` inside its entry.
 - `**bold**` becomes `[b]…[/b]` and `[text](url)` becomes `[url=url]text[/url]`. Backticked text loses its backticks and stays plain text, as a screen reader reads code formatting poorly.
-- Each entry's wrapped lines are joined into one, since the forum turns every line break into a break in the post.
+- Each entry's and each introduction paragraph's wrapped lines are joined into one, since the forum turns every line break into a break in the post.
 
 ## A hotfix
 
@@ -116,7 +116,7 @@ A fix that cannot wait for `dev`, released as a patch from `master`. Before the 
 
 1. **Check master**: the current branch is `master`, the working tree clean, `git merge-base --is-ancestor origin/master master` exits 0, and `git log --oneline origin/master..master` lists the fix, which you show the maintainer. `dev` equals `origin/dev`, since step 9 merges into it.
 2. **The bump** is a patch, shown without asking.
-3. **The changelog section is written directly** on `master`: a new `## <version> (<YYYY-MM-DD>)` section above the last release's, with the "Plays online with" line and the fix in a player's words under `### Fixed`. `FORK_VERSION` is bumped and both are committed on `master`.
+3. **The changelog section is written directly** on `master`: a new `## <version> (<YYYY-MM-DD>)` section above the last release's, with the "Plays online with" line and the fix in a player's words under `### Fixed`, and no introduction unless the maintainer writes one. `FORK_VERSION` is bumped and both are committed on `master`.
 4. **No fast-forward**: the pre-flight, the tag and `git push --atomic origin master a11y-v<version>`; `dev` is not pushed yet. A refusal is fixed by amending the release commit on `master`.
 5. to 8. As a release.
 9. **Merge master into dev** and push it: `git switch dev`, `git merge master`, `git push origin dev`. `CHANGELOG.md` conflicts when `dev`'s Unreleased holds entries: keep `## Unreleased` with them first, then the hotfix's section, then the older releases. Other conflicts follow the `resolving-merge-conflicts` skill.
