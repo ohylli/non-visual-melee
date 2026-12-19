@@ -157,6 +157,33 @@ void story_lines() {
     assert(a11y::marks_stand(A11Y_Gr_Kind_Story, -1, -1));
 }
 
+/* Fountain of Dreams by its ground and by its tile, the same entry. */
+void fountain_by_ground_and_tile() {
+    const a11y::MarkedStage* by_ground = a11y::marked_stage(A11Y_Gr_Kind_Izumi);
+    const a11y::MarkedStage* by_tile = a11y::marked_stage(A11Y_St_Kind_Izumi);
+    assert(by_ground != nullptr && by_ground == by_tile);
+    assert(by_ground->ground == A11Y_Gr_Kind_Izumi && by_ground->stage == A11Y_St_Kind_Izumi);
+}
+
+/* Fountain of Dreams' four locations, the main floor five lines; the
+ * basin's underside and the stem unmarked. */
+void fountain_lines() {
+    const a11y::MarkedStage& stage = *a11y::marked_stage(A11Y_Gr_Kind_Izumi);
+    assert(stage.locations.size() == 4);
+    for (int line : {3, 4, 5, 6, 7}) {
+        assert(name_at(stage, line) == "main");
+    }
+    assert(name_at(stage, 0) == "left");
+    assert(name_at(stage, 1) == "right");
+    assert(name_at(stage, 2) == "top");
+    /* The underside's ceilings, the walls, and no line. */
+    for (int line : {-1, 8, 11, 12, 22, 23, 33, 34}) {
+        assert(stage.location_of(line) == -1);
+    }
+    /* The side platforms move and sink, but the marks always stand. */
+    assert(a11y::marks_stand(A11Y_Gr_Kind_Izumi, -1, -1));
+}
+
 /* Unmarked stages, and none, by either key. */
 void unmarked() {
     assert(a11y::marked_stage(A11Y_Gr_Kind_Last) == nullptr);
@@ -197,6 +224,8 @@ int main() {
     castle_lines();
     story_by_ground_and_tile();
     story_lines();
+    fountain_by_ground_and_tile();
+    fountain_lines();
     unmarked();
     every_stage();
     std::cout << "marked_locations: all tests passed\n";

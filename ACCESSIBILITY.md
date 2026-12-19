@@ -100,7 +100,8 @@ voice about everyone else, teammates included.
   left platform. When a player lands on a different one or walks onto it, its
   name is said. At GO, each player's starting location is said too. Marked so
   far: Battlefield, Pokémon Stadium in its own form only (nothing is said
-  while it is transformed), Princess Peach's Castle and Yoshi's Story.
+  while it is transformed), Princess Peach's Castle, Yoshi's Story and
+  Fountain of Dreams.
   [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
   describes each marked stage and what each of its names covers. Your
   location, Opponents' location and Starting locations, in Match announcement

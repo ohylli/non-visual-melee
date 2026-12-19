@@ -410,6 +410,8 @@ Princess Peach's Castle needs no such rule, though its floors move and switch: t
 
 Yoshi's Story's cloud, Randall, is a mark of its own though it moves: a platform line, line 0, that keeps its id as it circles, so a fighter riding it stands on line 0 wherever it is. Its path passes through the stage's body, where no one can stand on it, and comes out beside each side, which is where "cloud" is said.
 
+Fountain of Dreams' side platforms need no silence either, though one sinks into the main floor now and then: its line keeps its id and stays enabled just under the solid main floor, where no one can stand on it, so a rider is lowered onto the main floor and hears "main", and the platform's name is said again only when someone lands on it once it has risen.
+
 ## Items
 
 ### What an item is
@@ -631,6 +633,21 @@ From the probe, in world units.
 - The side platforms' outer ends reach past the main floor's ends, over the gap. The stage's sides are walls (lines 7 to 17 on the right, 18 to 28 on the left) from the main floor's ends down to y = -136.5, below the bottom blast zone, so there is no underside.
 - Randall's loop takes 1200 ticks, 20 seconds, and runs on the match's clock, starting as the fighters appear: from x = -101.85 at y = -33.25 he moves right at about 0.355 units a tick, through the stage's body and out of its right side, rises to y = -13.65 beyond x = 90, moves left through the body again and out of its left side, and sinks to y = -33.25 beyond x = -100. So he is outside, where a fighter can stand on him, beside the right side low going out and high coming back, and beside the left side high going out and low coming back. A fighter riding him back into the stage is scraped off by the wall and falls. Link dashing left off the main floor's left end lands on him from about 15 to 15.35 seconds after the GO announcement (`match_locations_story.drive`).
 - Debug match starts: slot 0 on the left platform, slot 1 on the right one, slot 2 on the top platform, slot 3 on the main floor.
+
+### Fountain of Dreams
+
+- Lines: 34: five floors, three platforms, and the ceilings and walls of the basin's underside and its stem. Its floors, as the marked locations name them (measured on 2026-12-19 in debug matches with four CPUs and with Link):
+
+  | Location | Lines | x | y |
+  |---|---|---|---|
+  | main | 3 (left end, ledge), 4 (short slope), 5 (middle), 6 (short slope), 7 (right end, ledge) | -63.35 to 63.35 | 0, the end pieces raised to 0.62 |
+  | left | 0 (platform) | -49.5 to -21 | starts at 16.12, then moves |
+  | right | 1 (platform) | 21 to 49.5 | starts at 22.12, then moves |
+  | top | 2 (platform) | -14.25 to 14.25 | 42.75 |
+
+- The side platforms move on their own random timers (`grIzumi_801CC358`, the two parts with map id 4): each either drifts to a new height, seen between about 14 and 27, or sinks into the main floor. A sunk platform's line stays enabled at y = -1.31, just under the solid main floor and out of reach, while the platform is hidden, about 25 seconds in the run, then it rises back to its starting height. In the run the first move came about 24 seconds after the match began. A fighter on a sinking platform is lowered onto the main floor.
+- Under the main floor the sides (walls 16 to 22 on the right, 23 to 29 on the left) curve inwards to the basin's underside (ceilings 8 to 11, about y = -42 to -49) and a narrow stem (walls 12 to 15 and 30 to 33) down to y = -247, below the bottom blast zone.
+- Debug match starts: slot 0 above the left platform, slot 1 above the right one, slot 2 on the main floor's middle, slot 3 above the top platform. Link's jump straight up from the main floor lands on the left platform, and his jump and double jump up and to the right from it on the top platform (`match_locations_fountain.drive`).
 
 ### Final Destination
 

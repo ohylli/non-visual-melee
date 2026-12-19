@@ -89,6 +89,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "match_locations_stadium": ["--muted"], "match_locations_stadium_frozen": ["--muted"],
         "match_locations_castle": ["--muted"], "match_locations_castle_cpu4": ["--muted"],
         "match_locations_story": ["--muted"], "match_locations_story_cpu4": ["--muted"],
+        "match_locations_fountain": ["--muted"], "match_locations_fountain_cpu4": ["--muted"],
         # Positional sound effects follow Accessibility, which --muted keeps on.
         "match_sfx": ["--muted"],
         "match_stage_sounds": ["--muted"],
@@ -149,6 +150,9 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
        # Yoshi's Story.
        "match_locations_story": debug_vs("8"),
        "match_locations_story_cpu4": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "8"},
+       # Fountain of Dreams.
+       "match_locations_fountain": debug_vs("2"),
+       "match_locations_fountain_cpu4": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "2"},
        "match_opponent": debug_vs(),
        "match_gap": debug_vs(),
        "match_gap_battlefield": debug_vs("31"),
@@ -209,6 +213,9 @@ ABSENT = {"sss_skipped": re.compile(r'"Stage select\.'),
           # The same on Yoshi's Story.
           "match_locations_story_cpu4": re.compile(r'\[a11y\] voice yours( \w+)?: |'
                                                    r'\[a11y\] voice opponents: "(main|left|right|top|cloud)"'),
+          # The same on Fountain of Dreams.
+          "match_locations_fountain_cpu4": re.compile(r'\[a11y\] voice yours( \w+)?: |'
+                                                      r'\[a11y\] voice opponents: "(main|left|right|top)"'),
           # A one-minute match: its starting minute is never said.
           "match_time": re.compile(r'"\d+ minutes? left"'),
           # The prompts up for one frame only, replaced before they are said.
@@ -323,6 +330,14 @@ COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge"
          + [(re.compile(r'\[a11y\] voice yours: "(right|top)"$'), 0),
             (re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
             (re.compile(r'\[a11y\] voice opponents: "(main|left|top|cloud)"$'), 0)],
+         # Link's starting location on the left platform, then the main
+         # floor, the left platform again, the top and the right platform;
+         # Mario, idle on the right platform, his starting location alone.
+         "match_locations_fountain": [(re.compile(r'\[a11y\] voice yours: "%s"$' % name), count)
+                                      for name, count in (("left", 2), ("main", 1), ("top", 1),
+                                                          ("right", 1))]
+         + [(re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
+            (re.compile(r'\[a11y\] voice opponents: "(main|left|top)"$'), 0)],
          "match_above_battlefield": above_counts(3, 0),
          "match_ceiling_yoshis_island": above_counts(0, 3),
          "match_above_kongo_jungle": above_counts(2, 0),

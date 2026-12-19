@@ -1950,6 +1950,76 @@ void story_starting_locations() {
                           location("opponents", 3, "CPU 4 main")}));
 }
 
+/* Fountain of Dreams: the three platforms, and the main floor's left
+ * ledge piece, short slope, middle, short slope and right ledge piece. */
+constexpr int kFountainLeft = 0;
+constexpr int kFountainRight = 1;
+constexpr int kFountainTop = 2;
+constexpr int kFountainMainLeftEnd = 3;
+constexpr int kFountainMainLeftSlope = 4;
+constexpr int kFountainMainMiddle = 5;
+constexpr int kFountainMainRightSlope = 6;
+constexpr int kFountainMainRightEnd = 7;
+/* A wall of the basin's underside. */
+constexpr int kFountainWall = 18;
+
+/* A fixture on Fountain of Dreams with everyone in the air at GO, so GO
+ * says nothing. */
+void on_fountain(Fixture& f) {
+    f.hud.ground = A11Y_Gr_Kind_Izumi;
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        airborne(f.hud, slot);
+    }
+}
+
+/* Fountain of Dreams' marks: a landing on each location says its name;
+ * walking the main floor from ledge to ledge says it once; a line no
+ * location covers keeps the last; a platform sinking into the main floor
+ * lowers its rider onto it, "main". */
+void fountain_landing_on_each() {
+    Fixture f;
+    on_fountain(f);
+    f.go();
+    for (auto [line, name] : {std::pair{kFountainLeft, "left"}, {kFountainTop, "top"},
+             {kFountainRight, "right"}, {kFountainMainMiddle, "main"}, {kFountainLeft, "left"}})
+    {
+        airborne(f.hud, 0);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 0, line);
+        assert((f.ticks() == Lines{location("yours", 0, name)}));
+    }
+    /* Still on the left platform as it sinks, then on the main floor. */
+    stand(f.hud, 0, kFountainMainLeftSlope);
+    assert((f.ticks() == Lines{location("yours", 0, "main")}));
+    stand(f.hud, 1, kFountainMainLeftEnd);
+    assert((f.ticks() == Lines{location("opponents", 1, "main")}));
+    for (int line : {kFountainMainLeftSlope, kFountainMainMiddle, kFountainMainRightSlope,
+             kFountainMainRightEnd, kFountainMainMiddle})
+    {
+        stand(f.hud, 1, line);
+        assert(f.ticks(3).empty());
+    }
+    stand(f.hud, 1, kFountainWall);
+    assert(f.ticks(5).empty());
+}
+
+/* The debug match's starts: slot 0 above the left platform, 1 above the
+ * right, 2 on the main floor, 3 above the top platform, said at GO once
+ * landed, labelled with two or more others. */
+void fountain_starting_locations() {
+    Fixture f;
+    on_fountain(f);
+    add(f.hud, 2, false, 2);
+    add(f.hud, 3, false, 3);
+    stand(f.hud, 0, kFountainLeft);
+    stand(f.hud, 1, kFountainRight);
+    stand(f.hud, 2, kFountainMainMiddle);
+    stand(f.hud, 3, kFountainTop);
+    assert((f.go() == Lines{location("yours", 0, "left"), location("opponents", 1, "CPU 2 right"),
+                          location("opponents", 2, "CPU 3 main"),
+                          location("opponents", 3, "CPU 4 top")}));
+}
+
 /* The rows: the switch shown, on by default, read live; the settle time a
  * tuning value; the damage rows. */
 void the_rows() {
@@ -2214,6 +2284,8 @@ int main() {
     castle_starting_locations();
     story_landing_on_each();
     story_starting_locations();
+    fountain_landing_on_each();
+    fountain_starting_locations();
     the_rows();
     std::cout << "match_announcer: all tests passed\n";
     return 0;

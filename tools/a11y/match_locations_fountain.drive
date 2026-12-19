@@ -1,0 +1,51 @@
+# Location announcements in the debug VS match on Fountain of Dreams: Link
+# (player 1) against Mario (player 2), a human slot with no input. Link
+# starts above the left platform and Mario above the right one: at GO
+# "left" in your voice and "right" in the opponents' voice, with no label,
+# as the match has one opponent. Down drops Link through the left platform
+# onto the main floor, "main"; a jump straight up lands him back on the
+# left platform, "left"; a jump and a double jump up and to the right
+# land him on the top platform, "top"; a run right off its right end
+# lands him on the right platform beside Mario, "right". The side platforms
+# start moving at random about 20 seconds in, so the moves are done before
+# then. About 20 seconds.
+# Run from Git Bash with the debug match switches (2 is Fountain of
+# Dreams), muted, so the voices render and log their "plays" lines
+# (run_level.py sets the switches):
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=2 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_fountain.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: both starting locations, each in its voice.
+wait 'voice yours: "left"$' 60
+wait 'voice opponents: "right"$' 1
+wait 'voice yours plays: "left" '
+sleep 1
+
+# Down drops through the left platform onto the main floor.
+press Down 100
+wait 'voice yours: "main"$' 5
+wait 'voice yours plays: "main" '
+sleep 1
+
+# A jump straight up lands back on the left platform.
+press X 250
+wait 'voice yours: "left"$' 5
+wait 'voice yours plays: "left" '
+sleep 1
+
+# A jump and a double jump up and to the right, onto the top platform.
+press X+Right 250
+sleep 0.3
+press X+Right 300
+wait 'voice yours: "top"$' 5
+wait 'voice yours plays: "top" '
+sleep 1
+
+# Run right off the top platform, down onto the right platform.
+press Right until 'voice yours: "right"$' 10 0.6
+wait 'voice yours plays: "right" '
+sleep 1

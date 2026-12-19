@@ -104,3 +104,21 @@ them.
 - **right**: the right platform.
 - **top**: the top platform, over the middle.
 - **cloud**: Randall, the cloud, on either side of the stage.
+
+## Fountain of Dreams
+
+A small floating stage, the rim of a fountain: a flat main floor with a
+ledge at each end, and three platforms above it, which you can jump up
+through and drop down through. The top platform sits highest, over the
+middle, and never moves. The two side platforms, over the left and right
+halves of the main floor, each rise and sink on their own, so one is often
+higher than the other. Now and then one sinks all the way into the main
+floor and is gone for a while before it rises again; a fighter standing on
+it is lowered onto the main floor. Below the main floor the stage's sides
+curve inwards to a narrow stem, the fountain's basin overhanging it, with no
+way under the stage.
+
+- **main**: the main floor, from ledge to ledge.
+- **left**: the left platform, at whatever height it is.
+- **right**: the right platform, at whatever height it is.
+- **top**: the top platform, over the middle.

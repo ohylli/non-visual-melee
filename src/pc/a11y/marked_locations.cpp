@@ -76,12 +76,31 @@ constexpr std::array<MarkedLocation, 5> kStory{{
     {"cloud", kStoryCloud},
 }};
 
+/* Fountain of Dreams: one main floor and three platforms. The side
+ * platforms rise and sink on their own and now and then sink into the main
+ * floor, where they stay switched on just under it, out of reach; their
+ * lines keep their ids throughout. Line ids as measured (primer, "Sizes
+ * measured", "Fountain of Dreams"). */
+/* The left ledge piece, a short slope, the middle, a short slope, the right
+ * ledge piece. */
+constexpr std::array kFountainMain{3, 4, 5, 6, 7};
+constexpr std::array kFountainLeft{0};
+constexpr std::array kFountainRight{1};
+constexpr std::array kFountainTop{2};
+constexpr std::array<MarkedLocation, 4> kFountain{{
+    {"main", kFountainMain},
+    {"left", kFountainLeft},
+    {"right", kFountainRight},
+    {"top", kFountainTop},
+}};
+
 /* In the order they were marked, as STAGES.md lists them. */
 constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Battle, A11Y_St_Kind_Battle, kBattlefield},
     MarkedStage{A11Y_Gr_Kind_PStadium, A11Y_St_Kind_PStadium, kStadium},
     MarkedStage{A11Y_Gr_Kind_Castle, A11Y_St_Kind_Castle, kCastle},
     MarkedStage{A11Y_Gr_Kind_Story, A11Y_St_Kind_Story, kStory},
+    MarkedStage{A11Y_Gr_Kind_Izumi, A11Y_St_Kind_Izumi, kFountain},
 };
 
 /* Pokémon Stadium's form (A11yMatchHud.stadium_form) and phases
