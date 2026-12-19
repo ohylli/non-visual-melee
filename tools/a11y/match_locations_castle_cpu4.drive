@@ -4,10 +4,9 @@
 # players 1 and 2 on the lifts and 3 and 4 on the flat roofs; at GO, as the
 # HUD comes on, each CPU's starting location is said: the marked floor it
 # stands on, or the last it stood on if it has jumped already. The CPUs move
-# from the moment GO appears, a little before the HUD, so one may stand on
-# another floor by then, which varies from run to run, and no line is
-# pinned. Then the CPUs' landings as they fight. About
-# 15 seconds. run_level.py fails it on a line in your voice or a location
+# from the moment GO appears, a little before the HUD, and where each
+# stands by then varies, so no line is pinned. Then the CPUs' landings as
+# they fight. About 15 seconds. run_level.py fails it on a line in your voice or a location
 # line with no label.
 # Run from Git Bash with the debug match switches (4 is Princess Peach's
 # Castle), muted, so the voices render and log their "plays" lines

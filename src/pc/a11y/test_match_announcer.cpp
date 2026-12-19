@@ -1551,6 +1551,25 @@ void starting_locations_before_the_hud() {
     assert(g.ticks(3).empty());
     stand(g.hud, 1, kMainMiddle);
     assert((g.ticks() == Lines{location("opponents", 1, "main")}));
+
+    /* Out at GO, the floor before it is forgotten. */
+    Fixture h;
+    on_battlefield(h);
+    stand(h.hud, 1, kTopPlatform);
+    h.ticks(5);
+    airborne(h.hud, 1);
+    h.hud.players[1].out = true;
+    assert(h.go().empty());
+    h.hud.players[1].out = false;
+    stand(h.hud, 1, kTopPlatform);
+    assert((h.ticks() == Lines{location("opponents", 1, "top")}));
+
+    /* The next scene's match starts with no floor before GO. */
+    h.announcer.scene_entered();
+    h.hud = before_go();
+    on_battlefield(h);
+    assert(h.ticks(5).empty());
+    assert(h.go().empty());
 }
 
 /* With Starting locations off, the locations at GO are taken as said: the

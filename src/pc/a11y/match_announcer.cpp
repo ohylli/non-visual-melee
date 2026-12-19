@@ -27,15 +27,21 @@ void MatchAnnouncer::scene_entered() {
     m_takes = {};
     m_time_left = -1;
     m_marks_stand = true;
-    m_before_go.fill(-1);
+    m_location_before_go = no_locations();
 }
 
-void MatchAnnouncer::remember_floors(const A11yMatchHud& hud) {
+std::array<int, A11Y_MATCH_SLOTS> MatchAnnouncer::no_locations() {
+    std::array<int, A11Y_MATCH_SLOTS> locations{};
+    locations.fill(-1);
+    return locations;
+}
+
+void MatchAnnouncer::remember_locations(const A11yMatchHud& hud) {
     for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
         const A11yMatchHudPlayer& seen = hud.players[slot];
         const int location = seen.present ? location_at(hud, seen) : -1;
         if (location >= 0) {
-            m_before_go[slot] = location;
+            m_location_before_go[slot] = location;
         }
     }
 }
@@ -44,7 +50,7 @@ void MatchAnnouncer::tick(
     const A11yMatchHud& hud, const MatchAnnouncementValues& values, Clock::time_point now) {
     if (m_stage != Stage::running) {
         if (m_stage == Stage::waiting) {
-            remember_floors(hud);
+            remember_locations(hud);
         }
         /* GO ends as the HUD comes on; until then nobody can be hit. Online
          * a predicted tick can reach GAME! and a rollback take it back: the
@@ -143,10 +149,13 @@ void MatchAnnouncer::start(
          * input on), but the HUD comes on only once the GO graphic ends
          * (fn_8016B784): a CPU has often jumped by then. Off a marked floor
          * it keeps the last one it stood on before, as the air keeps a
-         * location later. A rollback's restart goes by the HUD alone. */
+         * location later. A rollback's restart goes by the HUD alone.
+         * Online the ticks before GO are the predicted ones, so a remote
+         * player's floor a rollback later took back may stand, as a
+         * location said mid-match may. */
         Player& player = m_players[slot];
         if (go && player.tracked && !seen.out && player.location < 0) {
-            player.location = m_before_go[slot];
+            player.location = m_location_before_go[slot];
         }
         /* What each holds at GO, and the tally so far, is the baseline. */
         m_takes[slot].forget();
