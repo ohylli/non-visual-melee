@@ -184,6 +184,30 @@ void fountain_lines() {
     assert(a11y::marks_stand(A11Y_Gr_Kind_Izumi, -1, -1));
 }
 
+/* Jungle Japes by its ground and by its tile, the same entry. */
+void japes_by_ground_and_tile() {
+    const a11y::MarkedStage* by_ground = a11y::marked_stage(A11Y_Gr_Kind_Garden);
+    const a11y::MarkedStage* by_tile = a11y::marked_stage(A11Y_St_Kind_Garden);
+    assert(by_ground != nullptr && by_ground == by_tile);
+    assert(by_ground->ground == A11Y_Gr_Kind_Garden && by_ground->stage == A11Y_St_Kind_Garden);
+}
+
+/* Jungle Japes' four locations, one line each; the undersides unmarked. */
+void japes_lines() {
+    const a11y::MarkedStage& stage = *a11y::marked_stage(A11Y_Gr_Kind_Garden);
+    assert(stage.locations.size() == 4);
+    assert(name_at(stage, 0) == "main");
+    assert(name_at(stage, 1) == "left");
+    assert(name_at(stage, 2) == "right");
+    assert(name_at(stage, 3) == "top");
+    /* The undersides' ceilings, the walls, and no line. */
+    for (int line : {-1, 4, 9, 10, 11, 15, 16, 20, 21}) {
+        assert(stage.location_of(line) == -1);
+    }
+    /* Nothing moves, so the marks always stand. */
+    assert(a11y::marks_stand(A11Y_Gr_Kind_Garden, -1, -1));
+}
+
 /* Unmarked stages, and none, by either key. */
 void unmarked() {
     assert(a11y::marked_stage(A11Y_Gr_Kind_Last) == nullptr);
@@ -226,6 +250,8 @@ int main() {
     story_lines();
     fountain_by_ground_and_tile();
     fountain_lines();
+    japes_by_ground_and_tile();
+    japes_lines();
     unmarked();
     every_stage();
     std::cout << "marked_locations: all tests passed\n";

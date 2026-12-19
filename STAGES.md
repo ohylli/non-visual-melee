@@ -122,3 +122,24 @@ way under the stage.
 - **left**: the left platform, at whatever height it is.
 - **right**: the right platform, at whatever height it is.
 - **top**: the top platform, over the middle.
+
+## Jungle Japes
+
+A wooden hut on stilts over a jungle river, with a short wooden pier on
+each side and open water between them. Nothing moves. The main floor is the
+deck in front of the hut, flat, with a ledge at each end, a little right of
+the stage's middle. Above the middle of the deck, a ledge on the hut's
+front, just under its roof, is the top platform, which you can jump up
+through and drop down through; the roof above it is not solid. Off each end
+of the deck, across a gap, stands a pier a little higher than the deck. The
+piers are solid, with a ledge at each end: you can't jump up through one or
+drop down through it, though there is room to pass beneath.
+
+Far below runs the river. It flows to the left, fast: a fighter who falls
+in is swept quickly leftwards, off the stage's left side. Now and then a
+Klaptrap leaps out of the water and bites anyone it hits.
+
+- **main**: the deck in front of the hut, from ledge to ledge.
+- **left**: the left pier.
+- **right**: the right pier.
+- **top**: the platform on the hut's front, over the middle of the deck.

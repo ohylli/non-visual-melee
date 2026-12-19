@@ -94,6 +94,20 @@ constexpr std::array<MarkedLocation, 4> kFountain{{
     {"top", kFountainTop},
 }};
 
+/* Jungle Japes: the hut's deck, a solid pier off each end of it across a
+ * gap, and a platform on the hut's front. Each is one line, and nothing
+ * moves. Line ids as measured (primer, "Sizes measured", "Jungle Japes"). */
+constexpr std::array kJapesMain{0};
+constexpr std::array kJapesLeft{1};
+constexpr std::array kJapesRight{2};
+constexpr std::array kJapesTop{3};
+constexpr std::array<MarkedLocation, 4> kJapes{{
+    {"main", kJapesMain},
+    {"left", kJapesLeft},
+    {"right", kJapesRight},
+    {"top", kJapesTop},
+}};
+
 /* In the order they were marked, as STAGES.md lists them. */
 constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Battle, A11Y_St_Kind_Battle, kBattlefield},
@@ -101,6 +115,7 @@ constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Castle, A11Y_St_Kind_Castle, kCastle},
     MarkedStage{A11Y_Gr_Kind_Story, A11Y_St_Kind_Story, kStory},
     MarkedStage{A11Y_Gr_Kind_Izumi, A11Y_St_Kind_Izumi, kFountain},
+    MarkedStage{A11Y_Gr_Kind_Garden, A11Y_St_Kind_Garden, kJapes},
 };
 
 /* Pokémon Stadium's form (A11yMatchHud.stadium_form) and phases

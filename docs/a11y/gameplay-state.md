@@ -649,6 +649,22 @@ From the probe, in world units.
 - Under the main floor the sides (walls 16 to 22 on the right, 23 to 29 on the left) curve inwards to the basin's underside (ceilings 8 to 11, about y = -42 to -49) and a narrow stem (walls 12 to 15 and 30 to 33) down to y = -247, below the bottom blast zone.
 - Debug match starts: slot 0 above the left platform, slot 1 above the right one, slot 2 on the main floor's middle, slot 3 above the top platform. Link's jump straight up from the main floor lands on the left platform, and his jump and double jump up and to the right from it on the top platform (`match_locations_fountain.drive`).
 
+### Jungle Japes
+
+- Lines: 21, four joints, nothing moves: the lines stood still through a minute's dumps. Four floors, each one line, and the ceilings and walls of their undersides. Its floors, as the marked locations name them (measured on 2026-12-19 in debug matches with four CPUs and with Link):
+
+  | Location | Lines | x | y |
+  |---|---|---|---|
+  | main | 0 (the hut's deck, ledge at both ends, joint 0) | -44.94 to 49.9 | 0 |
+  | left | 1 (the left pier, ledge at both ends, joint 1) | -101.24 to -71.24 | 12 |
+  | right | 2 (the right pier, ledge at both ends, joint 2) | 77.89 to 106.86 | 12 |
+  | top | 3 (platform, on the hut's front, joint 3) | -20.49 to 22.17 | 28.1 |
+
+- The piers are solid and thin: each has a ceiling 5 units below it (lines 9 and 10) and a wall at each end (14 and 19, 15 and 20). The deck's underside (ceilings 4 to 8, walls 11 to 13 and 16 to 18) reaches down to y = -12.59. The gaps between the deck and the piers are about 26 units on the left and 28 on the right; the stairs drawn across them are scenery.
+- The river (the stage's parameters, `grGarden_YakumonoParam`, read through `Ground_GetYakumonoParam`): its surface at y = -40, below which `grGarden_8020349C` pushes a fighter 3 units a tick to the left. Link walking off the deck's right end fell in and was carried off the left side in about two seconds, a KO. Whether a fighter can jump back out is unchecked.
+- The Klaptrap leaps out of the river every 80 ticks plus a random part of up to 640, its joint moved to a random x from -30 to 30 before each leap (`grGarden_80203250`); where that puts it in the world was not measured. Cranky Kong in the hut is background animation.
+- Debug match starts: slot 0 above the left pier, slot 1 above the right one, slots 2 and 3 on the deck at x = -30 and 25. Link's jump and double jump up and to the right from the left pier land him on the deck at x = -17.68, and his jump straight up from there on the top platform (`match_locations_japes.drive`).
+
 ### Final Destination
 
 - Main floor: x from -85.6 to 85.6, at y = 0. The ledge-flagged end pieces are its outer 10.6 units at each end.

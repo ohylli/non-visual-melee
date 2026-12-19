@@ -1,0 +1,57 @@
+# Location announcements in the debug VS match on Jungle Japes: Link
+# (player 1) against Mario (player 2), a human slot with no input. Link
+# starts above the left pier and Mario above the right one: at GO "left"
+# in your voice and "right" in the opponents' voice, with no label, as the
+# match has one opponent. A jump and a double jump up and to the right
+# carry Link across the gap onto the hut's deck, "main"; a jump straight
+# up from where he lands puts him on the top platform, "top"; Down drops
+# him back onto the deck, "main"; a run right, then a jump and a double
+# jump, carry him across the other gap onto the right pier beside Mario,
+# "right". Nothing on the stage moves. About 15 seconds.
+# Run from Git Bash with the debug match switches (12 is Jungle Japes),
+# muted, so the voices render and log their "plays" lines (run_level.py
+# sets the switches):
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=12 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_japes.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: both starting locations, each in its voice.
+wait 'voice yours: "left"$' 60
+wait 'voice opponents: "right"$' 1
+wait 'voice yours plays: "left" '
+sleep 1
+
+# A jump and a double jump up and to the right, across the gap onto the
+# deck.
+press X+Right 250
+sleep 0.3
+press X+Right 300
+wait 'voice yours: "main"$' 5
+wait 'voice yours plays: "main" '
+sleep 1
+
+# A jump straight up lands on the top platform.
+press X 250
+wait 'voice yours: "top"$' 5
+wait 'voice yours plays: "top" '
+sleep 1
+
+# Down drops through the top platform onto the deck.
+press Down 100
+wait 'voice yours: "main"$' 5
+wait 'voice yours plays: "main" '
+sleep 1
+
+# A run right, then a jump and a double jump across the gap onto the right
+# pier.
+press Right 500
+press X+Right 250
+sleep 0.3
+press X+Right 300
+press Right 600
+wait 'voice yours: "right"$' 5
+wait 'voice yours plays: "right" '
+sleep 1

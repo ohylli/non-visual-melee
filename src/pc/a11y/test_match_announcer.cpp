@@ -2020,6 +2020,67 @@ void fountain_starting_locations() {
                           location("opponents", 3, "CPU 4 top")}));
 }
 
+/* Jungle Japes: the hut's deck, the left and right piers and the top
+ * platform, one line each. */
+constexpr int kJapesMain = 0;
+constexpr int kJapesLeft = 1;
+constexpr int kJapesRight = 2;
+constexpr int kJapesTop = 3;
+/* The left pier's underside and the deck's right end wall. */
+constexpr int kJapesPierCeiling = 9;
+constexpr int kJapesWall = 13;
+
+/* A fixture on Jungle Japes with everyone in the air at GO, so GO says
+ * nothing. */
+void on_japes(Fixture& f) {
+    f.hud.ground = A11Y_Gr_Kind_Garden;
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        airborne(f.hud, slot);
+    }
+}
+
+/* Jungle Japes' marks: a landing on each location says its name, a
+ * landing on the same one again says nothing, and a line no location
+ * covers keeps the last. */
+void japes_landing_on_each() {
+    Fixture f;
+    on_japes(f);
+    f.go();
+    for (auto [line, name] : {std::pair{kJapesLeft, "left"}, {kJapesMain, "main"},
+             {kJapesTop, "top"}, {kJapesRight, "right"}, {kJapesMain, "main"}})
+    {
+        airborne(f.hud, 0);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 0, line);
+        assert((f.ticks() == Lines{location("yours", 0, name)}));
+    }
+    airborne(f.hud, 0);
+    assert(f.ticks(5).empty());
+    stand(f.hud, 0, kJapesMain);
+    assert(f.ticks(3).empty());
+    for (int line : {kJapesWall, kJapesPierCeiling}) {
+        stand(f.hud, 0, line);
+        assert(f.ticks(5).empty());
+    }
+}
+
+/* The debug match's starts: slot 0 above the left pier, 1 above the right
+ * one, 2 and 3 on the deck, said at GO once landed, labelled with two or
+ * more others. */
+void japes_starting_locations() {
+    Fixture f;
+    on_japes(f);
+    add(f.hud, 2, false, 2);
+    add(f.hud, 3, false, 3);
+    stand(f.hud, 0, kJapesLeft);
+    stand(f.hud, 1, kJapesRight);
+    stand(f.hud, 2, kJapesMain);
+    stand(f.hud, 3, kJapesMain);
+    assert((f.go() == Lines{location("yours", 0, "left"), location("opponents", 1, "CPU 2 right"),
+                          location("opponents", 2, "CPU 3 main"),
+                          location("opponents", 3, "CPU 4 main")}));
+}
+
 /* The rows: the switch shown, on by default, read live; the settle time a
  * tuning value; the damage rows. */
 void the_rows() {
@@ -2286,6 +2347,8 @@ int main() {
     story_starting_locations();
     fountain_landing_on_each();
     fountain_starting_locations();
+    japes_landing_on_each();
+    japes_starting_locations();
     the_rows();
     std::cout << "match_announcer: all tests passed\n";
     return 0;
