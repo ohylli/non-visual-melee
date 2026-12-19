@@ -4,6 +4,13 @@ What changed in each release of Non-Visual Melee, newest first.
 
 ## Unreleased
 
+I call this the stage awareness update. There are new audio cues for platforms,
+ceilings, and walls. Some stages also have marked locations, named parts of the
+stages, that the match announcement voices speak as characters enter a new part.
+The idea is to give more awareness about where you are and what is around you.
+All these new features have settings toggles of course, so you can turn them off
+if the game feels too noisy or chatty. See below for more details.
+
 ### New
 
 - **Platform cue.** A quiet, hollow tone while you stand on a platform you
