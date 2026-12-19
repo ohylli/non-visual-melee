@@ -28,7 +28,7 @@ key Up Up Up
 wait '"Accessibility"$'
 key Right
 wait '"Accessibility, On, Left and right to change\. '
-key Down Down Down Down Down Down
+key Down Down Down Down Down Down Down
 wait '"Match announcement settings, Enter to open\. '
 key Right
 wait '"Match announcement settings\. Voice settings, Enter to open\. '

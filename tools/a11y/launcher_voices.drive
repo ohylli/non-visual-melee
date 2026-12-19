@@ -28,7 +28,7 @@ wait '"Accessibility, On, Left and right to change\. '
 # Match announcement settings, then Voice settings, its first row, each
 # opened with Enter; Your voice is the first row there, the voice in use not
 # pinned.
-key Down Down Down Down Down Down
+key Down Down Down Down Down Down Down
 wait '"Match announcement settings, Enter to open\. '
 key Return
 wait '"Match announcement settings\. Voice settings, Enter to open\. '

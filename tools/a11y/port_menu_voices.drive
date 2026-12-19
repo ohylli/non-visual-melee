@@ -38,7 +38,7 @@ wait '"Accessibility, On, Left and right to change\. '
 # opened with Right; Your voice is the first row there: the voice in use, by
 # its display name and, when the voices installed span more than one
 # language, the language.
-key Down Down Down Down Down Down
+key Down Down Down Down Down Down Down
 wait '"Match announcement settings, Enter to open\. '
 key Right
 wait '"Match announcement settings\. Voice settings, Enter to open\. '
