@@ -16,11 +16,13 @@ What changed in each release of Non-Visual Melee, newest first.
 - **Wall cue.** A steady hiss on the side of a wall beside you, on the ground
   or in the air, louder and nearer the middle the closer the wall is. Its
   switch, volume and preview follow the ceiling cue's.
-- **Location announcements.** On Battlefield, Pokémon Stadium in its own form
-  and Princess Peach's Castle, the voices say the part of the stage each player
-  lands or walks onto, such as "top" or "left lift", and everyone's at GO. The
-  new stages.html describes these stages; stage select says "No marked
-  locations." for the others.
+- **Location announcements.** The voices say the part of the stage each
+  player lands or walks onto, such as "top" or "left lift", and where everyone
+  stands at GO. Your location, Opponents' location and Starting locations in
+  Match announcement settings switch them. So far Battlefield, Pokémon Stadium
+  in its own form and Princess Peach's Castle have marked locations, and the
+  new stages.html describes them. On stage select, the other stages say "No
+  marked locations." More stages will get marked locations in future releases.
 
 ### Fixed
 
