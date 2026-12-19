@@ -69,9 +69,7 @@ With the features below, these modes are accessible:
   a free cursor around the screen rather than step through a list. Here the
   D-pad steps the cursor from one thing on the screen to the next, saying where
   it goes, and moves it there for you. Stage select names each stage with a
-  short description of it, and says "No marked locations." between the two
-  for a stage without location announcements (Locations, under Match
-  announcements).
+  short description of it.
 - **Rules.** The Custom Rules screen, where you set up VS. matches (time or
   stock, the number of stocks, handicap and so on), and the screens under it,
   such as Item Switch.
@@ -99,8 +97,7 @@ voice about everyone else, teammates included.
 - **Stocks.** Each stock lost.
 - **Locations.** On a stage with marked locations, the part of the stage each
   player lands or walks onto, such as "left" for Battlefield's left platform,
-  with each player's location at GO. Nothing is said in the air, and a floor
-  no location covers keeps the last one. Marked so far: Battlefield, Pokémon
+  with each player's location at GO. Marked so far: Battlefield, Pokémon
   Stadium in its own form only (nothing is said while it is transformed), and
   Princess Peach's Castle.
   [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
@@ -168,9 +165,7 @@ settings.
   or in the air, louder and nearer the middle as you get closer to it, such
   as the Drugstore's wall beside you at the start on Onett, a step of the
   tower on Princess Peach's Castle, or the stage's side as you recover
-  below it. At a step up, where the floor meets a wall rising from it, you
-  hear the hiss and no ledge warning. While you hang from a ledge it
-  stays silent.
+  below it. 
 - **Item appearance cue.** A sound where each item appears, from you by
   default: panned to the side it is on and higher in pitch when it is
   above you. With Items relative to you off, it pans and pitches with
