@@ -95,14 +95,16 @@ voice about everyone else, teammates included.
 - **Damage.** Each player's damage once it settles, either on every change or
   only when it passes a set interval.
 - **Stocks.** Each stock lost.
-- **Locations.** On a stage with marked locations, the part of the stage each
-  player lands or walks onto, such as "left" for Battlefield's left platform,
-  with each player's location at GO. Marked so far: Battlefield, Pokémon
-  Stadium in its own form only (nothing is said while it is transformed), and
-  Princess Peach's Castle.
+- **Locations.** Some stages have marked locations: named parts of the stage
+  you stand on, such as "main" for Battlefield's main floor and "left" for its
+  left platform. When a player lands on a different one or walks onto it, its
+  name is said. At GO, each player's starting location is said too. Marked so
+  far: Battlefield, Pokémon Stadium in its own form only (nothing is said
+  while it is transformed), and Princess Peach's Castle.
   [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
-  describes each marked stage and what each of its names covers. Your location, Opponents' location and Starting
-  locations, in Match announcement settings, turn each part off.
+  describes each marked stage and what each of its names covers. Your
+  location, Opponents' location and Starting locations, in Match announcement
+  settings, turn each part off.
 - **Items.** Each item a player takes, in that player's voice. Your screen
   reader names each item as it appears.
 - **Time left.** In a timed match, your screen reader says the time left at
