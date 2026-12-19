@@ -72,7 +72,7 @@ std::string field_value(const Control& control);
 
 /* "Choose Disc, button. <help>", "Vertical sync, On, Left and right to
  * change. <help>", "Master volume, slider, 80%. Left and right to adjust.
- * <help>", "Cue and sound settings, Enter to open. <help>", "Graphics. <help>".
+ * <help>", "Cue settings, Enter to open. <help>", "Graphics. <help>".
  * `explain` adds how to move to a category's
  * announcement, on arriving in the settings. */
 std::string focus_announcement(const Control& control, bool explain = false);

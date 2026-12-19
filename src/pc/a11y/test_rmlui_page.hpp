@@ -120,8 +120,8 @@ public:
 
 /* The accessibility settings as pc_a11y_init wires them, enough for the
  * Accessibility category and its submenus, and no file: the switches first;
- * the cues, their shared values in Cue and sound settings with the gap warning and the
- * ledge warning with its distance; the match announcements, with Match
+ * the cues, their shared values in Cue settings with the gap warning's submenu and the
+ * ledge warning's, with its distance; the match announcements, with Match
  * announcement settings and Voice settings in it, which holds, in place of
  * the voices' rows, a choice of the tests' own, whose options, `voices`, are
  * asked at run time as the Voice rows' installed voices are, and a Preview
@@ -136,7 +136,7 @@ public:
         cues.add_cue("gap_warning", "Gap warning", "Turns the gap warning on or off.", 1.0f);
         a11y::CueGroup ledge = cues.add_cue(
             "ledge_warning", "Ledge warning", "Turns the ledge warning on or off.", 1.0f);
-        ledge.group.add_number(a11y::NumberSpec{"distance", "Ledge warning distance",
+        ledge.group.add_number(a11y::NumberSpec{"distance", "Distance",
             "How far from the edge the warning starts, in stage units.", "units", 40.0f, 5.0f,
             100.0f, 1.0f, true});
         announcements = std::make_unique<a11y::MatchAnnouncementSettings>(settings.model());
@@ -201,8 +201,11 @@ public:
 inline const std::vector<std::string> kTopRows{"a11y-accessibility-on", "a11y-speech-on",
     "a11y-steering-on", "a11y-cues-on", "a11y-cues-settings", "a11y-match_announcements-on",
     "a11y-match_announcements-settings"};
-inline const std::vector<std::string> kCueRows{"a11y-cues-volume", "a11y-gap_warning-on",
-    "a11y-gap_warning-volume", "a11y-gap_warning-preview", "a11y-ledge_warning-on",
+inline const std::vector<std::string> kCueRows{
+    "a11y-cues-volume", "a11y-gap_warning-settings", "a11y-ledge_warning-settings"};
+inline const std::vector<std::string> kGapRows{
+    "a11y-gap_warning-on", "a11y-gap_warning-volume", "a11y-gap_warning-preview"};
+inline const std::vector<std::string> kLedgeRows{"a11y-ledge_warning-on",
     "a11y-ledge_warning-volume", "a11y-ledge_warning-preview", "a11y-ledge_warning-distance"};
 inline const std::vector<std::string> kAnnouncementRows{"a11y-match_announcements-voices",
     "a11y-match_announcements-your_damage", "a11y-match_announcements-opponents_damage",
@@ -232,7 +235,7 @@ inline bool shown(Rml::ElementDocument& document, const std::string& id) {
 /* Each of the rows shown, and every other row of the category hidden. */
 inline bool level_shown(Rml::ElementDocument& document, const std::vector<std::string>& level) {
     for (const std::vector<std::string>* rows :
-        {&kTopRows, &kCueRows, &kAnnouncementRows, &kVoiceRows})
+        {&kTopRows, &kCueRows, &kGapRows, &kLedgeRows, &kAnnouncementRows, &kVoiceRows})
     {
         for (const std::string& id : *rows) {
             if (shown(document, id) != (rows == &level)) {

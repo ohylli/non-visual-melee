@@ -1,12 +1,14 @@
 # The launcher's Accessibility category: the top level read in its turn and
-# round to the first, Steering off and on again there; Cue and sound settings opened
+# round to the first, Steering off and on again there; Cue settings opened
 # by Enter, every row read and round to the first, Cue volume a step down
-# and back, Up past its first row to Stage sounds, Items relative to you
-# and on to Preview item's position cue, played, on up to Preview item
-# appearance cue, Preview wall cue, Preview ceiling cue, Preview
-# platform-above cue and Preview platform cue, each played, and on up to
-# Ledge warning distance, a step up and back, Preview ledge warning played to its end, pressed
-# again and stopped by Left, which goes back to the opening row; Match announcement settings
+# and back; each cue's submenu opened from its row, by Enter or Right, its
+# rows read and round, and Escape back to its row: Your position cue,
+# Opponent's position cue, Gap warning, Ledge warning (Ledge warning
+# distance a step up and back, Preview ledge warning played to its end,
+# pressed again and stopped by Left, which goes back to the cue's row),
+# Platform cue, Platform-above cue, Ceiling cue and Wall cue, each Preview
+# played, and Item cues, both item cues' Previews played; Sound settings
+# opened by Enter, every row read and round; Match announcement settings
 # opened by Right, every row read and round, Your damage a step to
 # Thresholds and back; Voice settings inside it opened by Enter, every row
 # read and round, left by Escape, then Left on its opening row back to the
@@ -38,7 +40,9 @@ wait '"Steering, On, Left and right to change\. The D-pad steps the hand on char
 key Down
 wait '"Cues, On, Left and right to change\. Turns every cue on or off\."$'
 key Down
-wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, volume and preview, and the game's own sounds: positional sound effects and stage sounds\.\"$"
+wait "\"Cue settings, Enter to open\. Cue volume, and each cue's switch, volume, preview and other settings\.\"$"
+key Down
+wait "\"Sound settings, Enter to open\. The game's own sounds: positional sound effects and stage sounds\.\"$"
 key Down
 wait '"Match announcements, On, Left and right to change\. Says what happens in a match: your damage, stocks, location and pickups in your voice, everyone else.s in the opponents. voice, and the time left and the items that appear on the screen reader\."$'
 key Down
@@ -59,100 +63,34 @@ wait '\[a11y\] accessibility settings: saved steering\.on = on$'
 wait '"On"$'
 ini '^steering\.on = on$'
 
-# Cue and sound settings opened with Enter: its name, then its first row; every row
-# in turn, and round to the first, said without the name.
+# Cue settings opened with Enter: its name, then its first row; every row
+# in turn, each cue's row opening its submenu, described as the cue's
+# switch is, then Position cues follow the camera, and round to the first,
+# said without the name.
 key Down Down
-wait '"Cue and sound settings, Enter to open\. '
+wait '"Cue settings, Enter to open\. '
 key Return
-wait "\"Cue and sound settings\. Cue volume, slider, 100%\. Left and right to adjust\. The loudness of all cues together, under the master volume; the game's sound effect and music volumes leave cues alone\.\"$"
+wait "\"Cue settings\. Cue volume, slider, 100%\. Left and right to adjust\. The loudness of all cues together, under the master volume; the game's sound effect and music volumes leave cues alone\.\"$"
 key Down
-wait '"Your position cue, On, Left and right to change\. A tick that pans with where you are across the stage, rises in pitch the higher you are, and speeds up as the nearest opponent gets closer\."$'
+wait "\"Your position cue, Enter to open\. A tick that pans with where you are across the stage, rises in pitch the higher you are, and speeds up as the nearest opponent gets closer\.\"$"
 key Down
-wait '"Your position cue volume, slider, 100%\. Left and right to adjust\. The loudness of your position cue, under the cue volume\."$'
+wait "\"Opponent's position cue, Enter to open\. A lower, rounder pulse at a steady pace that pans and changes pitch with where the nearest opponent is, from you or, with relative to you off, on the stage\.\"$"
 key Down
-wait '"Preview your position cue: Play, button\. Plays a short sample of your position cue, as it sounds in a match\."$'
+wait "\"Gap warning, Enter to open\. A low, steady hum while you are in the air with no floor below you, where falling straight down would knock you out\.\"$"
 key Down
-wait "\"Opponent's position cue, On, Left and right to change\. A lower, rounder pulse at a steady pace that pans and changes pitch with where the nearest opponent is, from you or, with relative to you off, on the stage\.\"$"
+wait "\"Ledge warning, Enter to open\. A pulsing chord on the left or right as you near an edge with nothing below it, louder and closer to the centre the nearer you get\.\"$"
 key Down
-wait "\"Opponent's position cue volume, slider, 100%\. Left and right to adjust\. The loudness of the opponent's position cue, under the cue volume\.\"$"
+wait "\"Platform cue, Enter to open\. A quiet, hollow tone, like breath over a bottle, while you stand on a platform you can drop through with a down press\.\"$"
 key Down
-wait "\"Preview opponent's position cue: Play, button\. Plays a short sample of the opponent's position cue, as it sounds in a match\.\"$"
+wait "\"Platform-above cue, Enter to open\. The platform cue.s tone, higher, while a platform or other floor you could jump up through is straight above you, louder the nearer it is\.\"$"
 key Down
-wait "\"Opponent's position cue interval, slider, 0\.4 s\. Left and right to adjust\. Time between the opponent's pulses, the same however near they are\.\"$"
+wait "\"Ceiling cue, Enter to open\. A deep rumble while solid stage that would stop a jump is straight above you, louder the nearer it is\.\"$"
 key Down
-wait "\"Opponent's position cue relative to you, On, Left and right to change\. On, the opponent's position cue sounds where the opponent is from you: on your left or right, above or below you; off, where they are on the stage\.\"$"
+wait "\"Wall cue, Enter to open\. A steady hiss on the left or right while a wall is beside you, on the ground or in the air, louder and closer to the centre the nearer it is\.\"$"
 key Down
-wait "\"Opponent's position cue side distance, slider, 100 units\. Left and right to adjust\. With relative to you on: how far to your side the opponent sounds fully to that side\. Final Destination's main floor is about 171 units wide\.\"$"
+wait "\"Item cues, Enter to open\. A sound where an item appears, and a pulse from the nearest item lying loose that quickens while the item is within reach; from you or, with Items relative to you off, on the stage\.\"$"
 key Down
 wait "\"Position cues follow the camera, On, Left and right to change\. On, the cues pan across what the camera shows; off, across the whole stage to the side blast zones\. Cues relative to you are left alone\.\"$"
-key Down
-wait '"Gap warning, On, Left and right to change\. A low, steady hum while you are in the air with no floor below you, where falling straight down would knock you out\."$'
-key Down
-wait '"Gap warning volume, slider, 100%\. Left and right to adjust\. The loudness of the gap warning, under the cue volume\."$'
-key Down
-wait '"Preview gap warning: Play, button\. Plays a short sample of the gap warning, as it sounds in a match\."$'
-key Down
-wait "\"Gap warning rises near the bottom, Off, Left and right to change\. On, the gap warning's hum rises in pitch as you fall toward the bottom blast zone, so you hear how near you are to being knocked out; off, it keeps one pitch\.\"$"
-key Down
-wait "\"Gap warning rise height, slider, 200 units\. Left and right to adjust\. With the rise on: how high above the bottom blast zone the hum starts to rise, in stage units\. Final Destination's floor is 140 above its bottom blast zone, Battlefield's about 109\.\"$"
-key Down
-wait '"Ledge warning, On, Left and right to change\. A pulsing chord on the left or right as you near an edge with nothing below it, louder and closer to the centre the nearer you get\."$'
-key Down
-wait '"Ledge warning volume, slider, 100%\. Left and right to adjust\. The loudness of the ledge warning, under the cue volume\."$'
-key Down
-wait '"Preview ledge warning: Play, button\. Plays a short sample of the ledge warning, as it sounds in a match\."$'
-key Down
-wait '"Ledge warning distance, slider, 40 units\. Left and right to adjust\. How far from the edge the warning starts, in stage units\. Final Destination is about 170 wide\."$'
-key Down
-wait '"Platform cue, On, Left and right to change\. A quiet, hollow tone, like breath over a bottle, while you stand on a platform you can drop through with a down press\."$'
-key Down
-wait '"Platform cue volume, slider, 100%\. Left and right to adjust\. The loudness of the platform cue, under the cue volume\."$'
-key Down
-wait '"Preview platform cue: Play, button\. Plays a short sample of the platform cue, as it sounds in a match\."$'
-key Down
-wait '"Platform-above cue, On, Left and right to change\. The platform cue.s tone, higher, while a platform or other floor you could jump up through is straight above you, louder the nearer it is\."$'
-key Down
-wait '"Platform-above cue volume, slider, 100%\. Left and right to adjust\. The loudness of the platform-above cue, under the cue volume\."$'
-key Down
-wait '"Preview platform-above cue: Play, button\. Plays a short sample of the platform-above cue, as it sounds in a match\."$'
-key Down
-wait '"Ceiling cue, On, Left and right to change\. A deep rumble while solid stage that would stop a jump is straight above you, louder the nearer it is\."$'
-key Down
-wait '"Ceiling cue volume, slider, 100%\. Left and right to adjust\. The loudness of the ceiling cue, under the cue volume\."$'
-key Down
-wait '"Preview ceiling cue: Play, button\. Plays a short sample of the ceiling cue, as it sounds in a match\."$'
-key Down
-wait '"Wall cue, On, Left and right to change\. A steady hiss on the left or right while a wall is beside you, on the ground or in the air, louder and closer to the centre the nearer it is\."$'
-key Down
-wait '"Wall cue volume, slider, 100%\. Left and right to adjust\. The loudness of the wall cue, under the cue volume\."$'
-key Down
-wait '"Preview wall cue: Play, button\. Plays a short sample of the wall cue, as it sounds in a match\."$'
-key Down
-wait '"Item appearance cue, On, Left and right to change\. A sound where an item appears in a match: from you or, with Items relative to you off, on the stage\."$'
-key Down
-wait '"Item appearance cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item appearance cue, under the cue volume\."$'
-key Down
-wait '"Preview item appearance cue: Play, button\. Plays a short sample of the item appearance cue, as it sounds in a match\."$'
-key Down
-wait "\"Item's position cue, On, Left and right to change\. A pulse at a steady pace from the nearest item lying loose, from you or, with Items relative to you off, on the stage; it quickens while the item is within reach, where a press would pick it up\.\"$"
-key Down
-wait "\"Item's position cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item's position cue, under the cue volume\.\"$"
-key Down
-wait "\"Preview item's position cue: Play, button\. Plays a short sample of the item's position cue, as it sounds in a match\.\"$"
-key Down
-wait '"Items relative to you, On, Left and right to change\. On, the item cues sound where an item is from you: on your left or right, above or below you; off, where it is on the stage\."$'
-key Down
-wait "\"Items side distance, slider, 100 units\. Left and right to adjust\. With Items relative to you on: how far to your side an item sounds fully to that side\. Final Destination's main floor is about 171 units wide\.\"$"
-key Down
-wait "\"Positional sound effects, On, Left and right to change\. The game's own sounds of each fighter, its attacks, jumps and landings, come from where that fighter is and grow quieter the further away they are; off, every fighter's sounds play in the middle, as the game made them\.\"$"
-key Down
-wait "\"Sound effects relative to you, On, Left and right to change\. On, a fighter's sounds come from their side of you, your own from the middle; off, everyone's, yours too, from where they are across the stage, as the position cues pan\.\"$"
-key Down
-wait "\"Sound effects side distance, slider, 100 units\. Left and right to adjust\. With Sound effects relative to you on: how far to your side a fighter's sounds come fully from that side\. Final Destination's main floor is about 171 units wide\.\"$"
-key Down
-wait "\"Far sound effects level, slider, 35%\. Left and right to adjust\. How loud a fighter's sounds are at the far distance and beyond; close to you they play at full volume\.\"$"
-key Down
-wait "\"Stage sounds, On, Left and right to change\. The sounds a stage makes of its own, such as Corneria's Arwings, Mute City's cars or Pokemon Stadium's crowd; off mutes them, so the fighters are easier to hear, though a stage hazard then comes without its sound\. Stage echo is the Reverb setting with the volumes instead\.\"$"
 key Down
 wait '"Cue volume, slider, 100%\. '
 
@@ -166,74 +104,74 @@ wait '\[a11y\] accessibility settings: saved cues\.volume = 100$'
 wait '"100%"$'
 ini '^cues\.volume = 100$'
 
-# Up past the submenu's first row wraps to its last, Stage sounds, six
-# more reach Items relative to you, and one more Preview item's position
-# cue: played, steady pulses a little to your right, then quicker ones as
-# if within reach, to its end.
-key Up
-wait '"Stage sounds, On, '
-key Up Up Up Up Up Up
-wait '"Items relative to you, On, '
-key Up
-wait '"Preview item.s position cue: Play, button\. '
+# Your position cue's submenu opened with Enter: its name alone, then its
+# switch, which keeps the cue's name; Volume and Preview without it, round
+# to the switch, and Escape back to its row.
+key Down
+wait '"Your position cue, Enter to open\. '
 key Return
-wait '\[a11y\] cue preview: item_position$'
-wait '\[a11y\] cue item position preview start pan 0\.\d+ pitch 1\.00 gain 1\.00 interval 0\.500$'
-wait '\[a11y\] cue item position preview stop '
+wait "\"Your position cue\. Your position cue, On, Left and right to change\. A tick that pans with where you are across the stage, rises in pitch the higher you are, and speeds up as the nearest opponent gets closer\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of your position cue, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of your position cue, as it sounds in a match\."$'
+key Down
+wait '"Your position cue, On, Left and right to change\. '
+key Escape
+wait "\"Your position cue, Enter to open\. A tick that pans with where you are across the stage, rises in pitch the higher you are, and speeds up as the nearest opponent gets closer\.\"$"
 
-# Up three more to Preview item appearance cue: played, its three one-shots to
-# the left, to the right and above, each on the first voice, free again by
-# the next.
-key Up Up Up
-wait '"Preview item appearance cue: Play, button\. '
+# The opponent's position cue's, opened with Right: its interval, whether it
+# is relative to you and its side distance after its Preview.
+key Down
+wait '"Opponent.s position cue, Enter to open\. '
+key Right
+wait "\"Opponent's position cue\. Opponent's position cue, On, Left and right to change\. A lower, rounder pulse at a steady pace that pans and changes pitch with where the nearest opponent is, from you or, with relative to you off, on the stage\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of the opponent.s position cue, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of the opponent.s position cue, as it sounds in a match\."$'
+key Down
+wait "\"Interval, slider, 0\.4 s\. Left and right to adjust\. Time between the opponent's pulses, the same however near they are\.\"$"
+key Down
+wait "\"Relative to you, On, Left and right to change\. On, the opponent's position cue sounds where the opponent is from you: on your left or right, above or below you; off, where they are on the stage\.\"$"
+key Down
+wait "\"Side distance, slider, 100 units\. Left and right to adjust\. With relative to you on: how far to your side the opponent sounds fully to that side\. Final Destination's main floor is about 171 units wide\.\"$"
+key Down
+wait '"Opponent.s position cue, On, Left and right to change\. '
+key Escape
+wait '"Opponent.s position cue, Enter to open\. '
+
+# The gap warning's: whether it rises near the bottom and from what height.
+key Down
+wait '"Gap warning, Enter to open\. '
 key Return
-wait '\[a11y\] cue preview: item_appearance$'
-wait '\[a11y\] cue item appearance preview 1 play pan -0\.\d+ pitch 1\.00 '
-wait '\[a11y\] cue item appearance preview 1 play pan 0\.\d+ pitch 1\.00 '
-wait '\[a11y\] cue item appearance preview 1 play pan 0\.00 pitch 1\.\d+ '
+wait "\"Gap warning\. Gap warning, On, Left and right to change\. A low, steady hum while you are in the air with no floor below you, where falling straight down would knock you out\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of the gap warning, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of the gap warning, as it sounds in a match\."$'
+key Down
+wait "\"Rises near the bottom, Off, Left and right to change\. On, the gap warning's hum rises in pitch as you fall toward the bottom blast zone, so you hear how near you are to being knocked out; off, it keeps one pitch\.\"$"
+key Down
+wait "\"Rise height, slider, 200 units\. Left and right to adjust\. With the rise on: how high above the bottom blast zone the hum starts to rise, in stage units\. Final Destination's floor is 140 above its bottom blast zone, Battlefield's about 109\.\"$"
+key Down
+wait '"Gap warning, On, Left and right to change\. '
+key Escape
+wait '"Gap warning, Enter to open\. '
 
-# Up three more to Preview wall cue: played to its end, the hiss nearing on
-# the left from its level floor to full, then on the right.
-key Up Up Up
-wait '"Preview wall cue: Play, button\. '
+# The ledge warning's: its distance a step up and back down; Preview ledge
+# warning played to its end, left then right; pressed again, it plays from
+# the start, and Left, which goes back to the cue's row, stops it.
+key Down
+wait '"Ledge warning, Enter to open\. '
 key Return
-wait '\[a11y\] cue preview: wall_cue$'
-wait '\[a11y\] cue wall left preview start pan -1\.00 pitch 1\.00 gain 0\.30$'
-wait '\[a11y\] cue wall left preview stop '
-# The right side starts on the first tick past its start, a step nearer.
-wait '\[a11y\] cue wall right preview start pan (1\.00|0\.9\d) pitch 1\.00 gain 0\.3\d$'
-wait '\[a11y\] cue wall right preview stop pan 0\.10 pitch 1\.00 gain 1\.00$'
-
-# Up three more to Preview ceiling cue: played to its end, the rumble
-# centred, rising from its level floor to full.
-key Up Up Up
-wait '"Preview ceiling cue: Play, button\. '
-key Return
-wait '\[a11y\] cue preview: ceiling_cue$'
-wait '\[a11y\] cue ceiling preview start pan 0\.00 pitch 1\.00 gain 0\.20$'
-wait '\[a11y\] cue ceiling preview stop pan 0\.00 pitch 1\.00 gain 1\.00$'
-
-# Up three more to Preview platform-above cue: likewise, the platform
-# cue's tone, higher.
-key Up Up Up
-wait '"Preview platform-above cue: Play, button\. '
-key Return
-wait '\[a11y\] cue preview: platform_above_cue$'
-wait '\[a11y\] cue platform above preview start pan 0\.00 pitch 1\.00 gain 0\.20$'
-wait '\[a11y\] cue platform above preview stop pan 0\.00 pitch 1\.00 gain 1\.00$'
-
-# Up three more to Preview platform cue: played to its end, the tone
-# centred at its level.
-key Up Up Up
-wait '"Preview platform cue: Play, button\. '
-key Return
-wait '\[a11y\] cue preview: platform_cue$'
-wait '\[a11y\] cue platform preview start pan 0\.00 pitch 1\.00 gain 0\.50$'
-wait '\[a11y\] cue platform preview stop '
-
-# Up three more to Ledge warning distance: a step up and back down.
-key Up Up Up
-wait '"Ledge warning distance, slider, 40 units\. '
+wait "\"Ledge warning\. Ledge warning, On, Left and right to change\. A pulsing chord on the left or right as you near an edge with nothing below it, louder and closer to the centre the nearer you get\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of the ledge warning, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of the ledge warning, as it sounds in a match\."$'
+key Down
+wait '"Distance, slider, 40 units\. Left and right to adjust\. How far from the edge the warning starts, in stage units\. Final Destination is about 170 wide\."$'
 key Right
 wait '\[a11y\] accessibility settings: saved ledge_warning\.distance = 41$'
 wait '"41 units"$'
@@ -242,12 +180,8 @@ key Left
 wait '\[a11y\] accessibility settings: saved ledge_warning\.distance = 40$'
 wait '"40 units"$'
 ini '^ledge_warning\.distance = 40$'
-
-# Preview ledge warning: played to its end, left then right; pressed again,
-# it plays from the start, and Left, which goes back to the row that opened
-# the submenu, stops it.
 key Up
-wait '"Preview ledge warning: Play, button\. '
+wait '"Preview: Play, button\. Plays a short sample of the ledge warning, '
 key Return
 wait '\[a11y\] cue preview: ledge_warning$'
 wait '\[a11y\] cue ledge left preview start '
@@ -258,7 +192,138 @@ wait '\[a11y\] cue preview: ledge_warning$'
 wait '\[a11y\] cue ledge left preview start '
 key Left
 wait '\[a11y\] cue ledge left preview stop '
-wait "\"Cue and sound settings, Enter to open\. Cue volume, each cue's switch, volume and preview, and the game's own sounds: positional sound effects and stage sounds\.\"$"
+wait "\"Ledge warning, Enter to open\. A pulsing chord on the left or right as you near an edge with nothing below it, louder and closer to the centre the nearer you get\.\"$"
+
+# The platform cue's: its Preview played to its end, the tone centred at
+# its level, and Down from it round to the switch.
+key Down
+wait '"Platform cue, Enter to open\. '
+key Return
+wait "\"Platform cue\. Platform cue, On, Left and right to change\. A quiet, hollow tone, like breath over a bottle, while you stand on a platform you can drop through with a down press\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of the platform cue, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of the platform cue, as it sounds in a match\."$'
+key Return
+wait '\[a11y\] cue preview: platform_cue$'
+wait '\[a11y\] cue platform preview start pan 0\.00 pitch 1\.00 gain 0\.50$'
+wait '\[a11y\] cue platform preview stop '
+key Down
+wait '"Platform cue, On, Left and right to change\. '
+key Escape
+wait '"Platform cue, Enter to open\. '
+
+# The platform-above cue's: likewise, the platform cue's tone, higher.
+key Down
+wait '"Platform-above cue, Enter to open\. '
+key Return
+wait "\"Platform-above cue\. Platform-above cue, On, Left and right to change\. The platform cue.s tone, higher, while a platform or other floor you could jump up through is straight above you, louder the nearer it is\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of the platform-above cue, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of the platform-above cue, as it sounds in a match\."$'
+key Return
+wait '\[a11y\] cue preview: platform_above_cue$'
+wait '\[a11y\] cue platform above preview start pan 0\.00 pitch 1\.00 gain 0\.20$'
+wait '\[a11y\] cue platform above preview stop pan 0\.00 pitch 1\.00 gain 1\.00$'
+key Escape
+wait '"Platform-above cue, Enter to open\. '
+
+# The ceiling cue's: played to its end, the rumble centred, rising from its
+# level floor to full.
+key Down
+wait '"Ceiling cue, Enter to open\. '
+key Return
+wait "\"Ceiling cue\. Ceiling cue, On, Left and right to change\. A deep rumble while solid stage that would stop a jump is straight above you, louder the nearer it is\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of the ceiling cue, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of the ceiling cue, as it sounds in a match\."$'
+key Return
+wait '\[a11y\] cue preview: ceiling_cue$'
+wait '\[a11y\] cue ceiling preview start pan 0\.00 pitch 1\.00 gain 0\.20$'
+wait '\[a11y\] cue ceiling preview stop pan 0\.00 pitch 1\.00 gain 1\.00$'
+key Escape
+wait '"Ceiling cue, Enter to open\. '
+
+# The wall cue's: played to its end, the hiss nearing on the left from its
+# level floor to full, then on the right.
+key Down
+wait '"Wall cue, Enter to open\. '
+key Return
+wait "\"Wall cue\. Wall cue, On, Left and right to change\. A steady hiss on the left or right while a wall is beside you, on the ground or in the air, louder and closer to the centre the nearer it is\.\"$"
+key Down
+wait '"Volume, slider, 100%\. Left and right to adjust\. The loudness of the wall cue, under the cue volume\."$'
+key Down
+wait '"Preview: Play, button\. Plays a short sample of the wall cue, as it sounds in a match\."$'
+key Return
+wait '\[a11y\] cue preview: wall_cue$'
+wait '\[a11y\] cue wall left preview start pan -1\.00 pitch 1\.00 gain 0\.30$'
+wait '\[a11y\] cue wall left preview stop '
+# The right side starts on the first tick past its start, a step nearer.
+wait '\[a11y\] cue wall right preview start pan (1\.00|0\.9\d) pitch 1\.00 gain 0\.3\d$'
+wait '\[a11y\] cue wall right preview stop pan 0\.10 pitch 1\.00 gain 1\.00$'
+key Escape
+wait '"Wall cue, Enter to open\. '
+
+# Item cues, the submenu both item cues share: their rows keep the cues'
+# names, then whether they are relative to you and their side distance.
+# Preview item appearance cue played, its three one-shots to the left, to
+# the right and above, each on the first voice, free again by the next;
+# Preview item's position cue played, steady pulses a little to your
+# right, then quicker ones as if within reach, to its end.
+key Down
+wait '"Item cues, Enter to open\. '
+key Return
+wait "\"Item cues\. Item appearance cue, On, Left and right to change\. A sound where an item appears in a match: from you or, with Items relative to you off, on the stage\.\"$"
+key Down
+wait '"Item appearance cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item appearance cue, under the cue volume\."$'
+key Down
+wait '"Preview item appearance cue: Play, button\. Plays a short sample of the item appearance cue, as it sounds in a match\."$'
+key Return
+wait '\[a11y\] cue preview: item_appearance$'
+wait '\[a11y\] cue item appearance preview 1 play pan -0\.\d+ pitch 1\.00 '
+wait '\[a11y\] cue item appearance preview 1 play pan 0\.\d+ pitch 1\.00 '
+wait '\[a11y\] cue item appearance preview 1 play pan 0\.00 pitch 1\.\d+ '
+key Down
+wait "\"Item's position cue, On, Left and right to change\. A pulse at a steady pace from the nearest item lying loose, from you or, with Items relative to you off, on the stage; it quickens while the item is within reach, where a press would pick it up\.\"$"
+key Down
+wait "\"Item's position cue volume, slider, 100%\. Left and right to adjust\. The loudness of the item's position cue, under the cue volume\.\"$"
+key Down
+wait "\"Preview item's position cue: Play, button\. Plays a short sample of the item's position cue, as it sounds in a match\.\"$"
+key Return
+wait '\[a11y\] cue preview: item_position$'
+wait '\[a11y\] cue item position preview start pan 0\.\d+ pitch 1\.00 gain 1\.00 interval 0\.500$'
+wait '\[a11y\] cue item position preview stop '
+key Down
+wait '"Items relative to you, On, Left and right to change\. On, the item cues sound where an item is from you: on your left or right, above or below you; off, where it is on the stage\."$'
+key Down
+wait "\"Items side distance, slider, 100 units\. Left and right to adjust\. With Items relative to you on: how far to your side an item sounds fully to that side\. Final Destination's main floor is about 171 units wide\.\"$"
+key Down
+wait '"Item appearance cue, On, Left and right to change\. '
+key Escape
+wait '"Item cues, Enter to open\. '
+
+# Escape back to the top level's Cue settings row; Sound settings below it,
+# opened with Enter, every row in turn and round to the first.
+key Escape
+wait '"Cue settings, Enter to open\. '
+key Down
+wait '"Sound settings, Enter to open\. '
+key Return
+wait "\"Sound settings\. Positional sound effects, On, Left and right to change\. The game's own sounds of each fighter, its attacks, jumps and landings, come from where that fighter is and grow quieter the further away they are; off, every fighter's sounds play in the middle, as the game made them\.\"$"
+key Down
+wait "\"Sound effects relative to you, On, Left and right to change\. On, a fighter's sounds come from their side of you, your own from the middle; off, everyone's, yours too, from where they are across the stage, as the position cues pan\.\"$"
+key Down
+wait "\"Sound effects side distance, slider, 100 units\. Left and right to adjust\. With Sound effects relative to you on: how far to your side a fighter's sounds come fully from that side\. Final Destination's main floor is about 171 units wide\.\"$"
+key Down
+wait "\"Far sound effects level, slider, 35%\. Left and right to adjust\. How loud a fighter's sounds are at the far distance and beyond; close to you they play at full volume\.\"$"
+key Down
+wait "\"Stage sounds, On, Left and right to change\. The sounds a stage makes of its own, such as Corneria's Arwings, Mute City's cars or Pokemon Stadium's crowd; off mutes them, so the fighters are easier to hear, though a stage hazard then comes without its sound\. Stage echo is the Reverb setting with the volumes instead\.\"$"
+key Down
+wait '"Positional sound effects, On, Left and right to change\. '
+key Escape
+wait "\"Sound settings, Enter to open\. The game's own sounds: positional sound effects and stage sounds\.\"$"
 
 # Match announcement settings opened with Right: its name, then Voice
 # settings, the row opening the submenu inside it; every row in turn, and

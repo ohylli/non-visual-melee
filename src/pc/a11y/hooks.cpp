@@ -324,8 +324,8 @@ extern "C" void pc_a11y_init(void) {
     /* In the order of the Accessibility category's top level
      * (.scratch/accessibility-submenus/spec.md, "The layout"), each level's
      * rows being in registration order: the switches first, the first rows
-     * and the file's first groups; then the cues, with Cue and sound settings; then
-     * the match announcements, with Match announcement settings, whose Voice
+     * and the file's first groups; then the cues, with Cue settings and
+     * Sound settings; then the match announcements, with Match announcement settings, whose Voice
      * settings the voices' rows fill. */
     s_switches = std::make_unique<a11y::Switches>(s_settings->model(), *s_speech, config.log);
     s_cue_system = a11y::CueSystem::open(config, *s_speech, *s_settings, s_master_volume);

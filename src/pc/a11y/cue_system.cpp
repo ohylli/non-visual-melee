@@ -44,8 +44,8 @@ std::vector<std::string> split_ids(const std::string& text) {
 
 }  // namespace
 
-/* Positional sound effects' part of the accessibility settings, in Cue
- * settings with the cues they sit beside. */
+/* Positional sound effects' part of the accessibility settings, in Sound
+ * settings with Stage sounds. */
 struct SfxValues {
     Switch on;
     Switch relative;
@@ -144,9 +144,14 @@ std::unique_ptr<CueSystem> CueSystem::open(
     sounds.wall = load_loop(cue_sound_folder() + "wall_cue.wav");
     system->m_match_cues =
         std::make_unique<MatchCues>(*system->m_cue_settings, *system->m_engine, std::move(sounds));
-    ValueGroup sfx_group =
-        system->m_cue_settings->add_shared("positional_sfx", "Positional sound effects");
-    ValueGroup stage_group = system->m_cue_settings->add_shared("stage_sounds", "Stage sounds");
+    /* Sound settings, on the top level after Cue settings: the game's own
+     * sounds, which follow Accessibility rather than the Cues switch. */
+    ValueModel& model = settings.model();
+    ValueGroup sfx_group = model.group("positional_sfx", "Positional sound effects");
+    const NamedMenu& sound_menu = sfx_group.add_menu(MenuSpec{"sound_settings", "Sound settings",
+        "The game's own sounds: positional sound effects and stage sounds."});
+    ValueGroup stage_group = model.group("stage_sounds", "Stage sounds").in(&sound_menu);
+    sfx_group = sfx_group.in(&sound_menu);
     system->m_sfx_values = std::make_unique<SfxValues>(SfxValues::add(sfx_group, stage_group));
     system->m_stage_sounds = std::make_unique<StageSounds>(StageSounds::Engine{
         [](int voice, std::uint8_t volume) { return a11y_game_sfx_set_volume(voice, volume); },

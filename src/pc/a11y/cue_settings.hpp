@@ -37,21 +37,33 @@ struct CueGroup {
 class CueSettings {
 public:
     /* Registers the values for all cues, both shown: the switch, on the
-     * top level, then the row opening Cue and sound settings, the submenu that holds
-     * the cue volume and every cue's rows. */
+     * top level, then the row opening Cue settings, the submenu that holds
+     * the cue volume and a submenu for each cue. */
     explicit CueSettings(ValueModel& model);
 
     /* Registers a cue's group, titled as the file heads it and the menus
      * name it ("Your position cue"), with its switch, described by what the
      * cue does, its volume and the boost it starts with, and gives it the
-     * next cue number. The switch and the volume are shown, followed by an
-     * action, Preview, whose group is the cue's id; the boost is a tuning
-     * value. The group is in Cue and sound settings, so a value the cue shows lands
-     * there too. */
+     * next cue number. The group has a submenu of its own in Cue settings,
+     * named by the title and described as the switch is, so a value the cue
+     * shows lands there too. In it the switch keeps the cue's title, then
+     * Volume and an action, Preview, whose group is the cue's id; the boost
+     * is a tuning value. */
     CueGroup add_cue(const std::string& id, const std::string& title,
         const std::string& description, float default_boost);
+    /* The same, in a submenu several cues share (add_cue_menu): its rows
+     * keep the cue's name ("Item appearance cue volume"), since the submenu
+     * holds more than one cue. */
+    CueGroup add_cue(const std::string& id, const std::string& title,
+        const std::string& description, float default_boost, const NamedMenu& shared);
+    /* Registers a group for values several cues share, with a submenu in
+     * Cue settings for those cues: its rows go into it, and so do the cues
+     * given its menu(). */
+    ValueGroup add_cue_menu(
+        const std::string& id, const std::string& title, const std::string& description);
     /* Registers a group for values several cues share, with no cue of its
-     * own: no switch, volume or cue number. In Cue and sound settings too. */
+     * own: no switch, volume or cue number. Its rows go into Cue settings
+     * itself, after the submenus registered before it. */
     ValueGroup add_shared(const std::string& id, const std::string& title);
 
     /* Every level into the engine: once the settings are first read. */
@@ -66,10 +78,13 @@ public:
 
     CueLevel mix_level() const;
     const std::vector<CueValues>& cues() const { return m_cues; }
-    /* Cue and sound settings. */
+    /* Cue settings. */
     const NamedMenu& menu() const { return m_menu; }
 
 private:
+    CueGroup register_cue(ValueGroup group, const std::string& title,
+        const std::string& description, float default_boost, bool own_menu);
+
     ValueModel& m_model;
     Switch m_on;
     const NamedMenu& m_menu;

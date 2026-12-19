@@ -101,9 +101,8 @@ struct NamedAction {
  * that opens it, which sits among the rows of the level above. Never in the
  * file. */
 struct NamedMenu {
-    std::string key; /* "cues.settings": the group's id, a dot, the name */
-    std::string
-        label; /* the opening row's name and the submenu's title: "Cue and sound settings" */
+    std::string key;   /* "cues.settings": the group's id, a dot, the name */
+    std::string label; /* the opening row's name and the submenu's title: "Cue settings" */
     std::string description;
     const NamedMenu* parent = nullptr; /* the submenu it is in; null on the top level */
 };

@@ -105,7 +105,7 @@ class SubmenuEntry {
 public:
     /* Once a frame of the reader's: the label of the submenu the document's
      * Accessibility category has gone into since the last call, from the
-     * top level or from the submenu it is inside: "Cue and sound settings", "Voice
+     * top level or from the submenu it is inside: "Cue settings", "Voice
      * settings". Empty when it has not, as on going back up, where the
      * opening row's own announcement says where focus is. */
     std::string frame(const Rml::ElementDocument& document);

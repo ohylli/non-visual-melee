@@ -135,16 +135,16 @@ settings.
 - **Opponent's position.** A lower pulse that says where the nearest
   opponent is from you: panned to their side and higher in pitch when they
   are above you. Switched to the stage instead, it pans and pitches with
-  where they are on the stage, as your own tick does. Opponent's position
-  cue interval sets the time between its pulses, and Opponent's position
-  cue side distance how far to your side the opponent must be before the
-  pulse sounds fully from that side: the smaller it is, the sooner it does.
+  where they are on the stage, as your own tick does. In its settings,
+  Interval sets the time between its pulses, and Side distance how far to
+  your side the opponent must be before the pulse sounds fully from that
+  side: the smaller it is, the sooner it does.
 - **Gap warning.** A low hum while there is no floor below you, such as
   when you are off the stage: fall from there and you are knocked out
-  unless you recover. With Gap warning rises near the bottom on, the hum
-  rises in pitch as you fall toward the line below the stage past which
-  you are knocked out, so you hear how far you have left to recover. It
-  is off by default. Gap warning rise height, the row after it, sets how
+  unless you recover. With Rises near the bottom on, in its settings, the
+  hum rises in pitch as you fall toward the line below the stage past
+  which you are knocked out, so you hear how far you have left to
+  recover. It is off by default. Rise height, the row after it, sets how
   high above that line the hum starts to rise: the higher it is, the
   sooner the rise starts.
 - **Ledge warning.** A pulsing chord on the side of a nearby edge of the
@@ -189,8 +189,8 @@ fighter comes near or goes far. Your own fighter's sounds play at full
 volume, in the middle when sounds are placed from you, or from where you
 stand when they are placed across the stage. While you are knocked out or
 waiting to come back, every fighter's sounds come from where they are on
-the stage, at full volume. In the accessibility settings, under Cue and
-sound settings, Positional sound effects switches it off, Sound effects
+the stage, at full volume. In the accessibility settings, under Sound
+settings, Positional sound effects switches it off, Sound effects
 relative to you chooses whether sounds are placed from you or across the
 stage, Sound effects side distance sets how far to your side a fighter
 must be before their sounds come fully from that side, and Far sound
@@ -203,8 +203,8 @@ Options, Sound, choose Stereo rather than Mono.
 
 Some stages make sounds of their own: Corneria's Arwings and Great Fox,
 Mute City's cars, Pokémon Stadium's crowd. Switch Stage sounds off, in the
-accessibility settings under Cue and sound settings, to mute them so the fighters are
-easier to hear. A stage hazard then comes without its sound, so keep it on
+accessibility settings under Sound settings, to mute them so the fighters
+are easier to hear. A stage hazard then comes without its sound, so keep it on
 if you rely on hearing one coming.
 
 The echo some stages add to every sound, such as on Final Destination, is
@@ -266,8 +266,9 @@ These parts of the game are not accessible yet:
 ### First steps in the game
 
 - **Learn the sounds.** In the Accessibility category of the launcher's
-  Settings, or of the port menu (F1 in game), open Cue and sound settings and play each
-  cue's Preview to hear what it sounds like. Under Match announcement settings,
+  Settings, or of the port menu (F1 in game), open Cue settings. Each cue has
+  a submenu of its own, its hint saying what the cue is, and its Preview there
+  plays a short sample of it; the two item cues share one, Item cues. Under Match announcement settings,
   Voice settings lets you hear and choose the two voices and set their rate and
   volume.
 - **Practise in Training Mode.** In 1P Mode, choose Training Mode and a simple

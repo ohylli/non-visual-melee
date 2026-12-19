@@ -271,20 +271,18 @@ private:
 
     CueEngine& m_engine;
     /* In the order the accessibility settings list them, in the file and
-     * in the menus: each cue registers its group and its values; the value
-     * both position cues share after the opponent's position cue, so its
-     * row sits beside theirs; the platform cue after the ledge warning,
-     * then the platform-above cue, the ceiling cue, the hold those two
-     * share and the wall cue, the cues of the stage around you together;
-     * the item's position cue after the item appearance cue, then the item
-     * cues' frame last, so Items relative to you follows both item cues'
-     * rows. */
+     * in Cue settings: each cue registers its group, with its submenu, and
+     * its values; the platform cue after the ledge warning, then the
+     * platform-above cue, the ceiling cue, the hold those two share and the
+     * wall cue, the cues of the stage around you together; the item cues'
+     * submenu, holding both item cues and then their frame, so Items
+     * relative to you follows both item cues' rows; last the value every
+     * position cue shares, after all the cues' submenus. */
     CueGroup m_your_cue;
     YourValues m_your;
     CueGroup m_opponent_cue;
     OpponentValues m_opponent;
     OpponentPosition m_opponent_position;
-    Switch m_pan_to_camera;
     CueGroup m_gap_cue;
     GapValues m_gap;
     GapWarning m_gap_warning;
@@ -301,6 +299,8 @@ private:
     CueGroup m_wall_cue;
     WallValues m_wall;
     WallCue m_wall_driver;
+    /* Item cues: the frame's group, in the submenu both item cues share. */
+    ValueGroup m_item_cues;
     CueGroup m_appearance_cue;
     NewItems m_new_items;
     AppearanceCue m_appearance;
@@ -311,6 +311,7 @@ private:
     CueGroup m_item_position_cue;
     ItemPositionValues m_item_position_values;
     ItemValues m_items;
+    Switch m_pan_to_camera;
     ItemPosition m_item_position;
     std::array<int, kTrackedItems> m_item_position_voices{};
     /* Each voice's item within reach, as last started or moved. */

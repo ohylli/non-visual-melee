@@ -365,14 +365,14 @@ MatchCues::OpponentValues MatchCues::add_opponent_values(ValueGroup group) {
     StageValues stage = add_stage_values(group);
     return OpponentValues{
         stage,
-        group.add_number(NumberSpec{"interval", "Opponent's position cue interval",
+        group.add_number(NumberSpec{"interval", "Interval",
             "Time between the opponent's pulses, the same however near they are.", "s",
             defaults.interval, kOpponentFastestInterval, 3.0f, 0.05f, true}),
-        group.add_switch(SwitchSpec{"relative", "Opponent's position cue relative to you",
+        group.add_switch(SwitchSpec{"relative", "Relative to you",
             "On, the opponent's position cue sounds where the opponent is from you: on your left "
             "or right, above or below you; off, where they are on the stage.",
             defaults.relative, true}),
-        group.add_number(NumberSpec{"side_distance", "Opponent's position cue side distance",
+        group.add_number(NumberSpec{"side_distance", "Side distance",
             "With relative to you on: how far to your side the opponent sounds fully to that "
             "side. Final Destination's main floor is about 171 units wide.",
             "units", from_you.side_distance, 10.0f, 300.0f, 5.0f, true}),
@@ -452,11 +452,11 @@ MatchCues::GapValues MatchCues::add_gap_values(ValueGroup group) {
             "How long the warning sounds on after you leave a gap, so it does not flicker at a "
             "floor's edge. A tick is a sixtieth of a second.",
             "ticks", static_cast<float>(defaults.hold_ticks), 0.0f, 60.0f, 1.0f}),
-        group.add_switch(SwitchSpec{"rises", "Gap warning rises near the bottom",
+        group.add_switch(SwitchSpec{"rises", "Rises near the bottom",
             "On, the gap warning's hum rises in pitch as you fall toward the bottom blast zone, "
             "so you hear how near you are to being knocked out; off, it keeps one pitch.",
             defaults.rises, true}),
-        group.add_number(NumberSpec{"rise_height", "Gap warning rise height",
+        group.add_number(NumberSpec{"rise_height", "Rise height",
             "With the rise on: how high above the bottom blast zone the hum starts to rise, in "
             "stage units. Final Destination's floor is 140 above its bottom blast zone, "
             "Battlefield's about 109.",
@@ -471,7 +471,7 @@ MatchCues::GapValues MatchCues::add_gap_values(ValueGroup group) {
 MatchCues::LedgeValues MatchCues::add_ledge_values(ValueGroup group) {
     const LedgeMapping defaults;
     return LedgeValues{
-        group.add_number(NumberSpec{"distance", "Ledge warning distance",
+        group.add_number(NumberSpec{"distance", "Distance",
             "How far from the edge the warning starts, in stage units. Final Destination is "
             "about 170 wide.",
             "units", defaults.distance, 5.0f, 100.0f, 1.0f, true}),
@@ -550,11 +550,6 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
           "nearest opponent is, from you or, with relative to you off, on the stage.",
           kOpponentBoost)),
       m_opponent(add_opponent_values(m_opponent_cue.group)),
-      m_pan_to_camera(settings.add_shared("position_cues", "Position cues")
-              .add_switch(SwitchSpec{"pan_to_camera", "Position cues follow the camera",
-                  "On, the cues pan across what the camera shows; off, across the whole stage to "
-                  "the side blast zones. Cues relative to you are left alone.",
-                  StageMapping{}.pan_to_camera, true})),
       m_gap_cue(settings.add_cue(std::string(kGapId), "Gap warning",
           "A low, steady hum while you are in the air with no floor below you, where falling "
           "straight down would knock you out.",
@@ -592,17 +587,26 @@ MatchCues::MatchCues(CueSettings& settings, CueEngine& engine, MatchCueSounds so
           "air, louder and closer to the centre the nearer it is.",
           kWallBoost)),
       m_wall(add_wall_values(m_wall_cue.group)),
+      m_item_cues(settings.add_cue_menu("item_cues", "Item cues",
+          "A sound where an item appears, and a pulse from the nearest item lying loose that "
+          "quickens while the item is within reach; from you or, with Items relative to you "
+          "off, on the stage.")),
       m_appearance_cue(settings.add_cue(std::string(kAppearanceId), "Item appearance cue",
           "A sound where an item appears in a match: from you or, with Items relative to you "
           "off, on the stage.",
-          kAppearanceBoost)),
+          kAppearanceBoost, *m_item_cues.menu())),
       m_item_position_cue(settings.add_cue(std::string(kItemPositionId), "Item's position cue",
           "A pulse at a steady pace from the nearest item lying loose, from you or, with Items "
           "relative to you off, on the stage; it quickens while the item is within reach, where "
           "a press would pick it up.",
-          kItemPositionBoost)),
+          kItemPositionBoost, *m_item_cues.menu())),
       m_item_position_values(add_item_position_values(m_item_position_cue.group)),
-      m_items(add_item_values(settings.add_shared("item_cues", "Item cues"))) {
+      m_items(add_item_values(m_item_cues)),
+      m_pan_to_camera(settings.add_shared("position_cues", "Position cues")
+              .add_switch(SwitchSpec{"pan_to_camera", "Position cues follow the camera",
+                  "On, the cues pan across what the camera shows; off, across the whole stage to "
+                  "the side blast zones. Cues relative to you are left alone.",
+                  StageMapping{}.pan_to_camera, true})) {
     VoiceSpec your = position_voice(
         "your position", m_your_cue.values.cue, made_copies(tick_sound), kFastestInterval);
     VoiceSpec opponent = position_voice("opponent position", m_opponent_cue.values.cue,

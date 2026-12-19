@@ -9,20 +9,22 @@ ceilings, and walls. Some stages also have marked locations, named parts of the
 stages, that the match announcement voices speak as characters enter a new part.
 The idea is to give more awareness about where you are and what is around you.
 All these new features have settings toggles of course, so you can turn them off
-if the game feels too noisy or chatty. See below for more details.
+if the game feels too noisy or chatty. And since the cue and sound settings menu
+started to become quite long and cumbersome to use, it has now been reorganized
+into submenus. See below for all the details about these.
 
 ### New
 
 - **Platform cue.** A quiet, hollow tone while you stand on a platform you
   can drop through with a down press, such as Battlefield's three. Its
-  switch, volume and preview are in Cue and sound settings.
+  switch, volume and preview are in its submenu in Cue settings.
 - **Platform-above cue and ceiling cue.** What is straight above you: a
   higher tone for a platform you could jump up onto, a deep rumble for solid
-  stage that would stop your jump, each louder the nearer it is. Their
-  switches, volumes and previews follow the platform cue's.
+  stage that would stop your jump, each louder the nearer it is. Each has
+  its own submenu in Cue settings, after the platform cue's.
 - **Wall cue.** A steady hiss on the side of a wall beside you, on the ground
   or in the air, louder and nearer the middle the closer the wall is. Its
-  switch, volume and preview follow the ceiling cue's.
+  submenu in Cue settings follows the ceiling cue's.
 - **Location announcements.** The voices say the part of the stage each
   player lands or walks onto, such as "top" or "left lift", and where everyone
   stands at GO. Your location, Opponents' location and Starting locations in
@@ -31,6 +33,18 @@ if the game feels too noisy or chatty. See below for more details.
   locations, and the new stages.html describes them. On stage select, the
   other stages say "No marked locations." More stages will get marked
   locations in future releases.
+
+### Changed
+
+- **Cue settings and Sound settings.** Cue and sound settings, which had
+  grown long, is split in two. Cue settings holds the cue volume and a
+  submenu for each cue, named after it, whose hint says what the cue is;
+  inside, the cue's switch, then Volume, Preview and the cue's other
+  settings. The two item cues share one, Item cues, with Items relative to
+  you and Items side distance. Position cues follow the camera comes after
+  the submenus. The game's own sounds, Positional sound effects and Stage
+  sounds, move to Sound settings, a new submenu after Cue settings. Your
+  settings keep their values.
 
 ### Fixed
 

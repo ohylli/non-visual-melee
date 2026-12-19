@@ -213,9 +213,10 @@ void both_cues_register_and_fit() {
     assert(groups.size() == 14);
     assert(groups[1].id == "your_position" && groups[2].id == "opponent_position");
     assert(groups[2].title == "Opponent's position cue");
-    /* After both, the value they share, one switch for both pans. */
-    assert(groups[3].id == "position_cues" && groups[3].title == "Position cues");
-    assert(groups[3].values.size() == 1);
+    /* Last, after every cue, the value the position cues share, one switch
+     * for every pan on the stage. */
+    assert(groups[13].id == "position_cues" && groups[13].title == "Position cues");
+    assert(groups[13].values.size() == 1);
     const a11y::NamedValue* pan_to_camera = f.model.find("position_cues.pan_to_camera");
     assert(pan_to_camera != nullptr && pan_to_camera->kind == a11y::ValueKind::toggle);
     assert(pan_to_camera->default_value == 1.0f);
@@ -255,9 +256,9 @@ void the_gap_warning_registers_after_the_position_cues() {
     Fixture f;
     assert(f.match_cues.gap_voice() >= 0);
     const auto& groups = f.model.groups();
-    assert(groups[4].id == "gap_warning" && groups[4].title == "Gap warning");
+    assert(groups[3].id == "gap_warning" && groups[3].title == "Gap warning");
     std::vector<std::string> keys;
-    for (const a11y::NamedValue* named : groups[4].values) {
+    for (const a11y::NamedValue* named : groups[3].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"gap_warning.on", "gap_warning.volume",
@@ -285,9 +286,11 @@ public:
     std::string output(std::string_view, bool) override { return ""; }
 };
 
-/* The menus' rows, as the spec's Rows table has them, registered as the
- * game registers them: the switches first, then the cues, every cue's rows
- * in Cue and sound settings (.scratch/accessibility-submenus/spec.md, "The layout"). */
+/* The menus' rows, registered as the game registers them: the switches
+ * first, then the cues, in Cue settings, each cue's rows in a submenu of its
+ * own and the item cues' in the one they share
+ * (.scratch/accessibility-submenus/spec.md, "The layout"). Each row is
+ * written with the label of the submenu it is in. */
 void the_menus_rows_are_the_specs_rows() {
     a11y::Speech speech{a11y::Config{false, false}, std::make_unique<NoBridge>()};
     a11y::CueEngine engine{a11y::CueEngineOptions{false, "", ""}};
@@ -297,67 +300,83 @@ void the_menus_rows_are_the_specs_rows() {
     a11y::MatchCues match_cues{cues, engine, test_sounds()};
     std::vector<std::string> rows;
     for (const a11y::ShownRow& row : model.shown()) {
+        const std::string in = row.menu == nullptr ? "top: " : row.menu->label + ": ";
         if (row.opens != nullptr) {
-            assert(row.menu == nullptr && row.opens == &cues.menu());
-            rows.push_back("opens " + row.opens->key + " " + row.opens->label);
+            /* Cue settings on the top level, every other submenu in it. */
+            assert(row.opens->parent == row.menu);
+            assert(row.opens == &cues.menu() ? row.menu == nullptr : row.menu == &cues.menu());
+            rows.push_back(in + "opens " + row.opens->key + " " + row.opens->label);
             continue;
         }
-        /* Only the master switches on the top level. */
-        const std::string key = row.value != nullptr ? row.value->key : row.action->key;
-        const bool top = key == "accessibility.on" || key == "speech.on" || key == "steering.on" ||
-                         key == "cues.on";
-        assert(row.menu == (top ? nullptr : &cues.menu()));
-        rows.push_back(row.value != nullptr ?
-                           row.value->key + " " + row.value->label :
-                           "preview " + row.action->group + " " + row.action->label);
+        rows.push_back(
+            in + (row.value != nullptr ? row.value->key + " " + row.value->label :
+                                         "preview " + row.action->group + " " + row.action->label));
     }
     assert((rows == std::vector<std::string>{
-                        "accessibility.on Accessibility",
-                        "speech.on Speech",
-                        "steering.on Steering",
-                        "cues.on Cues",
-                        "opens cues.settings Cue and sound settings",
-                        "cues.volume Cue volume",
-                        "your_position.on Your position cue",
-                        "your_position.volume Your position cue volume",
-                        "preview your_position Preview your position cue",
-                        "opponent_position.on Opponent's position cue",
-                        "opponent_position.volume Opponent's position cue volume",
-                        "preview opponent_position Preview opponent's position cue",
-                        "opponent_position.interval Opponent's position cue interval",
-                        "opponent_position.relative Opponent's position cue relative to you",
-                        "opponent_position.side_distance Opponent's position cue side distance",
-                        "position_cues.pan_to_camera Position cues follow the camera",
-                        "gap_warning.on Gap warning",
-                        "gap_warning.volume Gap warning volume",
-                        "preview gap_warning Preview gap warning",
-                        "gap_warning.rises Gap warning rises near the bottom",
-                        "gap_warning.rise_height Gap warning rise height",
-                        "ledge_warning.on Ledge warning",
-                        "ledge_warning.volume Ledge warning volume",
-                        "preview ledge_warning Preview ledge warning",
-                        "ledge_warning.distance Ledge warning distance",
-                        "platform_cue.on Platform cue",
-                        "platform_cue.volume Platform cue volume",
-                        "preview platform_cue Preview platform cue",
-                        "platform_above_cue.on Platform-above cue",
-                        "platform_above_cue.volume Platform-above cue volume",
-                        "preview platform_above_cue Preview platform-above cue",
-                        "ceiling_cue.on Ceiling cue",
-                        "ceiling_cue.volume Ceiling cue volume",
-                        "preview ceiling_cue Preview ceiling cue",
-                        "wall_cue.on Wall cue",
-                        "wall_cue.volume Wall cue volume",
-                        "preview wall_cue Preview wall cue",
-                        "item_appearance.on Item appearance cue",
-                        "item_appearance.volume Item appearance cue volume",
-                        "preview item_appearance Preview item appearance cue",
-                        "item_position.on Item's position cue",
-                        "item_position.volume Item's position cue volume",
-                        "preview item_position Preview item's position cue",
-                        "item_cues.relative Items relative to you",
-                        "item_cues.side_distance Items side distance",
+                        "top: accessibility.on Accessibility",
+                        "top: speech.on Speech",
+                        "top: steering.on Steering",
+                        "top: cues.on Cues",
+                        "top: opens cues.settings Cue settings",
+                        "Cue settings: cues.volume Cue volume",
+                        "Cue settings: opens your_position.settings Your position cue",
+                        "Your position cue: your_position.on Your position cue",
+                        "Your position cue: your_position.volume Volume",
+                        "Your position cue: preview your_position Preview",
+                        "Cue settings: opens opponent_position.settings Opponent's position cue",
+                        "Opponent's position cue: opponent_position.on Opponent's position cue",
+                        "Opponent's position cue: opponent_position.volume Volume",
+                        "Opponent's position cue: preview opponent_position Preview",
+                        "Opponent's position cue: opponent_position.interval Interval",
+                        "Opponent's position cue: opponent_position.relative Relative to you",
+                        "Opponent's position cue: opponent_position.side_distance Side distance",
+                        "Cue settings: opens gap_warning.settings Gap warning",
+                        "Gap warning: gap_warning.on Gap warning",
+                        "Gap warning: gap_warning.volume Volume",
+                        "Gap warning: preview gap_warning Preview",
+                        "Gap warning: gap_warning.rises Rises near the bottom",
+                        "Gap warning: gap_warning.rise_height Rise height",
+                        "Cue settings: opens ledge_warning.settings Ledge warning",
+                        "Ledge warning: ledge_warning.on Ledge warning",
+                        "Ledge warning: ledge_warning.volume Volume",
+                        "Ledge warning: preview ledge_warning Preview",
+                        "Ledge warning: ledge_warning.distance Distance",
+                        "Cue settings: opens platform_cue.settings Platform cue",
+                        "Platform cue: platform_cue.on Platform cue",
+                        "Platform cue: platform_cue.volume Volume",
+                        "Platform cue: preview platform_cue Preview",
+                        "Cue settings: opens platform_above_cue.settings Platform-above cue",
+                        "Platform-above cue: platform_above_cue.on Platform-above cue",
+                        "Platform-above cue: platform_above_cue.volume Volume",
+                        "Platform-above cue: preview platform_above_cue Preview",
+                        "Cue settings: opens ceiling_cue.settings Ceiling cue",
+                        "Ceiling cue: ceiling_cue.on Ceiling cue",
+                        "Ceiling cue: ceiling_cue.volume Volume",
+                        "Ceiling cue: preview ceiling_cue Preview",
+                        "Cue settings: opens wall_cue.settings Wall cue",
+                        "Wall cue: wall_cue.on Wall cue",
+                        "Wall cue: wall_cue.volume Volume",
+                        "Wall cue: preview wall_cue Preview",
+                        "Cue settings: opens item_cues.settings Item cues",
+                        "Item cues: item_appearance.on Item appearance cue",
+                        "Item cues: item_appearance.volume Item appearance cue volume",
+                        "Item cues: preview item_appearance Preview item appearance cue",
+                        "Item cues: item_position.on Item's position cue",
+                        "Item cues: item_position.volume Item's position cue volume",
+                        "Item cues: preview item_position Preview item's position cue",
+                        "Item cues: item_cues.relative Items relative to you",
+                        "Item cues: item_cues.side_distance Items side distance",
+                        "Cue settings: position_cues.pan_to_camera Position cues follow the camera",
                     }));
+    /* Each cue's submenu is described as its switch is. */
+    for (const a11y::ShownRow& row : model.shown()) {
+        if (row.opens != nullptr && row.opens->key.ends_with(".settings") &&
+            row.opens != &cues.menu() && row.opens->key != "item_cues.settings")
+        {
+            const std::string id = row.opens->key.substr(0, row.opens->key.find('.'));
+            assert(row.opens->description == model.find(id + ".on")->description);
+        }
+    }
 }
 
 /* You falling past Final Destination's left edge, nothing below. */
@@ -418,9 +437,9 @@ void the_ledge_warning_registers_after_the_gap_warning() {
     Fixture f;
     assert(f.match_cues.ledge_left_voice() >= 0 && f.match_cues.ledge_right_voice() >= 0);
     const auto& groups = f.model.groups();
-    assert(groups[5].id == "ledge_warning" && groups[5].title == "Ledge warning");
+    assert(groups[4].id == "ledge_warning" && groups[4].title == "Ledge warning");
     std::vector<std::string> keys;
-    for (const a11y::NamedValue* named : groups[5].values) {
+    for (const a11y::NamedValue* named : groups[4].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"ledge_warning.on", "ledge_warning.volume",
@@ -894,9 +913,9 @@ void the_item_cues_register_in_their_places() {
     const auto& groups = f.model.groups();
     /* The frame both item cues share, after both: its switch shown, its
      * distances tuning values starting at the opponent's. */
-    assert(groups[13].id == "item_cues" && groups[13].title == "Item cues");
+    assert(groups[10].id == "item_cues" && groups[10].title == "Item cues");
     std::vector<std::string> keys;
-    for (const a11y::NamedValue* named : groups[13].values) {
+    for (const a11y::NamedValue* named : groups[10].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"item_cues.relative", "item_cues.pitch_range",
@@ -1262,9 +1281,9 @@ void the_platform_cue_registers_after_the_ledge_warning() {
     Fixture f;
     assert(f.match_cues.platform_voice() >= 0 && f.match_cues.preview_voices().platform >= 0);
     const auto& groups = f.model.groups();
-    assert(groups[6].id == "platform_cue" && groups[6].title == "Platform cue");
+    assert(groups[5].id == "platform_cue" && groups[5].title == "Platform cue");
     std::vector<std::string> keys;
-    for (const a11y::NamedValue* named : groups[6].values) {
+    for (const a11y::NamedValue* named : groups[5].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"platform_cue.on", "platform_cue.volume",
@@ -1372,9 +1391,9 @@ void the_above_cues_register_after_the_platform_cue() {
         a11y::AboveCueMapping mapping;
         float boost;
     };
-    for (const Expected& cue : {Expected{7, "platform_above_cue", "Platform-above cue",
+    for (const Expected& cue : {Expected{6, "platform_above_cue", "Platform-above cue",
                                     "The platform cue's tone, higher", defaults.platform, 1.0f},
-             Expected{8, "ceiling_cue", "Ceiling cue", "A deep rumble", defaults.ceiling, 2.3f}})
+             Expected{7, "ceiling_cue", "Ceiling cue", "A deep rumble", defaults.ceiling, 2.3f}})
     {
         assert(groups[cue.group].id == cue.id && groups[cue.group].title == cue.title);
         const std::string id = cue.id;
@@ -1397,7 +1416,7 @@ void the_above_cues_register_after_the_platform_cue() {
         assert(!f.model.find(id + ".boost")->shown);
     }
     /* The hold both share, a tuning value of its own group after them. */
-    assert(groups[9].id == "above_cues" && groups[9].values.size() == 1);
+    assert(groups[8].id == "above_cues" && groups[8].values.size() == 1);
     const a11y::NamedValue* hold = f.model.find("above_cues.hold");
     assert(!hold->shown && hold->unit == "ticks");
     assert(hold->default_value == static_cast<float>(defaults.hold_ticks));
@@ -1492,9 +1511,9 @@ void the_wall_cue_registers_after_the_above_cues_hold() {
     assert(f.match_cues.preview_voices().wall_left >= 0);
     assert(f.match_cues.preview_voices().wall_right >= 0);
     const auto& groups = f.model.groups();
-    assert(groups[10].id == "wall_cue" && groups[10].title == "Wall cue");
+    assert(groups[9].id == "wall_cue" && groups[9].title == "Wall cue");
     std::vector<std::string> keys;
-    for (const a11y::NamedValue* named : groups[10].values) {
+    for (const a11y::NamedValue* named : groups[9].values) {
         keys.push_back(named->key);
     }
     assert((keys == std::vector<std::string>{"wall_cue.on", "wall_cue.volume", "wall_cue.boost",

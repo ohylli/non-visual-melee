@@ -39,9 +39,8 @@ CueSettings::CueSettings(ValueModel& model)
       m_on(model.group(kGroup, "All cues")
               .add_switch(SwitchSpec{"on", "Cues", "Turns every cue on or off.", true, true})),
       m_menu(model.group(kGroup, "All cues")
-              .add_menu(MenuSpec{"settings", "Cue and sound settings",
-                  "Cue volume, each cue's switch, volume and preview, and the game's own sounds: "
-                  "positional sound effects and stage sounds."})),
+              .add_menu(MenuSpec{"settings", "Cue settings",
+                  "Cue volume, and each cue's switch, volume, preview and other settings."})),
       m_volume(model.group(kGroup, "All cues")
               .in(&m_menu)
               .add_number(NumberSpec{"volume", "Cue volume",
@@ -62,13 +61,33 @@ ValueGroup CueSettings::add_shared(const std::string& id, const std::string& tit
 CueGroup CueSettings::add_cue(const std::string& id, const std::string& title,
     const std::string& description, float default_boost) {
     ValueGroup group = m_model.group(id, title).in(&m_menu);
+    const NamedMenu& own = group.add_menu(MenuSpec{"settings", title, description});
+    return register_cue(group.in(&own), title, description, default_boost, true);
+}
+
+CueGroup CueSettings::add_cue(const std::string& id, const std::string& title,
+    const std::string& description, float default_boost, const NamedMenu& shared) {
+    return register_cue(
+        m_model.group(id, title).in(&shared), title, description, default_boost, false);
+}
+
+ValueGroup CueSettings::add_cue_menu(
+    const std::string& id, const std::string& title, const std::string& description) {
+    ValueGroup group = m_model.group(id, title).in(&m_menu);
+    return group.in(&group.add_menu(MenuSpec{"settings", title, description}));
+}
+
+/* In a submenu of its own the submenu's title names the cue, so the rows
+ * after the switch go without it: "Volume", "Preview". */
+CueGroup CueSettings::register_cue(ValueGroup group, const std::string& title,
+    const std::string& description, float default_boost, bool own_menu) {
     std::string name = in_sentence(title);
     /* Its three rows in the menus: the switch, the volume and Preview. */
     Switch on = group.add_switch(SwitchSpec{"on", title, description, true, true});
-    Number volume = group.add_number(NumberSpec{"volume", title + " volume",
+    Number volume = group.add_number(NumberSpec{"volume", own_menu ? "Volume" : title + " volume",
         "The loudness of " + name + ", under the cue volume.", "%", 100.0f, 0.0f, 100.0f, 5.0f,
         true});
-    group.add_action(ActionSpec{"preview", "Preview " + lowered_first(title),
+    group.add_action(ActionSpec{"preview", own_menu ? "Preview" : "Preview " + lowered_first(title),
         "Plays a short sample of " + name + ", as it sounds in a match."});
     /* Below 1 too: a sound that reads louder than the others at the same
      * volume is lowered, so its volume row still runs its whole range. */

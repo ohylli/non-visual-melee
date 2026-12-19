@@ -24,7 +24,7 @@ namespace a11y {
 class MatchAnnouncementSettings {
 public:
     /* Registers the rows in the match_announcements group. Call after the
-     * cues' rows, so the switch follows Cue and sound settings on the top level. */
+     * cues' rows, so the switch follows Sound settings on the top level. */
     explicit MatchAnnouncementSettings(ValueModel& model);
 
     /* The values as they stand now. */

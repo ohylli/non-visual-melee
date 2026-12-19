@@ -355,7 +355,7 @@ void the_model_describes_each_value_for_a_menu() {
     assert(model.groups()[0].title == "All cues" && model.groups()[0].values.size() == 3);
     assert(model.groups()[1].title == "Gap warning");
     const a11y::NamedValue& volume = gap.values.volume.named();
-    assert(volume.kind == a11y::ValueKind::number && volume.label == "Gap warning volume");
+    assert(volume.kind == a11y::ValueKind::number && volume.label == "Volume");
     assert(volume.min == 0.0f && volume.max == 100.0f && volume.step > 0.0f && volume.unit == "%");
     assert(gap.values.on.named().kind == a11y::ValueKind::toggle);
     /* A front end's change is held to the range. */
@@ -628,47 +628,77 @@ std::string row_name(const a11y::ShownRow& row) {
 void the_shown_rows_list_in_order_with_each_cues_three() {
     ValueModel model;
     CueSettings cues(model);
-    a11y::CueGroup gap =
-        cues.add_cue("gap", "Gap warning", "Turns the gap warning on or off.", 1.0f);
+    a11y::CueGroup gap = cues.add_cue("gap", "Gap warning", "A hum over a gap.", 1.0f);
     a11y::Number hold = gap.group.add_number(
         a11y::NumberSpec{"hold", "Hold", "Ticks of hold.", "ticks", 4.0f, 0.0f, 30.0f, 1.0f});
+    a11y::ValueGroup items = cues.add_cue_menu("items", "Item cues", "Both item cues.");
+    a11y::CueGroup appear = cues.add_cue(
+        "appear", "Appearance cue", "A sound as an item appears.", 1.0f, *items.menu());
+    a11y::CueGroup near =
+        cues.add_cue("near", "Nearest item cue", "A pulse from an item.", 1.0f, *items.menu());
+    a11y::Switch relative = items.add_switch(
+        a11y::SwitchSpec{"relative", "Items relative to you", "From you.", true, true});
+    a11y::CueGroup ledge = cues.add_cue("ledge", "Ledge warning", "A chord at an edge.", 1.0f);
+    a11y::Number distance = ledge.group.add_number(a11y::NumberSpec{
+        "distance", "Distance", "How far.", "units", 30.0f, 5.0f, 100.0f, 1.0f, true});
     a11y::Switch wide =
         cues.add_shared("both", "Both cues")
             .add_switch(a11y::SwitchSpec{"wide", "Wide pan", "Pans wide.", true, true});
-    a11y::CueGroup ledge =
-        cues.add_cue("ledge", "Ledge warning", "Turns the ledge warning on or off.", 1.0f);
-    a11y::Number distance = ledge.group.add_number(a11y::NumberSpec{"distance",
-        "Ledge warning distance", "How far.", "units", 30.0f, 5.0f, 100.0f, 1.0f, true});
     std::vector<std::string> names;
     for (const a11y::ShownRow& row : model.shown()) {
         assert((row.value != nullptr) + (row.action != nullptr) + (row.opens != nullptr) == 1);
         names.push_back(row_name(row));
     }
-    assert((names == std::vector<std::string>{"Cues", "<Cue and sound settings>", "Cue volume",
-                         "Gap warning", "Gap warning volume", "[Preview gap warning]", "Wide pan",
-                         "Ledge warning", "Ledge warning volume", "[Preview ledge warning]",
-                         "Ledge warning distance"}));
+    assert((names == std::vector<std::string>{"Cues", "<Cue settings>", "Cue volume",
+                         "<Gap warning>", "Gap warning", "Volume", "[Preview]", "<Item cues>",
+                         "Appearance cue", "Appearance cue volume", "[Preview appearance cue]",
+                         "Nearest item cue", "Nearest item cue volume",
+                         "[Preview nearest item cue]", "Items relative to you", "<Ledge warning>",
+                         "Ledge warning", "Volume", "[Preview]", "Distance", "Wide pan"}));
     const std::vector<a11y::ShownRow>& rows = model.shown();
-    /* Cues on the top level, then the row opening Cue and sound settings, which holds
-     * the rest: those a cue's group registers and the shared group's. */
+    /* Cues on the top level, then the row opening Cue settings, which holds
+     * the cue volume, each cue's submenu, the submenu cues share and the
+     * shared group's rows. */
     assert(rows[0].menu == nullptr && rows[1].menu == nullptr && rows[1].opens == &cues.menu());
     assert(cues.menu().key == "cues.settings" && cues.menu().parent == nullptr);
-    for (std::size_t i = 2; i < rows.size(); ++i) {
+    for (std::size_t i : {2, 3, 7, 15, 20}) {
         assert(rows[i].menu == &cues.menu());
     }
-    assert(rows[3].value == &gap.values.on.named() && rows[4].value == &gap.values.volume.named());
-    assert(rows[5].action->group == "gap" && rows[5].action->key == "gap.preview");
-    assert(rows[5].action->description == "Plays a short sample of the gap warning, as it sounds "
+    /* A cue's own submenu: named and described as its switch, its rows in
+     * it, its Preview's group the cue's id. */
+    const a11y::NamedMenu* gap_menu = rows[3].opens;
+    assert(gap_menu != nullptr && gap_menu->key == "gap.settings" &&
+           gap_menu->label == "Gap warning" && gap_menu->description == "A hum over a gap." &&
+           gap_menu->parent == &cues.menu());
+    assert(gap.group.menu() == gap_menu);
+    for (std::size_t i : {4, 5, 6}) {
+        assert(rows[i].menu == gap_menu);
+    }
+    assert(rows[4].value == &gap.values.on.named() && rows[5].value == &gap.values.volume.named());
+    assert(rows[4].value->description == "A hum over a gap.");
+    assert(rows[6].action->group == "gap" && rows[6].action->key == "gap.preview");
+    assert(rows[6].action->description == "Plays a short sample of the gap warning, as it sounds "
                                           "in a match.");
-    assert(rows[6].value == &wide.named() && rows[9].action->group == "ledge");
-    assert(rows[10].value == &distance.named());
+    /* The shared submenu holds both cues' rows, then its own group's. */
+    const a11y::NamedMenu* item_menu = rows[7].opens;
+    assert(item_menu == items.menu() && item_menu->key == "items.settings" &&
+           item_menu->parent == &cues.menu());
+    for (std::size_t i = 8; i <= 14; ++i) {
+        assert(rows[i].menu == item_menu);
+    }
+    assert(rows[8].value == &appear.values.on.named() && rows[11].value == &near.values.on.named());
+    assert(rows[10].action->group == "appear" && rows[13].action->group == "near");
+    assert(rows[14].value == &relative.named());
+    assert(rows[15].opens == ledge.group.menu() && rows[19].value == &distance.named());
+    assert(rows[19].menu == ledge.group.menu());
+    assert(rows[20].value == &wide.named());
     /* The rest are tuning values: in the file, not in the menus. */
     assert(!gap.values.boost.named().shown && !hold.named().shown);
     assert(model.find("gap.preview") == nullptr);
     const std::string text = model.to_text();
     assert(text.find("gap.hold = 4\n") != std::string::npos);
     assert(text.find("preview") == std::string::npos && text.find("Preview") == std::string::npos);
-    assert(text.find("cues.settings") == std::string::npos);
+    assert(text.find("settings") == std::string::npos);
 }
 
 /* A submenu inside a submenu: each level's rows in registration order, in
@@ -727,7 +757,7 @@ void the_settings_tell_their_listener_every_change() {
     settings.load(now);
     assert(heard.empty() && fs::exists(path));
     assert(read_file(path).rfind("# Accessibility settings for Non-Visual Melee.\n", 0) == 0);
-    assert(settings.shown().size() == 6);
+    assert(settings.shown().size() == 7);
     /* A menu's change. */
     assert(settings.set(gap.values.volume.named(), 20.0f, now));
     assert((heard == std::vector<std::string>{"gap.volume = 20"}));
