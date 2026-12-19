@@ -1,0 +1,41 @@
+# Location announcements in the debug VS match on Yoshi's Story: Link
+# (player 1) against Mario (player 2), a human slot with no input. Link
+# starts on the left platform and Mario on the right: at GO "left" in your
+# voice and "right" in the opponents' voice, with no label, as the match
+# has one opponent. Down drops Link onto the main floor, "main". Then he
+# waits for Randall, the cloud, whose loop runs on the match's clock: a
+# dash left off the main floor's left end as the cloud passes below,
+# coming out of the stage's left side, lands him on it, "cloud". He rides
+# it out and down and back towards the stage, whose wall scrapes him off,
+# and he falls to the bottom blast zone, "last stock". About 25 seconds.
+# Run from Git Bash with the debug match switches (8 is Yoshi's Story),
+# muted, so the voices render and log their "plays" lines (run_level.py
+# sets the switches):
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=8 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_story.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: both starting locations, each in its voice.
+wait 'voice yours: "left"$' 60
+wait 'voice opponents: "right"$' 1
+
+# Down drops through the left platform onto the main floor.
+press Down 100
+wait 'voice yours: "main"$' 5
+
+# The cloud comes out of the stage's left side a little below the floor,
+# drifting left, about 15 seconds after the landing. The dash off the
+# ledge lands on it from about 0.1 s early to 0.25 s late (measured on
+# 2026-12-19 with the stage's line 0 logged), so the sleep aims at the
+# middle of that window.
+sleep 14.9
+press Left 200
+wait 'voice yours: "cloud"$' 3
+wait 'voice yours plays: "cloud" '
+
+# The cloud sinks and turns back into the stage; its wall scrapes Link off.
+wait 'voice yours: "last stock"$' 10
+sleep 1

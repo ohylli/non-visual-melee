@@ -27,9 +27,10 @@ if the game feels too noisy or chatty. See below for more details.
   player lands or walks onto, such as "top" or "left lift", and where everyone
   stands at GO. Your location, Opponents' location and Starting locations in
   Match announcement settings switch them. So far Battlefield, Pokémon Stadium
-  in its own form and Princess Peach's Castle have marked locations, and the
-  new stages.html describes them. On stage select, the other stages say "No
-  marked locations." More stages will get marked locations in future releases.
+  in its own form, Princess Peach's Castle and Yoshi's Story have marked
+  locations, and the new stages.html describes them. On stage select, the
+  other stages say "No marked locations." More stages will get marked
+  locations in future releases.
 
 ### Fixed
 

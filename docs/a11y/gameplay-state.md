@@ -408,6 +408,8 @@ Pokémon Stadium is marked in its neutral form only, and its main floor's end pi
 
 Princess Peach's Castle needs no such rule, though its floors move and switch: the lifts are always present and only rise and sink, and the switches' lines come and go under ids of their own. A mark may hold lines that are not always there: the red switch's bridges are in the roofs' marks, so walking from a flat roof onto its bridge says nothing, while the switch blocks left unmarked keep a fighter's last location like any unmarked floor.
 
+Yoshi's Story's cloud, Randall, is a mark of its own though it moves: a platform line, line 0, that keeps its id as it circles, so a fighter riding it stands on line 0 wherever it is. Its path passes through the stage's body, where no one can stand on it, and comes out beside each side, which is where "cloud" is said.
+
 ## Items
 
 ### What an item is
@@ -613,6 +615,22 @@ From the probe, in world units.
 - The green switch (joints 6, 7, 9, 10): a block row off the castle's left side (lines 16 and 17) and a platform each side of the tower at tower-top height (lines 19 and 20).
 - Never seen: lines 0, 1, 2 and 18 (joints 0, 1, 2, 8).
 - Debug match starts: slots 0 and 1 on the lifts, slots 2 and 3 on the flat roofs. A VS match from character select put player 1 on the left lift too (`match_stock_steal.drive`); the CPUs there had moved before the HUD came on.
+
+### Yoshi's Story
+
+- Lines: 29, all floors and walls, no ceilings. Its floors, as the marked locations name them (measured on 2026-12-19 in debug matches with four CPUs and with Link):
+
+  | Location | Lines | x | y |
+  |---|---|---|---|
+  | main | 2 (left end, ledge), 3 (middle), 6 (right end, ledge) | -56 to 56 | 0, the end pieces sloping down from x = ±39.2 to -3.5 |
+  | left | 1 (platform) | -59.5 to -28 | 23.45 |
+  | right | 5 (platform) | 28 to 59.5 | 23.45 |
+  | top | 4 (platform) | -15.75 to 15.75 | 42 |
+  | cloud | 0 (platform, Randall) | 11.9 wide, moving | -33.25 or -13.65 |
+
+- The side platforms' outer ends reach past the main floor's ends, over the gap. The stage's sides are walls (lines 7 to 17 on the right, 18 to 28 on the left) from the main floor's ends down to y = -136.5, below the bottom blast zone, so there is no underside.
+- Randall's loop takes 1200 ticks, 20 seconds, and runs on the match's clock, starting as the fighters appear: from x = -101.85 at y = -33.25 he moves right at about 0.355 units a tick, through the stage's body and out of its right side, rises to y = -13.65 beyond x = 90, moves left through the body again and out of its left side, and sinks to y = -33.25 beyond x = -100. So he is outside, where a fighter can stand on him, beside the right side low going out and high coming back, and beside the left side high going out and low coming back. A fighter riding him back into the stage is scraped off by the wall and falls. Link dashing left off the main floor's left end lands on him from about 15 to 15.35 seconds after the GO announcement (`match_locations_story.drive`).
+- Debug match starts: slot 0 on the left platform, slot 1 on the right one, slot 2 on the top platform, slot 3 on the main floor.
 
 ### Final Destination
 

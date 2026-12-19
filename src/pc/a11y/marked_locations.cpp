@@ -59,11 +59,29 @@ constexpr std::array<MarkedLocation, 7> kCastle{{
     {"right lift", kCastleRightLift},
 }};
 
+/* Yoshi's Story: one main floor, three platforms, and Randall, the cloud
+ * circling the stage, a platform line of its own that moves but keeps its
+ * id. Line ids as measured (primer, "Sizes measured", "Yoshi's Story"). */
+/* The left end sloping to its ledge, the flat middle, the right end. */
+constexpr std::array kStoryMain{2, 3, 6};
+constexpr std::array kStoryLeft{1};
+constexpr std::array kStoryRight{5};
+constexpr std::array kStoryTop{4};
+constexpr std::array kStoryCloud{0};
+constexpr std::array<MarkedLocation, 5> kStory{{
+    {"main", kStoryMain},
+    {"left", kStoryLeft},
+    {"right", kStoryRight},
+    {"top", kStoryTop},
+    {"cloud", kStoryCloud},
+}};
+
 /* In the order they were marked, as STAGES.md lists them. */
 constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Battle, A11Y_St_Kind_Battle, kBattlefield},
     MarkedStage{A11Y_Gr_Kind_PStadium, A11Y_St_Kind_PStadium, kStadium},
     MarkedStage{A11Y_Gr_Kind_Castle, A11Y_St_Kind_Castle, kCastle},
+    MarkedStage{A11Y_Gr_Kind_Story, A11Y_St_Kind_Story, kStory},
 };
 
 /* Pokémon Stadium's form (A11yMatchHud.stadium_form) and phases

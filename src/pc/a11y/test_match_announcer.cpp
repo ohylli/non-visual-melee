@@ -1886,6 +1886,70 @@ void castle_starting_locations() {
                 location("opponents", 2, "CPU 3 left"), location("opponents", 3, "CPU 4 right")}));
 }
 
+/* Yoshi's Story: the main floor's left end sloping to its ledge, flat
+ * middle and right end, the three platforms, and the cloud. */
+constexpr int kStoryCloud = 0;
+constexpr int kStoryLeft = 1;
+constexpr int kStoryMainLeftEnd = 2;
+constexpr int kStoryMainMiddle = 3;
+constexpr int kStoryTop = 4;
+constexpr int kStoryRight = 5;
+constexpr int kStoryMainRightEnd = 6;
+/* A wall down the stage's right side. */
+constexpr int kStoryWall = 11;
+
+/* A fixture on Yoshi's Story with everyone in the air at GO, so GO says
+ * nothing. */
+void on_story(Fixture& f) {
+    f.hud.ground = A11Y_Gr_Kind_Story;
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        airborne(f.hud, slot);
+    }
+}
+
+/* Yoshi's Story's marks: a landing on each location says its name, the
+ * cloud included; walking the main floor from ledge to ledge says it once;
+ * a line no location covers keeps the last. */
+void story_landing_on_each() {
+    Fixture f;
+    on_story(f);
+    f.go();
+    for (auto [line, name] :
+        {std::pair{kStoryLeft, "left"}, {kStoryTop, "top"}, {kStoryRight, "right"},
+            {kStoryCloud, "cloud"}, {kStoryMainMiddle, "main"}, {kStoryCloud, "cloud"}})
+    {
+        airborne(f.hud, 0);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 0, line);
+        assert((f.ticks() == Lines{location("yours", 0, name)}));
+    }
+    stand(f.hud, 1, kStoryMainLeftEnd);
+    assert((f.ticks() == Lines{location("opponents", 1, "main")}));
+    for (int line : {kStoryMainMiddle, kStoryMainRightEnd, kStoryMainMiddle}) {
+        stand(f.hud, 1, line);
+        assert(f.ticks(3).empty());
+    }
+    stand(f.hud, 1, kStoryWall);
+    assert(f.ticks(5).empty());
+}
+
+/* The debug match's starts: slot 0 on the left platform, 1 on the right,
+ * 2 on the top, 3 on the main floor, said at GO, labelled with two or more
+ * others. */
+void story_starting_locations() {
+    Fixture f;
+    on_story(f);
+    add(f.hud, 2, false, 2);
+    add(f.hud, 3, false, 3);
+    stand(f.hud, 0, kStoryLeft);
+    stand(f.hud, 1, kStoryRight);
+    stand(f.hud, 2, kStoryTop);
+    stand(f.hud, 3, kStoryMainMiddle);
+    assert((f.go() == Lines{location("yours", 0, "left"), location("opponents", 1, "CPU 2 right"),
+                          location("opponents", 2, "CPU 3 top"),
+                          location("opponents", 3, "CPU 4 main")}));
+}
+
 /* The rows: the switch shown, on by default, read live; the settle time a
  * tuning value; the damage rows. */
 void the_rows() {
@@ -2148,6 +2212,8 @@ int main() {
     castle_walking_onto_a_bridge();
     castle_a_switch_block_keeps_the_last();
     castle_starting_locations();
+    story_landing_on_each();
+    story_starting_locations();
     the_rows();
     std::cout << "match_announcer: all tests passed\n";
     return 0;

@@ -1,0 +1,28 @@
+# Location announcements of four CPUs in the debug VS match on Yoshi's
+# Story, nobody "you": every line in the opponents' voice, each with its
+# player label ("CPU 2 right"). The debug match starts players 1 and 2 on
+# the side platforms, 3 on the top platform and 4 on the main floor; at GO,
+# as the HUD comes on, each CPU's starting location is said: the marked
+# floor it stands on, or the last it stood on if it has jumped already. The
+# CPUs move from the moment GO appears, a little before the HUD, and where
+# each stands by then varies, so no line is pinned. Then the CPUs' landings
+# as they fight. About 15 seconds. run_level.py fails it on a line in your
+# voice or a location line with no label.
+# Run from Git Bash with the debug match switches (8 is Yoshi's Story),
+# muted, so the voices render and log their "plays" lines (run_level.py
+# sets the switches):
+#   MELEE_DEBUG_VS=cpu4 MELEE_DEBUG_VS_STAGE=8 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_story_cpu4.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: the starting locations, labelled.
+wait 'voice opponents: "CPU \d (main|left|right|top)"$' 60
+sleep 1
+
+# The CPUs fight: their landings, each said and played.
+wait 'voice opponents: "CPU \d (main|left|right|top|cloud)"$' 20
+wait 'voice opponents plays: "CPU \d [a-z]+" ' 10
+sleep 5

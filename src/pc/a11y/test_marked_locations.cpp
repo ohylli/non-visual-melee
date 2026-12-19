@@ -129,6 +129,34 @@ void castle_lines() {
     assert(a11y::marks_stand(A11Y_Gr_Kind_Castle, -1, -1));
 }
 
+/* Yoshi's Story by its ground and by its tile, the same entry. */
+void story_by_ground_and_tile() {
+    const a11y::MarkedStage* by_ground = a11y::marked_stage(A11Y_Gr_Kind_Story);
+    const a11y::MarkedStage* by_tile = a11y::marked_stage(A11Y_St_Kind_Story);
+    assert(by_ground != nullptr && by_ground == by_tile);
+    assert(by_ground->ground == A11Y_Gr_Kind_Story && by_ground->stage == A11Y_St_Kind_Story);
+}
+
+/* Yoshi's Story's five locations, the main floor three lines, the cloud
+ * one; the walls unmarked. */
+void story_lines() {
+    const a11y::MarkedStage& stage = *a11y::marked_stage(A11Y_Gr_Kind_Story);
+    assert(stage.locations.size() == 5);
+    for (int line : {2, 3, 6}) {
+        assert(name_at(stage, line) == "main");
+    }
+    assert(name_at(stage, 1) == "left");
+    assert(name_at(stage, 5) == "right");
+    assert(name_at(stage, 4) == "top");
+    assert(name_at(stage, 0) == "cloud");
+    /* The walls down each side, and no line. */
+    for (int line : {-1, 7, 17, 18, 28, 29}) {
+        assert(stage.location_of(line) == -1);
+    }
+    /* The cloud moves, but the marks always stand. */
+    assert(a11y::marks_stand(A11Y_Gr_Kind_Story, -1, -1));
+}
+
 /* Unmarked stages, and none, by either key. */
 void unmarked() {
     assert(a11y::marked_stage(A11Y_Gr_Kind_Last) == nullptr);
@@ -167,6 +195,8 @@ int main() {
     stadium_marks_stand();
     castle_by_ground_and_tile();
     castle_lines();
+    story_by_ground_and_tile();
+    story_lines();
     unmarked();
     every_stage();
     std::cout << "marked_locations: all tests passed\n";

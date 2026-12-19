@@ -79,3 +79,28 @@ marked, so a fighter on one keeps their last location.
   slope to the right ledge, with the red switch's right bridge.
 - **left lift**: the lift above the left roof.
 - **right lift**: the lift above the right roof.
+
+## Yoshi's Story
+
+A small floating island. Its main floor is flat across the middle and slopes
+slightly down at each end to a ledge. Three platforms sit above it, which you
+can jump up through and drop down through. Two side platforms hang at the
+same height over the left and right ends of the main floor. Their outer ends
+reach past its ledges, so stepping off one there drops you beside the stage.
+The top platform sits higher, over the middle. The stage's sides drop
+straight down as walls, with no way under the stage.
+
+A cloud, Randall, circles the stage. He is a platform: you can stand on him,
+jump up through him and drop down through him. On the left he comes out of
+the stage's side a little below the ledge, drifts outwards and sinks, then
+goes back in lower down. On the right he comes out low, drifts outwards and
+rises, then goes back in a little below the ledge. Standing on him carries
+you along until he goes back into the stage's side, where the wall scrapes
+you off and you fall. Shy Guys fly past carrying food; you can't stand on
+them.
+
+- **main**: the main floor, from ledge to ledge.
+- **left**: the left platform.
+- **right**: the right platform.
+- **top**: the top platform, over the middle.
+- **cloud**: Randall, the cloud, on either side of the stage.
