@@ -99,7 +99,7 @@ VoiceSettings::Rows VoiceSettings::add_rows(ValueModel& model, const NamedMenu* 
     Number volume = group.add_number(NumberSpec{"volume", name + " volume",
         "The loudness of " + inside + ", under the master volume.", "%", 100.0f, 0.0f, 100.0f, 5.0f,
         true});
-    /* "Preview opponents' voice", as "Preview gap warning". */
+    /* "Preview opponents' voice", as "Preview item appearance cue". */
     std::string lowered = name;
     lowered[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(lowered[0])));
     group.add_action(ActionSpec{"preview", "Preview " + lowered,

@@ -270,9 +270,10 @@ private:
     bool appearance_preview_frame(double seconds, bool pan_to_camera);
 
     CueEngine& m_engine;
-    /* In the order the accessibility settings list them, in the file and
-     * in Cue settings: each cue registers its group, with its submenu, and
-     * its values; the platform cue after the ledge warning, then the
+    /* In the order Cue settings lists them (the file lists its groups in
+     * the order they were made, so Item cues' lines come before the item
+     * cues' own): each cue registers its group, with its submenu, and its
+     * values; the platform cue after the ledge warning, then the
      * platform-above cue, the ceiling cue, the hold those two share and the
      * wall cue, the cues of the stage around you together; the item cues'
      * submenu, holding both item cues and then their frame, so Items

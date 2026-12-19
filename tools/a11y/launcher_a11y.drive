@@ -3,9 +3,9 @@
 # by Enter, every row read and round to the first, Cue volume a step down
 # and back; each cue's submenu opened from its row, by Enter or Right, its
 # rows read and round, and Escape back to its row: Your position cue,
-# Opponent's position cue, Gap warning, Ledge warning (Ledge warning
-# distance a step up and back, Preview ledge warning played to its end,
-# pressed again and stopped by Left, which goes back to the cue's row),
+# Opponent's position cue, Gap warning, Ledge warning (Distance a step up
+# and back, Preview played to its end, pressed again and stopped by Left,
+# which goes back to the cue's row),
 # Platform cue, Platform-above cue, Ceiling cue and Wall cue, each Preview
 # played, and Item cues, both item cues' Previews played; Sound settings
 # opened by Enter, every row read and round; Match announcement settings

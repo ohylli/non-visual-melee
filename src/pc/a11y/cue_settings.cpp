@@ -60,9 +60,8 @@ ValueGroup CueSettings::add_shared(const std::string& id, const std::string& tit
 
 CueGroup CueSettings::add_cue(const std::string& id, const std::string& title,
     const std::string& description, float default_boost) {
-    ValueGroup group = m_model.group(id, title).in(&m_menu);
-    const NamedMenu& own = group.add_menu(MenuSpec{"settings", title, description});
-    return register_cue(group.in(&own), title, description, default_boost, true);
+    return register_cue(
+        add_cue_menu(id, title, description), title, description, default_boost, true);
 }
 
 CueGroup CueSettings::add_cue(const std::string& id, const std::string& title,

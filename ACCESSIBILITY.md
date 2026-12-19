@@ -268,9 +268,9 @@ These parts of the game are not accessible yet:
 - **Learn the sounds.** In the Accessibility category of the launcher's
   Settings, or of the port menu (F1 in game), open Cue settings. Each cue has
   a submenu of its own, its hint saying what the cue is, and its Preview there
-  plays a short sample of it; the two item cues share one, Item cues. Under Match announcement settings,
-  Voice settings lets you hear and choose the two voices and set their rate and
-  volume.
+  plays a short sample of it; the two item cues share one, Item cues. Under
+  Match announcement settings, Voice settings lets you hear and choose the two
+  voices and set their rate and volume.
 - **Practise in Training Mode.** In 1P Mode, choose Training Mode and a simple
   stage. Pokémon Stadium, open from the start, is the easiest place to get
   used to the cues: a wide, flat main floor with two low platforms above it

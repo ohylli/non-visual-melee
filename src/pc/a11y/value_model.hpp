@@ -93,7 +93,7 @@ struct NamedValue {
 struct NamedAction {
     std::string key;   /* "gap_warning.preview": the group's id, a dot, the name */
     std::string group; /* the group's id: for a cue's Preview, the cue's id */
-    std::string label; /* "Preview gap warning" */
+    std::string label; /* "Preview item appearance cue" */
     std::string description;
 };
 

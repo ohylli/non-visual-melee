@@ -37,14 +37,10 @@ into submenus. See below for all the details about these.
 ### Changed
 
 - **Cue settings and Sound settings.** Cue and sound settings, which had
-  grown long, is split in two. Cue settings holds the cue volume and a
-  submenu for each cue, named after it, whose hint says what the cue is;
-  inside, the cue's switch, then Volume, Preview and the cue's other
-  settings. The two item cues share one, Item cues, with Items relative to
-  you and Items side distance. Position cues follow the camera comes after
-  the submenus. The game's own sounds, Positional sound effects and Stage
-  sounds, move to Sound settings, a new submenu after Cue settings. Your
-  settings keep their values.
+  grown long, is split in two. Cue settings has a submenu for each cue, the
+  two item cues sharing one; Positional sound effects and Stage sounds move
+  to Sound settings, a new submenu after Cue settings. Your settings keep
+  their values.
 
 ### Fixed
 

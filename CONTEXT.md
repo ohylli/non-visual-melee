@@ -161,7 +161,7 @@ A value of the accessibility settings that no menu shows, changed only by editin
 _Avoid_: Hidden setting, developer setting, advanced option
 
 **Submenu**:
-A list of the accessibility settings opened from a row of the Accessibility category, or of another submenu, in the launcher and the port menu alike: Cue settings, with a submenu for each cue within it, Sound settings, Match announcement settings, and Voice settings within it. The Accessibility category's own rows are the master switches, each followed by the row opening its submenu. Up and Down go round the submenu's own rows, and going back returns to the row that opened it.
+A list of the accessibility settings opened from a row of the Accessibility category, or of another submenu, in the launcher and the port menu alike: Cue settings, with a submenu for each cue within it, Sound settings, Match announcement settings, and Voice settings within it. The Accessibility category's own rows are the master switches, each followed by the row opening its submenu, and Sound settings after Cue settings. Up and Down go round the submenu's own rows, and going back returns to the row that opened it.
 _Avoid_: Section, settings page, category (that is the base port's sidebar), entry (that belongs to a tree screen)
 
 ### Native menus
