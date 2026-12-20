@@ -2081,6 +2081,85 @@ void japes_starting_locations() {
                           location("opponents", 3, "CPU 4 main")}));
 }
 
+/* Hyrule Temple: a few of its fourteen locations, and lines of the main
+ * floor and the cave walked across. */
+constexpr int kTempleLeft = 3; /* the raised floor under the gazebo */
+constexpr int kTempleBridge = 41;
+constexpr int kTempleStairs = 7; /* the main floor's first stairs */
+constexpr int kTempleMain = 10;  /* the main floor's long middle */
+constexpr int kTempleLedge = 13; /* the main floor's middle ledge */
+constexpr int kTempleTop = 25;
+constexpr int kTempleValley = 31;
+constexpr int kTempleRight = 34; /* the plank */
+constexpr int kTempleShelf = 21;
+constexpr int kTempleCave = 15; /* the terrace */
+constexpr int kTempleCaveSlope = 18;
+/* The cave's roof and the middle ledge's wall. */
+constexpr int kTempleCeiling = 51;
+constexpr int kTempleWall = 65;
+
+/* A fixture on Hyrule Temple with everyone in the air at GO, so GO says
+ * nothing. */
+void on_temple(Fixture& f) {
+    f.hud.ground = A11Y_Gr_Kind_Shrine;
+    for (int slot = 0; slot < A11Y_MATCH_SLOTS; slot++) {
+        airborne(f.hud, slot);
+    }
+}
+
+/* Hyrule Temple's marks: a landing on each says its name, walking across a
+ * location's lines says nothing, and a line no location covers keeps the
+ * last. */
+void temple_landing_on_each() {
+    Fixture f;
+    on_temple(f);
+    f.go();
+    for (auto [line, name] : {std::pair{kTempleMain, "main"}, {kTempleTop, "top"},
+             {kTempleBridge, "bridge"}, {kTempleShelf, "shelf"}, {kTempleCave, "cave"},
+             {kTempleLeft, "left"}, {kTempleValley, "valley"}, {kTempleRight, "right"}})
+    {
+        airborne(f.hud, 0);
+        assert(f.ticks(5).empty());
+        stand(f.hud, 0, line);
+        assert((f.ticks() == Lines{location("yours", 0, name)}));
+    }
+    /* From the bridge up the stairs to the middle ledge, all "main" after
+     * the first. */
+    stand(f.hud, 0, kTempleBridge);
+    assert((f.ticks() == Lines{location("yours", 0, "bridge")}));
+    for (int line : {kTempleStairs, kTempleMain, kTempleLedge}) {
+        stand(f.hud, 0, line);
+        const Lines said = f.ticks(5);
+        assert(line == kTempleStairs ? said == Lines{location("yours", 0, "main")} : said.empty());
+    }
+    /* The cave walked across, and lines no location covers. */
+    stand(f.hud, 0, kTempleCave);
+    assert((f.ticks() == Lines{location("yours", 0, "cave")}));
+    stand(f.hud, 0, kTempleCaveSlope);
+    assert(f.ticks(5).empty());
+    for (int line : {kTempleCeiling, kTempleWall}) {
+        stand(f.hud, 0, line);
+        assert(f.ticks(5).empty());
+    }
+}
+
+/* The debug match's starts, each said at GO once landed: slot 0 on the
+ * main floor's landing, 1 on the right floor's plank, 2 on the top
+ * platform and 3 in the valley, labelled with two or more others. */
+void temple_starting_locations() {
+    Fixture f;
+    on_temple(f);
+    add(f.hud, 2, false, 2);
+    add(f.hud, 3, false, 3);
+    stand(f.hud, 0, 8);
+    stand(f.hud, 1, kTempleRight);
+    stand(f.hud, 2, kTempleTop);
+    stand(f.hud, 3, kTempleValley);
+    assert((f.go() == Lines{location("yours", 0, "main"), location("opponents", 1, "CPU 2 right"),
+                          location("opponents", 2, "CPU 3 top"),
+                          location("opponents", 3, "CPU 4 valley")}));
+}
+
 /* The rows: the switch shown, on by default, read live; the settle time a
  * tuning value; the damage rows. */
 void the_rows() {
@@ -2349,6 +2428,8 @@ int main() {
     fountain_starting_locations();
     japes_landing_on_each();
     japes_starting_locations();
+    temple_landing_on_each();
+    temple_starting_locations();
     the_rows();
     std::cout << "match_announcer: all tests passed\n";
     return 0;

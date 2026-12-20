@@ -665,6 +665,32 @@ From the probe, in world units.
 - The Klaptrap leaps out of the river every 80 ticks plus a random part of up to 640, its joint moved to a random x from -30 to 30 before each leap (`grGarden_80203250`); where that puts it in the world was not measured. Cranky Kong in the hut is background animation.
 - Debug match starts: slot 0 above the left pier, slot 1 above the right one, slots 2 and 3 on the deck at x = -30 and 25. Link's jump and double jump up and to the right from the left pier land him on the deck at x = -17.68, and his jump straight up from there on the top platform (`match_locations_japes.drive`).
 
+### Hyrule Temple
+
+- Lines: 91, 11 joints, nothing moves: the lines stood still through a minute's dumps, and the stage's code animates only the background. 42 floors (lines 0 to 41), every one of them in a marked location, as a fighter on an unmarked floor would keep a name that could be far away on a stage this large; the rest are the ceilings and walls of the islands' undersides. Its floors, as the marked locations name them, from left to right and top down (measured on 2026-12-19 in debug matches with four CPUs and with Link):
+
+  | Location | Lines | x | y |
+  |---|---|---|---|
+  | left | 0 (ledge), 1, 2 to 4 (the raised floor under the gazebo), 5 (the island, joint 0); 6 (the tower top, a step up of 9.6) | -224.82 to -139.23 | 5.18, 9.96 under the gazebo, 14.8 on the tower |
+  | gazebo | 26, 27, 28 (platform, the gazebo's roof, joint 7) | -206.64 to -173.43 | 45.44, 48.92 in the middle |
+  | bridge | 41 (platform, joint 10), a step down of 6.6 from the tower top | -139.22 to -109.07 | 8.15 |
+  | main | 7 (stairs), 8 (landing), 9 (stairs), 10 (the long floor), 11 (a small step), 12, 13 (the middle ledge, joint 0) | -109.07 to -0.5 | 8.15 up to 22.5, then 24.3 |
+  | top | 25 (platform, the gallery roof, joint 6) | -80.25 to -5 | 68.54 |
+  | valley | 29, 30, 31 (joint 8) | -20.83 to 43.76 | -47.74 up to -8.67 |
+  | pillar | 32 (joint 8) | 48.38 to 66.4 | 23.2 |
+  | right | 33, 34 (the plank), 35 (past a drop of 8.8 off the plank's end), 36, 37 (ledge, joint 8) | 66.4 to 225.63 | -6.72, the plank rising to 2.04, then -6.8 to -4.77 |
+  | slab | 24 (platform, joint 5) | 109.18 to 146.14 | 35.67 down to 27.63 |
+  | right lower | 23 (platform, joint 4) | 169.07 to 197.09 | 47.01 |
+  | right upper | 22 (platform, joint 3) | 169.07 to 197.09 | 92.2 |
+  | shelf | 21 (platform, joint 2) | -146.29 to -125.46, its left part inside the tower | -26.78 |
+  | cave | 14 (ledge), 15 (the terrace), 16 to 19 (the slope), 20 (ledge, joint 1) | -134.05 to 8.93 | -88.62, down to -113.21 |
+  | bottom | 38 (ledge), 39, 40 (ledge, joint 9) | 28.53 to 60.05 | -143.7 |
+
+- The bridge spans a shaft between the tower (wall 62) and the main floor's underside (wall 82), open below to the cave. The cave's roof is the main floor's underside (ceilings 47 to 51, y -28 rising to -4.6) on the left and the valley's underside (ceilings 52 to 58, y -53 to -82) over its slope; the valley's low end is a short lip (wall 87) above the cave. Walking off the cave terrace's left ledge, or the island's, falls to a KO.
+- Blast zones: x from -315 to 315, y from -257.4 to 207. Camera box: x from -279 to 279, y from -201.6 to 180.
+- Debug match starts: slot 0 above the main floor's landing, slot 1 above the plank, slot 2 above the top platform, slot 3 above the valley. Link walking left from the landing comes onto the bridge in about a second, and Down there drops him past the shelf onto the cave's terrace at x = -116 (`match_locations_temple.drive`). Link's jump straight up from the ruins floor peaks about 46 above it, short of the right lower platform; his double jump was not reached in the drive runs.
+- The four CPUs keep mostly to the main floor, the top platform and the pillar.
+
 ### Final Destination
 
 - Main floor: x from -85.6 to 85.6, at y = 0. The ledge-flagged end pieces are its outer 10.6 units at each end.

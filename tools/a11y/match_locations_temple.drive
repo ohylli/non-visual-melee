@@ -1,0 +1,34 @@
+# Location announcements in the debug VS match on Hyrule Temple: Link
+# (player 1) against Mario (player 2), a human slot with no input. Link
+# lands on the main floor's landing between its two flights of stairs and
+# Mario on the right floor's plank: at GO "main" in your voice and "right"
+# in the opponents' voice, with no label, as the match has one opponent.
+# Walking left down the stairs onto the bridge says "bridge"; Down drops
+# Link through it, past the shelf (further left), onto the cave's terrace,
+# "cave". Nothing on the stage moves. About 15 seconds.
+# Run from Git Bash with the debug match switches (14 is Hyrule Temple),
+# muted, so the voices render and log their "plays" lines (run_level.py
+# sets the switches):
+#   MELEE_DEBUG_VS=1 MELEE_DEBUG_VS_STOCKS=2 MELEE_DEBUG_VS_STAGE=14 \
+#     python tools/a11y/drive.py --muted tools/a11y/match_locations_temple.drive
+
+# Start on the title screen goes straight into the debug match.
+wait "state 0 scene 0$"
+press Start until "boot scene: state \d+ scene 2$"
+
+# GO: both starting locations, each in its voice.
+wait 'voice yours: "main"$' 60
+wait 'voice opponents: "right"$' 1
+wait 'voice yours plays: "main" '
+sleep 1
+
+# Left down the stairs onto the bridge.
+press Left 150 until 'voice yours: "bridge"$' 30 0.2
+wait 'voice yours plays: "bridge" '
+
+# Down drops through the bridge to the cave's terrace far below.
+press Left 100
+press Down 150
+wait 'voice yours: "cave"$' 5
+wait 'voice yours plays: "cave" '
+sleep 1

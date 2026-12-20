@@ -108,6 +108,46 @@ constexpr std::array<MarkedLocation, 4> kJapes{{
     {"top", kJapesTop},
 }};
 
+/* Hyrule Temple: every floor a fighter can stand on, fourteen in all, since
+ * on a stage this large an unmarked floor would keep a name far away.
+ * Nothing moves. Line ids as measured (primer, "Sizes measured", "Hyrule
+ * Temple"). */
+/* The island's ledge, flat, the raised floor under the gazebo, flat, and
+ * the tower top beside it. */
+constexpr std::array kTempleLeft{0, 1, 2, 3, 4, 5, 6};
+constexpr std::array kTempleGazebo{26, 27, 28}; /* the gazebo's roof */
+constexpr std::array kTempleBridge{41};
+/* Stairs, landing, stairs, the long floor, a step, and the middle ledge. */
+constexpr std::array kTempleMain{7, 8, 9, 10, 11, 12, 13};
+constexpr std::array kTempleTop{25};
+constexpr std::array kTempleValley{29, 30, 31};
+constexpr std::array kTemplePillar{32};
+/* The plank's foot, the plank, the ground past its drop, and the ledge. */
+constexpr std::array kTempleRight{33, 34, 35, 36, 37};
+constexpr std::array kTempleSlab{24};
+constexpr std::array kTempleRightLower{23};
+constexpr std::array kTempleRightUpper{22};
+constexpr std::array kTempleShelf{21};
+/* The terrace's ledge and floor, then the slope down to the right ledge. */
+constexpr std::array kTempleCave{14, 15, 16, 17, 18, 19, 20};
+constexpr std::array kTempleBottom{38, 39, 40};
+constexpr std::array<MarkedLocation, 14> kTemple{{
+    {"left", kTempleLeft},
+    {"gazebo", kTempleGazebo},
+    {"bridge", kTempleBridge},
+    {"main", kTempleMain},
+    {"top", kTempleTop},
+    {"valley", kTempleValley},
+    {"pillar", kTemplePillar},
+    {"right", kTempleRight},
+    {"slab", kTempleSlab},
+    {"right lower", kTempleRightLower},
+    {"right upper", kTempleRightUpper},
+    {"shelf", kTempleShelf},
+    {"cave", kTempleCave},
+    {"bottom", kTempleBottom},
+}};
+
 /* In the order they were marked, as STAGES.md lists them. */
 constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Battle, A11Y_St_Kind_Battle, kBattlefield},
@@ -116,6 +156,7 @@ constexpr std::array kStages{
     MarkedStage{A11Y_Gr_Kind_Story, A11Y_St_Kind_Story, kStory},
     MarkedStage{A11Y_Gr_Kind_Izumi, A11Y_St_Kind_Izumi, kFountain},
     MarkedStage{A11Y_Gr_Kind_Garden, A11Y_St_Kind_Garden, kJapes},
+    MarkedStage{A11Y_Gr_Kind_Shrine, A11Y_St_Kind_Shrine, kTemple},
 };
 
 /* Pokémon Stadium's form (A11yMatchHud.stadium_form) and phases

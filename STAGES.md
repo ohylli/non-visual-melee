@@ -143,3 +143,54 @@ Klaptrap leaps out of the water and bites anyone it hits.
 - **left**: the left pier.
 - **right**: the right pier.
 - **top**: the platform on the hut's front, over the middle of the deck.
+
+## Hyrule Temple
+
+A large stage of temple ruins on floating islands, with floors at many
+heights. Nothing moves, and there are no hazards. Its blast zones are far
+from its floors on every side, so a fighter must be sent a long way to be
+knocked out.
+
+The upper level runs across most of the stage. At its left end is a small
+island with a gazebo, a ledge at its outer end and a raised floor under the
+gazebo's roof; the roof is a platform above the island, which you can jump
+up through and drop down through. Right of the island, a step up onto the
+top of a small tower, then a step down onto a thin bridge, a platform you
+can drop down through. The bridge leads to two flights of stairs up to the
+temple's main floor, which runs right, with a small step up near its end,
+to a ledge in the middle of the stage. High above the main floor, the roof
+of the temple's arched gallery is the top platform, which you can jump up
+through and drop down through.
+
+Right of the middle ledge the ground falls away into a grassy valley, a
+slope running down to the left under the temple; its low end drops off
+into the cave below. At the valley's right side stands a broken pillar,
+solid, about a jump high. Beyond it lies the ruins floor: a plank sloping
+up, a small drop off its end, then flat ground to a ledge at the stage's
+right end. Above the ruins floor hangs a tilted slab, lower at its right
+end, and over the floor's far end two platforms, one high above the other.
+The slab and both platforms can be jumped up through and dropped down
+through.
+
+Under the stage is the cave, reached by dropping through the bridge or off
+the valley's low end. Its floor starts at the left as a paved terrace,
+open to the left with a ledge at its end, then slopes down to the right
+under a rock overhang to another ledge. A small platform, the shelf, juts
+out below the left end of the bridge, partway down to the cave floor. Far
+below the cave's right end floats a small solid block, with a ledge at each
+end.
+
+- **left**: the island with the gazebo, and the tower top beside it.
+- **gazebo**: the gazebo's roof.
+- **bridge**: the bridge between the tower and the temple's stairs.
+- **main**: the temple's floor, from the stairs to the middle ledge.
+- **top**: the gallery roof, above the main floor.
+- **valley**: the grassy slope between the temple and the ruins.
+- **pillar**: the top of the broken pillar.
+- **right**: the ruins floor, from the plank to the right ledge.
+- **slab**: the tilted slab above the ruins floor.
+- **right lower**: the lower of the two platforms at the far right.
+- **right upper**: the higher one.
+- **shelf**: the small platform below the bridge.
+- **cave**: the cave floor, from its terrace down to its right ledge.
+- **bottom**: the small block far below the cave.

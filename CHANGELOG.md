@@ -30,8 +30,8 @@ into submenus. See below for all the details about these.
   stands at GO. Your location, Opponents' location and Starting locations in
   Match announcement settings switch them. So far Battlefield, Pokémon Stadium
   in its own form, Princess Peach's Castle, Yoshi's Story, Fountain of
-  Dreams and Jungle Japes have marked locations, and the new stages.html
-  describes them. On stage select, the other stages say "No marked
+  Dreams, Jungle Japes and Hyrule Temple have marked locations, and the new
+  stages.html describes them. On stage select, the other stages say "No marked
   locations." More stages will get marked locations in future releases.
 
 ### Changed

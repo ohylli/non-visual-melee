@@ -91,6 +91,7 @@ ARGS = {"launcher_home": ["--launcher", "--muted"], "launcher_settings": ["--lau
         "match_locations_story": ["--muted"], "match_locations_story_cpu4": ["--muted"],
         "match_locations_fountain": ["--muted"], "match_locations_fountain_cpu4": ["--muted"],
         "match_locations_japes": ["--muted"], "match_locations_japes_cpu4": ["--muted"],
+        "match_locations_temple": ["--muted"], "match_locations_temple_cpu4": ["--muted"],
         # Positional sound effects follow Accessibility, which --muted keeps on.
         "match_sfx": ["--muted"],
         "match_stage_sounds": ["--muted"],
@@ -157,6 +158,9 @@ ENV = {"launcher_a11y": A11Y_ROWS, "launcher_voices": A11Y_ROWS, "port_menu_a11y
        # Jungle Japes.
        "match_locations_japes": debug_vs("12"),
        "match_locations_japes_cpu4": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "12"},
+       # Hyrule Temple.
+       "match_locations_temple": debug_vs("14"),
+       "match_locations_temple_cpu4": {"MELEE_DEBUG_VS": "cpu4", "MELEE_DEBUG_VS_STAGE": "14"},
        "match_opponent": debug_vs(),
        "match_gap": debug_vs(),
        "match_gap_battlefield": debug_vs("31"),
@@ -223,6 +227,9 @@ ABSENT = {"sss_skipped": re.compile(r'"Stage select\.'),
           # The same on Jungle Japes.
           "match_locations_japes_cpu4": re.compile(r'\[a11y\] voice yours( \w+)?: |'
                                                    r'\[a11y\] voice opponents: "(main|left|right|top)"'),
+          # The same on Hyrule Temple, any of its fourteen names unlabelled.
+          "match_locations_temple_cpu4": re.compile(r'\[a11y\] voice yours( \w+)?: |'
+                                                    r'\[a11y\] voice opponents: "[a-z ]+"$'),
           # A one-minute match: its starting minute is never said.
           "match_time": re.compile(r'"\d+ minutes? left"'),
           # The prompts up for one frame only, replaced before they are said.
@@ -353,6 +360,13 @@ COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge"
                                                        ("right", 1))]
          + [(re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
             (re.compile(r'\[a11y\] voice opponents: "(main|left|top)"$'), 0)],
+         # Link's starting location on the main floor, then the bridge and
+         # the cave; Mario, idle on the right floor's plank, his starting
+         # location alone.
+         "match_locations_temple": [(re.compile(r'\[a11y\] voice yours: "%s"$' % name), 1)
+                                    for name in ("main", "bridge", "cave")]
+         + [(re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
+            (re.compile(r'\[a11y\] voice opponents: "[a-z ]+"$'), 1)],
          "match_above_battlefield": above_counts(3, 0),
          "match_ceiling_yoshis_island": above_counts(0, 3),
          "match_above_kongo_jungle": above_counts(2, 0),

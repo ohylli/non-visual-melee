@@ -101,7 +101,7 @@ voice about everyone else, teammates included.
   name is said. At GO, each player's starting location is said too. Marked so
   far: Battlefield, Pokémon Stadium in its own form only (nothing is said
   while it is transformed), Princess Peach's Castle, Yoshi's Story,
-  Fountain of Dreams and Jungle Japes.
+  Fountain of Dreams, Jungle Japes and Hyrule Temple.
   [Non-Visual Melee stages](https://github.com/ohylli/non-visual-melee/blob/master/STAGES.md)
   describes each marked stage and what each of its names covers. Your
   location, Opponents' location and Starting locations, in Match announcement
