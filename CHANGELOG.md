@@ -25,14 +25,15 @@ into submenus. See below for all the details about these.
 - **Wall cue.** A steady hiss on the side of a wall beside you, on the ground
   or in the air, louder and nearer the middle the closer the wall is. Its
   submenu in Cue settings follows the ceiling cue's.
-- **Location announcements.** The voices say the part of the stage each
-  player lands or walks onto, such as "top" or "left lift", and where everyone
-  stands at GO. Your location, Opponents' location and Starting locations in
-  Match announcement settings switch them. So far Battlefield, Pokémon Stadium
-  in its own form, Princess Peach's Castle, Yoshi's Story, Fountain of
-  Dreams, Jungle Japes and Hyrule Temple have marked locations, and the new
-  stages.html describes them. On stage select, the other stages say "No marked
-  locations." More stages will get marked locations in future releases.
+- **Location announcements.** The voices say the part of the stage each player
+  lands or walks onto, such as "top" or "left lift", and where everyone stands
+  at GO. Your location, Opponents' location and Starting locations in Match
+  announcement settings switch them. So far Battlefield, Pokémon Stadium in its
+  own form, Princess Peach's Castle, Yoshi's Story, Fountain of Dreams, Jungle
+  Japes and Hyrule Temple have marked locations, and the new stages.html
+  included in the release zip  describes them. On stage select, the other stages
+  say "No marked locations." More stages will get marked locations in future
+  releases.
 
 ### Changed
 
