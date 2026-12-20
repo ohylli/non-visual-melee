@@ -2,7 +2,9 @@
 
 What changed in each release of Non-Visual Melee, newest first.
 
-## Unreleased
+## 0.4.0 (2026-12-20)
+
+Plays online with Melee-PC v0.4.2.
 
 I call this the stage awareness update. There are new audio cues for platforms,
 ceilings, and walls. Some stages also have marked locations, named parts of the
@@ -31,7 +33,7 @@ into submenus. See below for all the details about these.
   announcement settings switch them. So far Battlefield, Pokémon Stadium in its
   own form, Princess Peach's Castle, Yoshi's Story, Fountain of Dreams, Jungle
   Japes and Hyrule Temple have marked locations, and the new stages.html
-  included in the release zip  describes them. On stage select, the other stages
+  included in the release zip describes them. On stage select, the other stages
   say "No marked locations." More stages will get marked locations in future
   releases.
 
