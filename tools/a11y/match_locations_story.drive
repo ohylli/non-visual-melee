@@ -7,7 +7,7 @@
 # dash left off the main floor's left end as the cloud passes below,
 # coming out of the stage's left side, lands him on it, "cloud". He rides
 # it out and down and back towards the stage, whose wall scrapes him off,
-# and he falls to the bottom blast zone, "last stock". About 25 seconds.
+# and he falls to the bottom blast zone, "last stock". About 30 seconds.
 # Run from Git Bash with the debug match switches (8 is Yoshi's Story),
 # muted, so the voices render and log their "plays" lines (run_level.py
 # sets the switches):

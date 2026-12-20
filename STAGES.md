@@ -13,8 +13,8 @@ A location is a floor you stand on. In the air or hanging on a ledge you keep
 your last location, and so does a floor no location covers; a KO forgets it,
 so your first landing after you come back from the respawn platform is said.
 
-Each stage below lists its layout from left to right and bottom to top, then
-what each of its names covers. The stages not listed have no marked locations
+Each stage below describes its layout, then what each of its names
+covers. The stages not listed have no marked locations
 yet.
 
 ## Battlefield

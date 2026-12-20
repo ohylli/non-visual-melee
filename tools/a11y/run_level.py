@@ -361,11 +361,12 @@ COUNT = {"match_gap": GAP_ONCE, "match_gap_battlefield": GAP_ONCE, "match_ledge"
          + [(re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
             (re.compile(r'\[a11y\] voice opponents: "(main|left|top)"$'), 0)],
          # Link's starting location on the main floor, then the bridge and
-         # the cave; Mario, idle on the right floor's plank, his starting
-         # location alone.
+         # the cave, and none of the other names; Mario, idle on the right
+         # floor's plank, his starting location alone.
          "match_locations_temple": [(re.compile(r'\[a11y\] voice yours: "%s"$' % name), 1)
                                     for name in ("main", "bridge", "cave")]
-         + [(re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
+         + [(re.compile(r'\[a11y\] voice yours: "[a-z ]+"$'), 3),
+            (re.compile(r'\[a11y\] voice opponents: "right"$'), 1),
             (re.compile(r'\[a11y\] voice opponents: "[a-z ]+"$'), 1)],
          "match_above_battlefield": above_counts(3, 0),
          "match_ceiling_yoshis_island": above_counts(0, 3),
